@@ -394,7 +394,7 @@ urlpatterns = [
     path('marquer_presence/', views_absences.marquer_presence, name='marquer_presence'),
     path('statistiques_absences/', views_absences.statistiques_absences, name='statistiques_absences'),
     path('api/eleves-classe/<int:classe_id>/', views_absences.get_eleves_classe, name='get_eleves_classe'),
-    
+    # la partie admin
     # URLs pour les ressources pédagogiques
     path('bibliotheque_ressources/', views_ressources.bibliotheque_ressources, name='bibliotheque_ressources'),
     path('ajouter_ressource/', views_ressources.ajouter_ressource, name='ajouter_ressource'),
