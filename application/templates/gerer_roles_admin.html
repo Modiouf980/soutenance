@@ -1,0 +1,441 @@
+{% extends 'base_modern.html' %}
+{% load static %}
+
+{% block title %}Gestion des Rôles Administratifs - SEN'ÉCOLE{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar">
+            <div class="position-sticky pt-3">
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                    <span>Gestion Administrative</span>
+                </h6>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'gerer_roles_admin' %}">
+                            <i class="bi bi-people-fill"></i> Rôles Administratifs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'gerer_prof' %}">
+                            <i class="bi bi-person-badge"></i> Professeurs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'gerer_inscriptions' %}">
+                            <i class="bi bi-person-plus"></i> Inscriptions
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-people-fill text-primary"></i>
+                    Gestion des Rôles Administratifs
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'ajouter_utilisateur_role' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Ajouter un Utilisateur
+                    </a>
+                </div>
+            </div>
+
+            <!-- Messages d'alerte -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Statistiques des rôles -->
+            <div class="row mb-4">
+                <div class="col-md-2">
+                    <div class="card text-center bg-primary text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ proviseurs.count }}</h5>
+                            <p class="card-text">Proviseurs</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center bg-success text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ censeurs.count }}</h5>
+                            <p class="card-text">Censeurs</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center bg-info text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ secretaires.count }}</h5>
+                            <p class="card-text">Secrétaires</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center bg-warning text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ secretaires_generaux.count }}</h5>
+                            <p class="card-text">Sec. Généraux</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center bg-danger text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ comptables.count }}</h5>
+                            <p class="card-text">Comptables</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="card text-center bg-secondary text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ admins.count }}</h5>
+                            <p class="card-text">Administrateurs</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onglets des rôles -->
+            <ul class="nav nav-tabs" id="rolesTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="proviseurs-tab" data-bs-toggle="tab" data-bs-target="#proviseurs" type="button" role="tab">
+                        <i class="bi bi-person-badge"></i> Proviseurs
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="censeurs-tab" data-bs-toggle="tab" data-bs-target="#censeurs" type="button" role="tab">
+                        <i class="bi bi-person-check"></i> Censeurs
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="secretaires-tab" data-bs-toggle="tab" data-bs-target="#secretaires" type="button" role="tab">
+                        <i class="bi bi-person-lines-fill"></i> Secrétaires
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="secretaires-generaux-tab" data-bs-toggle="tab" data-bs-target="#secretaires-generaux" type="button" role="tab">
+                        <i class="bi bi-person-gear"></i> Sec. Généraux
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="comptables-tab" data-bs-toggle="tab" data-bs-target="#comptables" type="button" role="tab">
+                        <i class="bi bi-calculator"></i> Comptables
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="admins-tab" data-bs-toggle="tab" data-bs-target="#admins" type="button" role="tab">
+                        <i class="bi bi-shield-check"></i> Administrateurs
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Contenu des onglets -->
+            <div class="tab-content" id="rolesTabsContent">
+                <!-- Onglet Proviseurs -->
+                <div class="tab-pane fade show active" id="proviseurs" role="tabpanel">
+                    <div class="table-responsive mt-3">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Date d'embauche</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for proviseur in proviseurs %}
+                                <tr>
+                                    <td>{{ proviseur.nom }}</td>
+                                    <td>{{ proviseur.prenom }}</td>
+                                    <td>{{ proviseur.email }}</td>
+                                    <td>{{ proviseur.telephone|default:"-" }}</td>
+                                    <td>{{ proviseur.date_embauche|date:"d/m/Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'modifier_utilisateur_role' proviseur.user.id 'proviseur' %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="confirmerSuppression('{{ proviseur.user.id }}', 'proviseur', '{{ proviseur.nom_complet }}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Aucun proviseur trouvé</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Onglet Censeurs -->
+                <div class="tab-pane fade" id="censeurs" role="tabpanel">
+                    <div class="table-responsive mt-3">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-success">
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Spécialité</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for censeur in censeurs %}
+                                <tr>
+                                    <td>{{ censeur.nom }}</td>
+                                    <td>{{ censeur.prenom }}</td>
+                                    <td>{{ censeur.email }}</td>
+                                    <td>{{ censeur.telephone|default:"-" }}</td>
+                                    <td>{{ censeur.specialite|default:"-" }}</td>
+                                    <td>
+                                        <a href="{% url 'modifier_utilisateur_role' censeur.user.id 'censeur' %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="confirmerSuppression('{{ censeur.user.id }}', 'censeur', '{{ censeur.nom_complet }}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Aucun censeur trouvé</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Onglet Secrétaires -->
+                <div class="tab-pane fade" id="secretaires" role="tabpanel">
+                    <div class="table-responsive mt-3">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-info">
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Bureau</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for secretaire in secretaires %}
+                                <tr>
+                                    <td>{{ secretaire.nom }}</td>
+                                    <td>{{ secretaire.prenom }}</td>
+                                    <td>{{ secretaire.email }}</td>
+                                    <td>{{ secretaire.telephone|default:"-" }}</td>
+                                    <td>{{ secretaire.bureau|default:"-" }}</td>
+                                    <td>
+                                        <a href="{% url 'modifier_utilisateur_role' secretaire.user.id 'secretaire' %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="confirmerSuppression('{{ secretaire.user.id }}', 'secretaire', '{{ secretaire.nom_complet }}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Aucun secrétaire trouvé</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Onglet Secrétaires Généraux -->
+                <div class="tab-pane fade" id="secretaires-generaux" role="tabpanel">
+                    <div class="table-responsive mt-3">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-warning">
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Domaine de responsabilité</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for secretaire_general in secretaires_generaux %}
+                                <tr>
+                                    <td>{{ secretaire_general.nom }}</td>
+                                    <td>{{ secretaire_general.prenom }}</td>
+                                    <td>{{ secretaire_general.email }}</td>
+                                    <td>{{ secretaire_general.telephone|default:"-" }}</td>
+                                    <td>{{ secretaire_general.domaine_responsabilite|default:"-" }}</td>
+                                    <td>
+                                        <a href="{% url 'modifier_utilisateur_role' secretaire_general.user.id 'secretaire_general' %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="confirmerSuppression('{{ secretaire_general.user.id }}', 'secretaire_general', '{{ secretaire_general.nom_complet }}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Aucun secrétaire général trouvé</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Onglet Comptables -->
+                <div class="tab-pane fade" id="comptables" role="tabpanel">
+                    <div class="table-responsive mt-3">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-danger">
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Spécialisation</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for comptable in comptables %}
+                                <tr>
+                                    <td>{{ comptable.nom }}</td>
+                                    <td>{{ comptable.prenom }}</td>
+                                    <td>{{ comptable.email }}</td>
+                                    <td>{{ comptable.telephone|default:"-" }}</td>
+                                    <td>{{ comptable.specialisation|default:"-" }}</td>
+                                    <td>
+                                        <a href="{% url 'modifier_utilisateur_role' comptable.user.id 'comptable' %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="confirmerSuppression('{{ comptable.user.id }}', 'comptable', '{{ comptable.nom_complet }}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Aucun comptable trouvé</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Onglet Administrateurs -->
+                <div class="tab-pane fade" id="admins" role="tabpanel">
+                    <div class="table-responsive mt-3">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Email</th>
+                                    <th>Poste</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for admin in admins %}
+                                <tr>
+                                    <td>{{ admin.user.last_name }}</td>
+                                    <td>{{ admin.user.first_name }}</td>
+                                    <td>{{ admin.user.email }}</td>
+                                    <td>{{ admin.poste }}</td>
+                                    <td>
+                                        <a href="{% url 'modifier_utilisateur_role' admin.user.id 'admin' %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="confirmerSuppression('{{ admin.user.id }}', 'admin', '{{ admin.user.first_name }} {{ admin.user.last_name }}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">Aucun administrateur trouvé</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Modal de confirmation de suppression -->
+<div class="modal fade" id="modalSuppression" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmer la suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer l'utilisateur <strong id="nomUtilisateur"></strong> ?</p>
+                <p class="text-danger">Cette action est irréversible !</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <form id="formSuppression" method="POST" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmerSuppression(userId, roleType, nomUtilisateur) {
+    document.getElementById('nomUtilisateur').textContent = nomUtilisateur;
+    document.getElementById('formSuppression').action = `/supprimer_utilisateur_role/${userId}/${roleType}/`;
+    
+    const modal = new bootstrap.Modal(document.getElementById('modalSuppression'));
+    modal.show();
+}
+
+// Initialiser les onglets Bootstrap
+document.addEventListener('DOMContentLoaded', function() {
+    var triggerTabList = [].slice.call(document.querySelectorAll('#rolesTabs button'))
+    triggerTabList.forEach(function (triggerEl) {
+        var tabTrigger = new bootstrap.Tab(triggerEl)
+        triggerEl.addEventListener('click', function (event) {
+            event.preventDefault()
+            tabTrigger.show()
+        })
+    })
+});
+</script>
+{% endblock %}

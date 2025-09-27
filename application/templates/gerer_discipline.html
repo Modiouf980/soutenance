@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion de la Discipline{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-shield-exclamation"></i>
+                    Gestion de la Discipline
+                </h1>
+                <p class="page-subtitle">Gérez les sanctions disciplinaires des élèves</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning">
+                            <i class="bi bi-shield-exclamation"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ total_sanctions }}</h3>
+                            <p>Total Sanctions</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info">
+                            <i class="bi bi-calendar-month"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ sanctions_ce_mois }}</h3>
+                            <p>Sanctions ce Mois</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="action-bar">
+                        <button class="btn btn-warning" onclick="signalerSanction()">
+                            <i class="bi bi-plus-circle"></i> Signaler une Sanction
+                        </button>
+                        <button class="btn btn-secondary" onclick="exporterSanctions()">
+                            <i class="bi bi-download"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des sanctions -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Liste des Sanctions Disciplinaires</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if sanctions %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Élève</th>
+                                                <th>Classe</th>
+                                                <th>Type de Sanction</th>
+                                                <th>Motif</th>
+                                                <th>Date</th>
+                                                <th>Durée</th>
+                                                <th>Parents Notifiés</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for sanction in sanctions %}
+                                            <tr>
+                                                <td><strong>{{ sanction.eleve.nom_complet }}</strong></td>
+                                                <td>{{ sanction.eleve.classe.nom }}</td>
+                                                <td>
+                                                    <span class="badge bg-{% if sanction.type_sanction == 'avertissement' %}info{% elif sanction.type_sanction == 'blame' %}warning{% elif sanction.type_sanction == 'exclusion_temporaire' %}danger{% elif sanction.type_sanction == 'exclusion_definitive' %}dark{% else %}secondary{% endif %}">
+                                                        {{ sanction.get_type_sanction_display }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ sanction.motif|truncatechars:50 }}</td>
+                                                <td>{{ sanction.date_sanction|date:"d/m/Y" }}</td>
+                                                <td>
+                                                    {% if sanction.duree_jours %}
+                                                        {{ sanction.duree_jours }} jours
+                                                    {% else %}
+                                                        -
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if sanction.notifie_parents %}
+                                                        <span class="badge bg-success">Oui</span>
+                                                    {% else %}
+                                                        <span class="badge bg-warning">Non</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        <button class="btn btn-sm btn-outline-primary" onclick="voirSanction({{ sanction.id }})">
+                                                            <i class="bi bi-eye"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-success" onclick="notifierParents({{ sanction.id }})">
+                                                            <i class="bi bi-bell"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="empty-state">
+                                    <i class="bi bi-shield-check empty-icon"></i>
+                                    <h4>Aucune sanction enregistrée</h4>
+                                    <p>Tous les élèves respectent la discipline !</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function signalerSanction() {
+    alert('Formulaire de signalement de sanction en cours de développement');
+}
+
+function exporterSanctions() {
+    alert('Exportation des sanctions en cours de développement');
+}
+
+function voirSanction(sanctionId) {
+    alert('Affichage de la sanction ' + sanctionId);
+}
+
+function notifierParents(sanctionId) {
+    if (confirm('Notifier les parents de cette sanction ?')) {
+        alert('Parents notifiés !');
+    }
+}
+</script>
+{% endblock %}

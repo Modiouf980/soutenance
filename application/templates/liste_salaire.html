@@ -1,0 +1,49 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% extends "liste_salaire.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Liste des Salaires</h2>
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Employé</th>
+                <th>Mois</th>
+                <th>Salaire de base</th>
+                <th>Primes</th>
+                <th>Retenues</th>
+                <th>Salaire Net</th>
+                <th>Date de calcul</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for salaire in salaires %}
+            <tr>
+                <td>{{ salaire.employe.nom }}</td>
+                <td>{{ salaire.mois }}</td>
+                <td>{{ salaire.base_salaire }} FCFA</td>
+                <td>{{ salaire.primes }} FCFA</td>
+                <td>{{ salaire.retenues }} FCFA</td>
+                <td><strong>{{ salaire.salaire_net }} FCFA</strong></td>
+                <td>{{ salaire.date_calcul|date:"d/m/Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center">Aucun salaire trouvé.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{% url 'calculer_salaires' %}" class="btn btn-primary">Ajouter un salaire</a>
+</div>
+{% endblock %}
+
+</body>
+</html>

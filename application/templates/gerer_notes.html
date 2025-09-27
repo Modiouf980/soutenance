@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gérer les notes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container py-5">
+  <div class="card shadow-lg p-4 mb-5">
+    <h2 class="mb-4 text-warning">Gérer les notes</h2>
+    <div class="mb-4 text-end">
+      <a href="{% url 'ajouter_note' %}" class="btn btn-warning rounded-pill px-4"><i class="bi bi-plus-circle me-2"></i>Ajouter une note</a>
+    </div>
+    <table class="table table-bordered table-hover">
+      <thead class="table-warning">
+        <tr><th>Élève</th><th>Devoir</th><th>Note</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for note in notes %}
+        <tr>
+          <td>{{ note.eleve }}</td>
+          <td>{{ note.devoir }}</td>
+          <td>{{ note.valeur }}</td>
+          <td>
+            <a href="{% url 'modifier_note' note.id %}" class="btn btn-sm btn-warning">Modifier</a>
+            <a href="{% url 'supprimer_note' note.id %}" class="btn btn-sm btn-danger ms-1">Supprimer</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center">Aucune note enregistrée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html> 

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Configuration Bibliothèque - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            margin: 2rem auto;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, #00853E, #006633);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .config-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .btn-action {
+            background: linear-gradient(135deg, #00853E, #006633);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 133, 62, 0.3);
+            color: white;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-info {
+            flex: 1;
+        }
+        
+        .setting-control {
+            margin-left: 1rem;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+        
+        .status-online {
+            background: #10B981;
+        }
+        
+        .status-offline {
+            background: #EF4444;
+        }
+        
+        .status-warning {
+            background: #F59E0B;
+        }
+        
+        .backup-card {
+            background: linear-gradient(135deg, #3B82F6, #2563EB);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .security-card {
+            background: linear-gradient(135deg, #EF4444, #DC2626);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="page-header">
+                <h1><i class="bi bi-gear me-3"></i>Configuration Bibliothèque</h1>
+                <p class="mb-0">Paramètres système et configuration de la bibliothèque</p>
+            </div>
+            
+            <!-- Statut du système -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="backup-card">
+                        <h5><i class="bi bi-database me-2"></i>Base de Données</h5>
+                        <p class="mb-2">Statut: <span class="status-indicator status-online"></span>En ligne</p>
+                        <small>Dernière sauvegarde: Aujourd'hui 14:30</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="backup-card" style="background: linear-gradient(135deg, #10B981, #059669);">
+                        <h5><i class="bi bi-server me-2"></i>Serveur</h5>
+                        <p class="mb-2">Statut: <span class="status-indicator status-online"></span>Opérationnel</p>
+                        <small>Uptime: 99.9%</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="security-card">
+                        <h5><i class="bi bi-shield-check me-2"></i>Sécurité</h5>
+                        <p class="mb-2">Statut: <span class="status-indicator status-warning"></span>Surveillance</p>
+                        <small>Dernière vérification: Il y a 2h</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Paramètres généraux -->
+            <div class="config-section">
+                <h4 class="mb-3"><i class="bi bi-sliders me-2"></i>Paramètres Généraux</h4>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h6>Nom de la Bibliothèque</h6>
+                        <small class="text-muted">Nom affiché dans l'interface</small>
+                    </div>
+                    <div class="setting-control">
+                        <input type="text" class="form-control" value="Bibliothèque SEN'ÉCOLE" style="width: 250px;">
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h6>Durée d'emprunt par défaut</h6>
+                        <small class="text-muted">Nombre de jours pour les emprunts</small>
+                    </div>
+                    <div class="setting-control">
+                        <select class="form-select" style="width: 150px;">
+                            <option value="7">7 jours</option>
+                            <option value="14" selected>14 jours</option>
+                            <option value="21">21 jours</option>
+                            <option value="30">30 jours</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h6>Nombre maximum d'emprunts par utilisateur</h6>
+                        <small class="text-muted">Limite d'emprunts simultanés</small>
+                    </div>
+                    <div class="setting-control">
+                        <input type="number" class="form-control" value="5" min="1" max="20" style="width: 100px;">
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h6>Notifications automatiques</h6>
+                        <small class="text-muted">Envoyer des rappels automatiques</small>
+                    </div>
+                    <div class="setting-control">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" checked>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Horaires d'ouverture -->
+            <div class="config-section">
+                <h4 class="mb-3"><i class="bi bi-clock me-2"></i>Horaires d'Ouverture</h4>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h6>Lundi - Vendredi</h6>
+                                <small class="text-muted">Horaires de la semaine</small>
+                            </div>
+                            <div class="setting-control">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <input type="time" class="form-control" value="08:00">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="time" class="form-control" value="17:00">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <h6>Samedi</h6>
+                                <small class="text-muted">Horaires du weekend</small>
+                            </div>
+                            <div class="setting-control">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <input type="time" class="form-control" value="09:00">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="time" class="form-control" value="12:00">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h6>Fermé le dimanche</h6>
+                        <small class="text-muted">Bibliothèque fermée le dimanche</small>
+                    </div>
+                    <div class="setting-control">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" checked>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sécurité et accès -->
+            <div class="config-section">
+                <h4 class="mb-3"><i class="bi bi-shield-check me-2"></i>Sécurité et Accès</h4>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h6>Authentification requise</h6>
+                        <small class="text-muted">Connexion obligatoire pour emprunter</small>
+                    </div>
+                    <div class="setting-control">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" checked>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h6>Session timeout</h6>
+                        <small class="text-muted">Durée avant déconnexion automatique</small>
+                    </div>
+                    <div class="setting-control">
+                        <select class="form-select" style="width: 150px;">
+                            <option value="15">15 minutes</option>
+                            <option value="30" selected>30 minutes</option>
+                            <option value="60">1 heure</option>
+                            <option value="120">2 heures</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h6>Logs d'activité</h6>
+                        <small class="text-muted">Enregistrer toutes les actions</small>
+                    </div>
+                    <div class="setting-control">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" checked>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sauvegarde et maintenance -->
+            <div class="config-section">
+                <h4 class="mb-3"><i class="bi bi-download me-2"></i>Sauvegarde et Maintenance</h4>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h6>Sauvegarde automatique</h6>
+                        <small class="text-muted">Sauvegarde quotidienne des données</small>
+                    </div>
+                    <div class="setting-control">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" checked>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h6>Heure de sauvegarde</h6>
+                        <small class="text-muted">Moment de la sauvegarde quotidienne</small>
+                    </div>
+                    <div class="setting-control">
+                        <input type="time" class="form-control" value="02:00" style="width: 150px;">
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <h6>Rétention des sauvegardes</h6>
+                        <small class="text-muted">Durée de conservation des sauvegardes</small>
+                    </div>
+                    <div class="setting-control">
+                        <select class="form-select" style="width: 150px;">
+                            <option value="7">7 jours</option>
+                            <option value="30" selected>30 jours</option>
+                            <option value="90">90 jours</option>
+                            <option value="365">1 an</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="config-section">
+                        <h5 class="mb-3"><i class="bi bi-download me-2"></i>Sauvegarde Manuelle</h5>
+                        <p class="text-muted">Créer une sauvegarde immédiate de toutes les données</p>
+                        <button class="btn btn-action" onclick="creerSauvegarde()">
+                            <i class="bi bi-download me-2"></i>Créer Sauvegarde
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="config-section">
+                        <h5 class="mb-3"><i class="bi bi-arrow-clockwise me-2"></i>Maintenance</h5>
+                        <p class="text-muted">Optimiser la base de données et nettoyer les fichiers</p>
+                        <button class="btn btn-action" onclick="executerMaintenance()">
+                            <i class="bi bi-tools me-2"></i>Exécuter Maintenance
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Boutons de retour et sauvegarde -->
+            <div class="text-center">
+                <a href="{% url 'dashboard_bibliothecaire' %}" class="btn btn-outline-secondary me-3">
+                    <i class="bi bi-arrow-left me-2"></i>Retour au Dashboard
+                </a>
+                <button class="btn btn-action me-3" onclick="sauvegarderConfiguration()">
+                    <i class="bi bi-check me-2"></i>Sauvegarder Configuration
+                </button>
+                <button class="btn btn-outline-danger" onclick="reinitialiserConfiguration()">
+                    <i class="bi bi-arrow-clockwise me-2"></i>Réinitialiser
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fonctions d'action
+        function creerSauvegarde() {
+            if (confirm('Créer une sauvegarde manuelle maintenant ?')) {
+                alert('Sauvegarde en cours...');
+                setTimeout(() => {
+                    alert('Sauvegarde créée avec succès !');
+                }, 2000);
+            }
+        }
+        
+        function executerMaintenance() {
+            if (confirm('Exécuter la maintenance système maintenant ?')) {
+                alert('Maintenance en cours...');
+                setTimeout(() => {
+                    alert('Maintenance terminée avec succès !');
+                }, 3000);
+            }
+        }
+        
+        function sauvegarderConfiguration() {
+            alert('Configuration sauvegardée avec succès !');
+        }
+        
+        function reinitialiserConfiguration() {
+            if (confirm('Êtes-vous sûr de vouloir réinitialiser la configuration ? Cette action est irréversible.')) {
+                if (confirm('Confirmez-vous la réinitialisation ?')) {
+                    alert('Configuration réinitialisée !');
+                    location.reload();
+                }
+            }
+        }
+        
+        // Auto-save des paramètres
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    console.log('Paramètre modifié:', this.name || this.id, '=', this.value);
+                });
+            });
+        });
+        
+        // Vérification périodique du statut système
+        setInterval(function() {
+            console.log('Vérification du statut système...');
+        }, 60000);
+    </script>
+</body>
+</html>

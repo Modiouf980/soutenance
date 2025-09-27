@@ -1,0 +1,341 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Paiements{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-primary">
+                        <i class="bi bi-credit-card me-2"></i>Gestion des Paiements
+                    </h1>
+                    <p class="text-muted">Gérez les paiements de vos clients</p>
+                </div>
+                <div>
+                    <a href="{% url 'ajouter_paiement' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i>Enregistrer un Paiement
+                    </a>
+                    <a href="{% url 'gerer_clients' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-people me-1"></i>Clients
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ total_paiements }}</h4>
+                            <p class="card-text">Total Paiements</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-credit-card fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ paiements_confirmes }}</h4>
+                            <p class="card-text">Confirmés</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-check-circle fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ paiements_en_attente }}</h4>
+                            <p class="card-text">En Attente</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-clock fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ montant_total|floatformat:0 }} FCFA</h4>
+                            <p class="card-text">Montant Total</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-currency-exchange fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="search" class="form-label">Rechercher</label>
+                            <input type="text" class="form-control" id="search" placeholder="Client, référence...">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="statut" class="form-label">Statut</label>
+                            <select class="form-control" id="statut">
+                                <option value="">Tous les statuts</option>
+                                <option value="en_attente">En attente</option>
+                                <option value="confirme">Confirmé</option>
+                                <option value="annule">Annulé</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="mode_paiement" class="form-label">Mode</label>
+                            <select class="form-control" id="mode_paiement">
+                                <option value="">Tous les modes</option>
+                                <option value="especes">Espèces</option>
+                                <option value="cheque">Chèque</option>
+                                <option value="virement">Virement</option>
+                                <option value="carte">Carte</option>
+                                <option value="mobile_money">Mobile Money</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="date_debut" class="form-label">Date début</label>
+                            <input type="date" class="form-control" id="date_debut">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="date_fin" class="form-label">Date fin</label>
+                            <input type="date" class="form-control" id="date_fin">
+                        </div>
+                        <div class="col-md-1 d-flex align-items-end">
+                            <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+                                <i class="bi bi-arrow-clockwise"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des paiements -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-list-ul me-2"></i>Liste des Paiements
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if paiements %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Client</th>
+                                        <th>Montant</th>
+                                        <th>Mode</th>
+                                        <th>Date</th>
+                                        <th>Statut</th>
+                                        <th>Référence</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for paiement in paiements %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                    {{ paiement.client.prenom|first|upper }}{{ paiement.client.nom|first|upper }}
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0">{{ paiement.client.prenom }} {{ paiement.client.nom }}</h6>
+                                                    <small class="text-muted">{{ paiement.client.email }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold">{{ paiement.montant|floatformat:0 }} FCFA</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">
+                                                {{ paiement.get_mode_paiement_display }}
+                                            </span>
+                                        </td>
+                                        <td>{{ paiement.date_paiement|date:"d/m/Y" }}</td>
+                                        <td>
+                                            {% if paiement.statut == 'en_attente' %}
+                                                <span class="badge bg-warning">En attente</span>
+                                            {% elif paiement.statut == 'confirme' %}
+                                                <span class="badge bg-success">Confirmé</span>
+                                            {% elif paiement.statut == 'annule' %}
+                                                <span class="badge bg-danger">Annulé</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if paiement.reference %}
+                                                <code>{{ paiement.reference }}</code>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <button class="btn btn-sm btn-outline-primary" title="Voir détails">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                {% if paiement.statut == 'en_attente' %}
+                                                    <button class="btn btn-sm btn-outline-success" title="Confirmer">
+                                                        <i class="bi bi-check-circle"></i>
+                                                    </button>
+                                                {% endif %}
+                                                <button class="btn btn-sm btn-outline-danger" title="Annuler">
+                                                    <i class="bi bi-x-circle"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-credit-card fs-1 text-muted"></i>
+                            <h5 class="mt-3 text-muted">Aucun paiement trouvé</h5>
+                            <p class="text-muted">Commencez par enregistrer votre premier paiement.</p>
+                            <a href="{% url 'ajouter_paiement' %}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-1"></i>Enregistrer un Paiement
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: #495057;
+}
+
+.btn-group .btn {
+    margin-right: 2px;
+}
+
+.btn-group .btn:last-child {
+    margin-right: 0;
+}
+
+.fw-bold {
+    font-weight: 600 !important;
+}
+
+code {
+    background-color: #f8f9fa;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
+    font-size: 0.875em;
+}
+</style>
+
+<script>
+// Filtrage en temps réel
+document.getElementById('search').addEventListener('input', filterTable);
+document.getElementById('statut').addEventListener('change', filterTable);
+document.getElementById('mode_paiement').addEventListener('change', filterTable);
+document.getElementById('date_debut').addEventListener('change', filterTable);
+document.getElementById('date_fin').addEventListener('change', filterTable);
+
+function filterTable() {
+    const search = document.getElementById('search').value.toLowerCase();
+    const statut = document.getElementById('statut').value;
+    const modePaiement = document.getElementById('mode_paiement').value;
+    const dateDebut = document.getElementById('date_debut').value;
+    const dateFin = document.getElementById('date_fin').value;
+    
+    const rows = document.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+        const client = row.cells[0].textContent.toLowerCase();
+        const reference = row.cells[5].textContent.toLowerCase();
+        const statutText = row.cells[4].textContent.toLowerCase();
+        const modeText = row.cells[2].textContent.toLowerCase();
+        const datePaiement = row.cells[3].textContent;
+        
+        const matchesSearch = client.includes(search) || reference.includes(search);
+        const matchesStatut = !statut || statutText.includes(statut);
+        const matchesMode = !modePaiement || modeText.includes(modePaiement);
+        const matchesDate = !dateDebut || !dateFin || isDateInRange(datePaiement, dateDebut, dateFin);
+        
+        if (matchesSearch && matchesStatut && matchesMode && matchesDate) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function isDateInRange(dateStr, startDate, endDate) {
+    // Convertir la date de la table (dd/mm/yyyy) en format comparable
+    const [day, month, year] = dateStr.split('/');
+    const date = new Date(year, month - 1, day);
+    const start = new Date(startDate);
+    const end = new Date(dateFin);
+    
+    return date >= start && date <= end;
+}
+
+function resetFilters() {
+    document.getElementById('search').value = '';
+    document.getElementById('statut').value = '';
+    document.getElementById('mode_paiement').value = '';
+    document.getElementById('date_debut').value = '';
+    document.getElementById('date_fin').value = '';
+    filterTable();
+}
+</script>
+{% endblock %}

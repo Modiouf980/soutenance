@@ -1,0 +1,325 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des QR Codes - Élèves</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e8f6ef 0%, #b2f7cc 60%, #7be495 100%) no-repeat center center fixed;
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+        }
+        .card {
+            border-radius: 2rem;
+            box-shadow: 0 8px 32px #00853E11;
+        }
+        .login-logo {
+            font-size:2.1rem;
+            letter-spacing:2.5px;
+            font-family:'Montserrat','Segoe UI',Arial,sans-serif;
+            display:flex;
+            align-items:center;
+            gap:10px;
+            font-weight:900;
+            text-transform:uppercase;
+            text-shadow:0 2px 12px #00853E33,0 1px 0 #00853E;
+            color:#00853E;
+            justify-content: center;
+            margin-bottom: 1.2rem;
+        }
+        .qr-card {
+            border: 2px dashed #00853E;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+        .qr-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px #00853E22;
+        }
+        .qr-img {
+            max-width: 150px;
+            height: auto;
+            margin: 1rem auto;
+            display: block;
+        }
+        .btn-print {
+            background: #00853E;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+        .btn-print:hover {
+            background: #006b2e;
+            color: white;
+        }
+        .search-box {
+            border-radius: 2rem;
+            border: 2px solid #00853E;
+            padding: 0.75rem 1.5rem;
+        }
+        .search-box:focus {
+            border-color: #00853E;
+            box-shadow: 0 0 0 0.2rem #00853E22;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="card shadow-lg p-4">
+            <div class="login-logo">
+                <span style="font-family:'Montserrat','Segoe UI',Arial,sans-serif;font-weight:900;font-size:1.7rem;letter-spacing:2px;color:#00853E;">SEN'ÉCOLE</span>
+            </div>
+            <h2 class="mb-4 text-success text-center">🔐 Gestion des QR Codes - Élèves</h2>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            
+            <!-- Barre de recherche -->
+            <div class="row mb-4">
+                <div class="col-md-6 mx-auto">
+                    <input type="text" id="searchInput" class="form-control search-box" placeholder="🔍 Rechercher un élève par nom ou email...">
+                </div>
+            </div>
+            
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card text-center bg-success text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Total Élèves</h5>
+                            <h3>{{ total_eleves }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center bg-info text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">QR Codes Générés</h5>
+                            <h3>{{ qr_codes_generes }}</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center bg-warning text-white">
+                        <div class="card-body">
+                            <h5 class="card-title">Sans QR Code</h5>
+                            <h3>{{ sans_qr_code }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Liste des QR codes -->
+            <div class="row" id="qrCodesList">
+                {% for eleve in eleves %}
+                <div class="col-md-6 col-lg-4 eleve-item" data-nom="{{ eleve.nom|lower }}" data-email="{{ eleve.email|lower }}">
+                    <div class="qr-card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h6 class="mb-1 fw-bold text-success">{{ eleve.nom }}</h6>
+                                <small class="text-muted">{{ eleve.email }}</small>
+                                {% if eleve.classe %}
+                                    <br><small class="text-info">{{ eleve.classe.nom }}</small>
+                                {% endif %}
+                            </div>
+                            <span class="badge bg-success">QR Actif</span>
+                        </div>
+                        
+                        {% if eleve.qr_token %}
+                            <div class="text-center">
+                                <img src="data:image/png;base64,{{ eleve.qr_code_base64 }}" alt="QR Code {{ eleve.nom }}" class="qr-img">
+                                <div class="mt-2">
+                                    <small class="text-muted">Token: {{ eleve.qr_token|slice:":8" }}...</small>
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between mt-3">
+                                <button class="btn btn-sm btn-outline-success" onclick="printQRCode('{{ eleve.nom }}', '{{ eleve.qr_token }}')">
+                                    🖨️ Imprimer
+                                </button>
+                                <button class="btn btn-sm btn-outline-warning" onclick="regenerateQRCode('{{ eleve.id }}')">
+                                    🔄 Régénérer
+                                </button>
+                            </div>
+                        {% else %}
+                            <div class="text-center text-muted">
+                                <div class="mb-3">
+                                    <i class="fas fa-qrcode fa-3x"></i>
+                                </div>
+                                <p>Aucun QR code généré</p>
+                                <button class="btn btn-sm btn-success" onclick="generateQRCode('{{ eleve.id }}')">
+                                    ➕ Générer QR Code
+                                </button>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center">
+                    <div class="alert alert-info">
+                        <h5>📋 Aucun élève trouvé</h5>
+                        <p>Il n'y a pas encore d'élèves enregistrés dans le système.</p>
+                        <a href="{% url 'inscription_eleve' %}" class="btn btn-success">Ajouter un élève</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Boutons d'action -->
+            <div class="row mt-4">
+                <div class="col-12 text-center">
+                    <button class="btn btn-success me-2" onclick="generateAllQRCodes()">
+                        🔄 Générer tous les QR codes manquants
+                    </button>
+                    <button class="btn btn-info me-2" onclick="exportQRCodes()">
+                        📥 Exporter la liste
+                    </button>
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+                        ← Retour au dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Recherche en temps réel
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const eleveItems = document.querySelectorAll('.eleve-item');
+            
+            eleveItems.forEach(item => {
+                const nom = item.getAttribute('data-nom');
+                const email = item.getAttribute('data-email');
+                
+                if (nom.includes(searchTerm) || email.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // Générer un QR code pour un élève
+        function generateQRCode(eleveId) {
+            if (confirm('Générer un nouveau QR code pour cet élève ?')) {
+                fetch(`/generate_qr_code_eleve/${eleveId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Erreur lors de la génération du QR code: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    alert('Erreur lors de la génération du QR code');
+                });
+            }
+        }
+        
+        // Régénérer un QR code
+        function regenerateQRCode(eleveId) {
+            if (confirm('Régénérer le QR code ? L\'ancien ne sera plus valide.')) {
+                generateQRCode(eleveId);
+            }
+        }
+        
+        // Imprimer un QR code
+        function printQRCode(nom, token) {
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>QR Code - ${nom}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+                        .qr-container { margin: 20px; }
+                        .qr-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+                        .qr-code { max-width: 200px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="qr-container">
+                        <div class="qr-title">QR Code - ${nom}</div>
+                        <img src="data:image/png;base64,${generateQRCodeImage(token)}" class="qr-code">
+                        <p>Token: ${token}</p>
+                        <p><small>Généré le: ${new Date().toLocaleDateString()}</small></p>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        }
+        
+        // Générer tous les QR codes manquants
+        function generateAllQRCodes() {
+            if (confirm('Générer des QR codes pour tous les élèves qui n\'en ont pas ?')) {
+                fetch('/generate_all_qr_codes/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`${data.count} QR codes ont été générés avec succès !`);
+                        location.reload();
+                    } else {
+                        alert('Erreur lors de la génération: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    alert('Erreur lors de la génération des QR codes');
+                });
+            }
+        }
+        
+        // Exporter la liste des QR codes
+        function exportQRCodes() {
+            const eleves = [];
+            document.querySelectorAll('.eleve-item').forEach(item => {
+                const nom = item.querySelector('h6').textContent;
+                const email = item.querySelector('small').textContent;
+                const token = item.querySelector('.text-muted')?.textContent.replace('Token: ', '') || 'Non généré';
+                
+                eleves.push({ nom, email, token });
+            });
+            
+            const csvContent = 'data:text/csv;charset=utf-8,' 
+                + 'Nom,Email,QR Token\n'
+                + eleves.map(e => `${e.nom},${e.email},${e.token}`).join('\n');
+            
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement('a');
+            link.setAttribute('href', encodedUri);
+            link.setAttribute('download', 'qr_codes_eleves.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html> 

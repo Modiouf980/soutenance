@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Examens{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-clipboard-data"></i>
+                    Gestion des Examens
+                </h1>
+                <p class="page-subtitle">Organisez et gérez les examens de votre établissement</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="bi bi-clipboard-data"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ total_examens }}</h3>
+                            <p>Total Examens</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ examens_a_venir }}</h3>
+                            <p>Examens à Venir</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="action-bar">
+                        <button class="btn btn-primary" onclick="planifierExamen()">
+                            <i class="bi bi-plus-circle"></i> Planifier un Examen
+                        </button>
+                        <button class="btn btn-secondary" onclick="exporterExamens()">
+                            <i class="bi bi-download"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des examens -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Liste des Examens</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if examens %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Nom</th>
+                                                <th>Type</th>
+                                                <th>Matière</th>
+                                                <th>Classe</th>
+                                                <th>Date</th>
+                                                <th>Durée</th>
+                                                <th>Salle</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for examen in examens %}
+                                            <tr>
+                                                <td><strong>{{ examen.nom }}</strong></td>
+                                                <td>
+                                                    <span class="badge bg-{% if examen.type_examen == 'controle' %}info{% elif examen.type_examen == 'composition' %}warning{% elif examen.type_examen == 'examen_final' %}danger{% else %}secondary{% endif %}">
+                                                        {{ examen.get_type_examen_display }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ examen.matiere.nom }}</td>
+                                                <td>{{ examen.classe.nom }}</td>
+                                                <td>{{ examen.date_examen|date:"d/m/Y H:i" }}</td>
+                                                <td>{{ examen.duree_minutes }} min</td>
+                                                <td>{{ examen.salle|default:"-" }}</td>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        <button class="btn btn-sm btn-outline-primary" onclick="voirExamen({{ examen.id }})">
+                                                            <i class="bi bi-eye"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-success" onclick="genererConvocation({{ examen.id }})">
+                                                            <i class="bi bi-file-text"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="empty-state">
+                                    <i class="bi bi-clipboard-data empty-icon"></i>
+                                    <h4>Aucun examen trouvé</h4>
+                                    <p>Planifiez votre premier examen.</p>
+                                    <button class="btn btn-primary" onclick="planifierExamen()">
+                                        <i class="bi bi-plus-circle"></i> Planifier un Examen
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function planifierExamen() {
+    alert('Formulaire de planification d\'examen en cours de développement');
+}
+
+function exporterExamens() {
+    alert('Exportation des examens en cours de développement');
+}
+
+function voirExamen(examenId) {
+    alert('Affichage de l\'examen ' + examenId);
+}
+
+function genererConvocation(examenId) {
+    alert('Génération de la convocation pour l\'examen ' + examenId);
+}
+</script>
+{% endblock %}

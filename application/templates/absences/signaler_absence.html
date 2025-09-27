@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Signaler une Absence - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+        }
+        
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 30px rgba(0, 133, 62, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+        
+        .btn-modern {
+            background: linear-gradient(135deg, #00853E, #00A651);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.3);
+            color: white;
+        }
+        
+        .btn-outline-modern {
+            border: 2px solid #00853E;
+            color: #00853E;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-modern:hover {
+            background: #00853E;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .form-control {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #00853E;
+            box-shadow: 0 0 0 0.2rem rgba(0, 133, 62, 0.25);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-title {
+            color: #00853E;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+        }
+        
+        .eleve-card {
+            background: rgba(0, 133, 62, 0.05);
+            border: 2px solid rgba(0, 133, 62, 0.1);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .eleve-card:hover {
+            background: rgba(0, 133, 62, 0.1);
+            border-color: #00853E;
+        }
+        
+        .eleve-card.selected {
+            background: rgba(0, 133, 62, 0.15);
+            border-color: #00853E;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="form-container">
+                    <div class="text-center mb-4">
+                        <h1 class="page-title">
+                            <i class="bi bi-person-x me-2"></i>
+                            Signaler une Absence
+                        </h1>
+                        <p class="text-muted">Sélectionnez l'élève et renseignez les informations</p>
+                    </div>
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                <i class="bi bi-{% if message.tags == 'success' %}check-circle{% else %}exclamation-triangle{% endif %} me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Sélection de la classe -->
+                        <div class="mb-4">
+                            <label for="classe_id" class="form-label">
+                                <i class="bi bi-people me-1"></i>Sélectionner une classe
+                            </label>
+                            <select class="form-control" id="classe_id" name="classe_id" required>
+                                <option value="">Choisir une classe...</option>
+                                {% for classe in classes %}
+                                    <option value="{{ classe.id }}">{{ classe.nom }} ({{ classe.eleves.count }} élèves)</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <!-- Sélection de l'élève -->
+                        <div class="mb-4" id="eleves-section" style="display: none;">
+                            <label class="form-label">
+                                <i class="bi bi-person me-1"></i>Sélectionner l'élève
+                            </label>
+                            <div id="eleves-list">
+                                <!-- Les élèves seront chargés ici via JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <!-- Date d'absence -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="date_absence" class="form-label">
+                                    <i class="bi bi-calendar-event me-1"></i>Date d'absence
+                                </label>
+                                <input type="date" class="form-control" id="date_absence" name="date_absence" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="heure_debut" class="form-label">
+                                    <i class="bi bi-clock me-1"></i>Heure de début (optionnel)
+                                </label>
+                                <input type="time" class="form-control" id="heure_debut" name="heure_debut">
+                            </div>
+                        </div>
+                        
+                        <!-- Heure de fin -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="heure_fin" class="form-label">
+                                    <i class="bi bi-clock-fill me-1"></i>Heure de fin (optionnel)
+                                </label>
+                                <input type="time" class="form-control" id="heure_fin" name="heure_fin">
+                            </div>
+                        </div>
+                        
+                        <!-- Motif de l'absence -->
+                        <div class="mb-4">
+                            <label for="motif" class="form-label">
+                                <i class="bi bi-chat-text me-1"></i>Motif de l'absence
+                            </label>
+                            <textarea class="form-control" id="motif" name="motif" rows="3" placeholder="Décrivez le motif de l'absence..."></textarea>
+                        </div>
+                        
+                        <!-- Boutons -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'gerer_absences' %}" class="btn btn-outline-modern">
+                                <i class="bi bi-arrow-left me-1"></i>Retour
+                            </a>
+                            <button type="submit" class="btn btn-modern">
+                                <i class="bi bi-check-circle me-1"></i>Signaler l'Absence
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Charger les élèves quand une classe est sélectionnée
+        document.getElementById('classe_id').addEventListener('change', function() {
+            const classeId = this.value;
+            const elevesSection = document.getElementById('eleves-section');
+            const elevesList = document.getElementById('eleves-list');
+            
+            if (classeId) {
+                // Afficher la section des élèves
+                elevesSection.style.display = 'block';
+                
+                // Charger les élèves via AJAX
+                fetch(`/api/eleves-classe/${classeId}/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        elevesList.innerHTML = '';
+                        data.eleves.forEach(eleve => {
+                            const eleveCard = document.createElement('div');
+                            eleveCard.className = 'eleve-card';
+                            eleveCard.innerHTML = `
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <i class="bi bi-person-circle text-primary" style="font-size: 1.5rem;"></i>
+                                    </div>
+                                    <div>
+                                        <h6 class="mb-1">${eleve.prenom} ${eleve.nom}</h6>
+                                        <small class="text-muted">${eleve.email}</small>
+                                    </div>
+                                </div>
+                            `;
+                            eleveCard.addEventListener('click', function() {
+                                // Désélectionner les autres cartes
+                                document.querySelectorAll('.eleve-card').forEach(card => {
+                                    card.classList.remove('selected');
+                                });
+                                // Sélectionner cette carte
+                                this.classList.add('selected');
+                                // Mettre à jour le champ caché
+                                document.getElementById('eleve_id').value = eleve.id;
+                            });
+                            elevesList.appendChild(eleveCard);
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Erreur:', error);
+                        elevesList.innerHTML = '<p class="text-danger">Erreur lors du chargement des élèves</p>';
+                    });
+            } else {
+                elevesSection.style.display = 'none';
+            }
+        });
+        
+        // Ajouter un champ caché pour l'élève sélectionné
+        const form = document.querySelector('form');
+        const eleveInput = document.createElement('input');
+        eleveInput.type = 'hidden';
+        eleveInput.name = 'eleve_id';
+        eleveInput.id = 'eleve_id';
+        form.appendChild(eleveInput);
+        
+        // Validation du formulaire
+        (function() {
+            'use strict';
+            window.addEventListener('load', function() {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+        
+        // Définir la date d'aujourd'hui par défaut
+        document.getElementById('date_absence').value = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>

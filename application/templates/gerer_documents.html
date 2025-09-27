@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Documents Administratifs</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0DB020FF 0%, #10BC32FF 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0DB331FF 0%, #0EA306FF 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px 30px;
+            background: #f8f9fa;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #fff, #f8f9fa);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+            border-left: 5px solid #0AA71FFF;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #10C01CFF;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+
+        .main-content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 2.5fr;
+            gap: 30px;
+            min-height: 700px;
+        }
+
+        .form-section {
+            background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .form-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #8e44ad;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #8e44ad;
+            box-shadow: 0 0 10px rgba(142, 68, 173, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 12px 15px;
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+            color: white;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-label:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(142, 68, 173, 0.3);
+        }
+
+        .file-info {
+            margin-top: 10px;
+            padding: 10px;
+            background: #e8f5e8;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #27ae60;
+            display: none;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+            color: white;
+        }
+
+        .list-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .list-header {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .search-filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar, .filter-select {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 180px;
+        }
+
+        .documents-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .documents-table th,
+        .documents-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .documents-table th {
+            background: #f8f9fa;
+            color: #2c3e50;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .documents-table tr:hover {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            transform: scale(1.01);
+            transition: all 0.3s ease;
+        }
+
+        .category-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .category-certificats { background: #d4edda; color: #155724; }
+        .category-inscriptions { background: #cce5ff; color: #004085; }
+        .category-financier { background: #fff3cd; color: #856404; }
+        .category-academique { background: #f8d7da; color: #721c24; }
+        .category-juridique { background: #e2e3e5; color: #383d41; }
+        .category-rh { background: #d1ecf1; color: #0c5460; }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-valide { background: #d4edda; color: #155724; }
+        .status-expire { background: #f8d7da; color: #721c24; }
+        .status-attente { background: #fff3cd; color: #856404; }
+        .status-brouillon { background: #e2e3e5; color: #383d41; }
+
+        .priority-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .priority-haute { background: #dc3545; color: white; }
+        .priority-moyenne { background: #fd7e14; color: white; }
+        .priority-basse { background: #28a745; color: white; }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            color: #7f8c8d;
+        }
+
+        .file-size {
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+
+        .document-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .document-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            transition: transform 0.3s ease;
+            border-left: 4px solid #8e44ad;
+        }
+
+        .document-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .document-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .document-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .document-meta {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .view-btn {
+            flex: 1;
+            padding: 10px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .view-btn.active {
+            background: #8e44ad;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-filters {
+                flex-direction: column;
+            }
+            
+            .search-bar, .filter-select {
+                min-width: auto;
+                width: 100%;
+            }
+            
+            .list-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .document-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📁 Gestion des Documents Administratifs</h1>
+            <p>Système de gestion documentaire académique</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalDocuments">0</div>
+                <div class="stat-label">Total Documents</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="documentsValides">0</div>
+                <div class="stat-label">Documents Valides</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="documentsExpires">0</div>
+                <div class="stat-label">Documents Expirés</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="documentsEnAttente">0</div>
+                <div class="stat-label">En Attente</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalCategories">0</div>
+                <div class="stat-label">Catégories</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="tailleTotal">0</div>
+                <div class="stat-label">Taille Total (MB)</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h2 id="formTitle">📄 Nouveau Document</h2>
+                
+                <form id="documentForm">
+                    <div class="form-group">
+                        <label for="titre">Titre du document *</label>
+                        <input type="text" id="titre" required placeholder="Ex: Certificat de scolarité">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="categorie">Catégorie *</label>
+                        <select id="categorie" required>
+                            <option value="">Sélectionner une catégorie</option>
+                            <option value="Certificats">📜 Certificats</option>
+                            <option value="Inscriptions">📝 Inscriptions</option>
+                            <option value="Financier">💰 Financier</option>
+                            <option value="Académique">🎓 Académique</option>
+                            <option value="Juridique">⚖️ Juridique</option>
+                            <option value="RH">👥 Ressources Humaines</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="statut">Statut *</label>
+                            <select id="statut" required>
+                                <option value="Brouillon">📝 Brouillon</option>
+                                <option value="En attente">⏳ En attente</option>
+                                <option value="Valide">✅ Valide</option>
+                                <option value="Expiré">❌ Expiré</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="priorite">Priorité</label>
+                            <select id="priorite">
+                                <option value="Basse">🟢 Basse</option>
+                                <option value="Moyenne">🟡 Moyenne</option>
+                                <option value="Haute">🔴 Haute</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dateCreation">Date de création</label>
+                            <input type="date" id="dateCreation">
+                        </div>
+                        <div class="form-group">
+                            <label for="dateExpiration">Date d'expiration</label>
+                            <input type="date" id="dateExpiration">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="auteur">Auteur/Émetteur</label>
+                        <input type="text" id="auteur" placeholder="Ex: Secrétariat académique">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="numeroReference">Numéro de référence</label>
+                        <input type="text" id="numeroReference" placeholder="Ex: REF-2025-001">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fichier">Fichier document</label>
+                        <div class="file-upload">
+                            <input type="file" id="fichier" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                            <label for="fichier" class="file-upload-label">
+                                📎 Choisir un fichier
+                            </label>
+                        </div>
+                        <div class="file-info" id="fileInfo"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" rows="3" placeholder="Description du document..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="motsCles">Mots-clés (séparés par des virgules)</label>
+                        <input type="text" id="motsCles" placeholder="Ex: certificat, étudiant, 2025">
+                    </div>
+
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">Ajouter</button>
+                        <button type="button" class="btn btn-warning" id="cancelBtn" style="display: none;">Annuler</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="list-section">
+                <div class="list-header">
+                    <h2>📋 Documents</h2>
+                    <div class="search-filters">
+                        <input type="text" id="searchInput" placeholder="🔍 Rechercher..." class="search-bar">
+                        <select id="categorieFilter" class="filter-select">
+                            <option value="">Toutes catégories</option>
+                        </select>
+                        <select id="statutFilter" class="filter-select">
+                            <option value="">Tous statuts</option>
+                            <option value="Valide">Valide</option>
+                            <option value="En attente">En attente</option>
+                            <option value="Expiré">Expiré</option>
+                            <option value="Brouillon">Brouillon</option>
+                        </select>
+                        <select id="prioriteFilter" class="filter-select">
+                            <option value="">Toutes priorités</option>
+                            <option value="Haute">Haute</option>
+                            <option value="Moyenne">Moyenne</option>
+                            <option value="Basse">Basse</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="view-toggle">
+                    <button class="view-btn active" onclick="toggleView('table')">📊 Tableau</button>
+                    <button class="view-btn" onclick="toggleView('grid')">🔲 Grille</button>
+                </div>
+
+                <div id="documentsContainer">
+                    <div class="empty-state">
+                        <div style="font-size: 4em;">📁</div>
+                        <h3>Aucun document enregistré</h3>
+                        <p>Commencez par ajouter votre premier document</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class DocumentManager {
+            constructor() {
+                this.documents = [];
+                this.editingId = null;
+                this.currentView = 'table';
+                this.initializeEventListeners();
+                this.populateFilters();
+                this.updateStats();
+                this.setDefaultDate();
+            }
+
+            initializeEventListeners() {
+                document.getElementById('documentForm').addEventListener('submit', (e) => this.handleSubmit(e));
+                document.getElementById('cancelBtn').addEventListener('click', () => this.cancelEdit());
+                document.getElementById('searchInput').addEventListener('input', () => this.applyFilters());
+                document.getElementById('categorieFilter').addEventListener('change', () => this.applyFilters());
+                document.getElementById('statutFilter').addEventListener('change', () => this.applyFilters());
+                document.getElementById('prioriteFilter').addEventListener('change', () => this.applyFilters());
+                document.getElementById('fichier').addEventListener('change', (e) => this.handleFileSelect(e));
+            }
+
+            setDefaultDate() {
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('dateCreation').value = today;
+            }
+
+            handleFileSelect(e) {
+                const file = e.target.files[0];
+                const fileInfo = document.getElementById('fileInfo');
+                
+                if (file) {
+                    const size = (file.size / 1024 / 1024).toFixed(2);
+                    fileInfo.innerHTML = `📄 ${file.name} (${size} MB)`;
+                    fileInfo.style.display = 'block';
+                } else {
+                    fileInfo.style.display = 'none';
+                }
+            }
+
+            populateFilters() {
+                const categorieFilter = document.getElementById('categorieFilter');
+                const categories = ['Certificats', 'Inscriptions', 'Financier', 'Académique', 'Juridique', 'RH'];
+                
+                categorieFilter.innerHTML = '<option value="">Toutes catégories</option>';
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.textContent = cat;
+                    categorieFilter.appendChild(option);
+                });
+            }
+
+            generateId() {
+                return '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            generateReference() {
+                const year = new Date().getFullYear();
+                const number = String(this.documents.length + 1).padStart(3, '0');
+                return `DOC-${year}-${number}`;
+            }
+
+            handleSubmit(e) {
+                e.preventDefault();
+                
+                const fileInput = document.getElementById('fichier');
+                const file = fileInput.files[0];
+                
+                const formData = {
+                    titre: document.getElementById('titre').value.trim(),
+                    categorie: document.getElementById('categorie').value,
+                    statut: document.getElementById('statut').value,
+                    priorite: document.getElementById('priorite').value,
+                    dateCreation: document.getElementById('dateCreation').value,
+                    dateExpiration: document.getElementById('dateExpiration').value,
+                    auteur: document.getElementById('auteur').value.trim(),
+                    numeroReference: document.getElementById('numeroReference').value.trim() || this.generateReference(),
+                    fichierNom: file ? file.name : '',
+                    fichierTaille: file ? file.size : 0,
+                    description: document.getElementById('description').value.trim(),
+                    motsCles: document.getElementById('motsCles').value.trim()
+                };
+
+                if (this.editingId) {
+                    this.updateDocument(this.editingId, formData);
+                } else {
+                    this.addDocument(formData);
+                }
+            }
+
+            addDocument(data) {
+                const document = {
+                    ...data,
+                    id: this.generateId(),
+                    dateAjout: new Date().toLocaleDateString('fr-FR'),
+                    heureAjout: new Date().toLocaleTimeString('fr-FR')
+                };
+
+                this.documents.push(document);
+                this.renderDocuments();
+                this.updateStats();
+                this.resetForm();
+                this.showNotification('Document ajouté avec succès!', 'success');
+            }
+
+            updateDocument(id, data) {
+                const index = this.documents.findIndex(doc => doc.id === id);
+                if (index !== -1) {
+                    this.documents[index] = { ...this.documents[index], ...data };
+                    this.renderDocuments();
+                    this.updateStats();
+                    this.cancelEdit();
+                    this.showNotification('Document modifié avec succès!', 'success');
+                }
+            }
+
+            deleteDocument(id) {
+                if (confirm('Êtes-vous sûr de vouloir supprimer ce document?')) {
+                    this.documents = this.documents.filter(doc => doc.id !== id);
+                    this.renderDocuments();
+                    this.updateStats();
+                    this.showNotification('Document supprimé avec succès!', 'success');
+                }
+            }
+
+            editDocument(id) {
+                const document = this.documents.find(doc => doc.id === id);
+                if (document) {
+                    this.populateForm(document);
+                    this.editingId = id;
+                    document.getElementById('formTitle').innerHTML = '✏️ Modifier le Document';
+                    document.getElementById('submitBtn').textContent = 'Modifier';
+                    document.getElementById('submitBtn').className = 'btn btn-success';
+                    document.getElementById('cancelBtn').style.display = 'inline-block';
+                    
+                    document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+
+            populateForm(document) {
+                document.getElementById('titre').value = document.titre;
+                document.getElementById('categorie').value = document.categorie;
+                document.getElementById('statut').value = document.statut;
+                document.getElementById('priorite').value = document.priorite;
+                document.getElementById('dateCreation').value = document.dateCreation;
+                document.getElementById('dateExpiration').value = document.dateExpiration;
+                document.getElementById('auteur').value = document.auteur;
+                document.getElementById('numeroReference').value = document.numeroReference;
+                document.getElementById('description').value = document.description;
+                document.getElementById('motsCles').value = document.motsCles;
+                
+                if (document.fichierNom) {
+                    const fileInfo = document.getElementById('fileInfo');
+                    const size = (document.fichierTaille / 1024 / 1024).toFixed(2);
+                    fileInfo.innerHTML = `📄 ${document.fichierNom} (${size} MB)`;
+                    fileInfo.style.display = 'block';
+                }
+            }
+
+            cancelEdit() {
+                this.editingId = null;
+                this.resetForm();
+                document.getElementById('formTitle').innerHTML = '📄 Nouveau Document';
+                document.getElementById('submitBtn').textContent = 'Ajouter';
+                document.getElementById('submitBtn').className = 'btn btn-primary';
+                document.getElementById('cancelBtn').style.display = 'none';
+            }
+
+            resetForm() {
+                document.getElementById('documentForm').reset();
+                document.getElementById('fileInfo').style.display = 'none';
+                this.setDefaultDate();
+            }
+
+            applyFilters() {
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                const categorieFilter = document.getElementById('categorieFilter').value;
+                const statutFilter = document.getElementById('statutFilter').value;
+                const prioriteFilter = document.getElementById('prioriteFilter').value;
+                
+                const filtered = this.documents.filter(doc => {
+                    const matchesSearch = doc.titre.toLowerCase().includes(searchTerm) ||
+                                        doc.description.toLowerCase().includes(searchTerm) ||
+                                        doc.auteur.toLowerCase().includes(searchTerm) ||
+                                        doc.numeroReference.toLowerCase().includes(searchTerm) ||
+                                        doc.motsCles.toLowerCase().includes(searchTerm);
+                    const matchesCategorie = !categorieFilter || doc.categorie === categorieFilter;
+                    const matchesStatut = !statutFilter || doc.statut === statutFilter;
+                    const matchesPriorite = !prioriteFilter || doc.priorite === prioriteFilter;
+                    
+                    return matchesSearch && matchesCategorie && matchesStatut && matchesPriorite;
+                });
+                
+                this.renderDocuments(filtered);
+            }
+
+            getCategoryClass(categorie) {
+                const

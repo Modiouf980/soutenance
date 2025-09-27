@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard Professeur - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%) no-repeat center center fixed;
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animation de fond */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: moveBackground 20s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 30px); }
+        }
+
+        /* Floating elements */
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+
+        .floating-element:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0px) rotate(0deg) scale(1); 
+                opacity: 0.8;
+            }
+            50% { 
+                transform: translateY(-30px) rotate(180deg) scale(1.1); 
+                opacity: 1;
+            }
+        }
+
+        /* Navbar */
+        .navbar-light {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-brand {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: white !important;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00853E, #FFD700);
+            transition: width 0.4s ease;
+        }
+
+        .navbar-brand:hover::after {
+            width: 100%;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 4px 8px rgba(0, 133, 62, 0.2));
+        }
+
+        .navbar-brand .logo-svg {
+            width: 48px;
+            height: 48px;
+            filter: drop-shadow(0 4px 8px rgba(0, 133, 62, 0.3));
+            transition: transform 0.3s ease;
+            border-radius: 12px;
+        }
+
+        .navbar-brand:hover .logo-svg {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 6px 20px rgba(0, 133, 62, 0.4));
+        }
+
+        .navbar-brand .logo-text {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
+
+        .navbar-brand:hover .logo-text {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Cartes modernes */
+        .modern-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .modern-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #00853E, #00A651, #00C853);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modern-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 133, 62, 0.2);
+        }
+
+        .modern-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .modern-card:hover .card-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Statistiques */
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 133, 62, 0.15);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00853E, #00A651);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Graphiques */
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Boutons */
+        .btn-modern {
+            background: linear-gradient(135deg, #00853E, #00A651);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-modern:hover::before {
+            left: 100%;
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.3);
+        }
+
+        /* Animations */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+        .delay-4 { animation-delay: 0.8s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Styles pour les nouvelles sections */
+        .activity-item, .echeance-item {
+            padding: 0.75rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .activity-item:hover, .echeance-item:hover {
+            background-color: rgba(0, 133, 62, 0.05);
+            transform: translateX(5px);
+        }
+        
+        .activity-icon, .echeance-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .empachement-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid #FF6B35 !important;
+        }
+        
+        .empachement-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.2);
+        }
+        
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 1.4rem;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .dashboard-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating elements -->
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+  <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'prof_dashboard' %}">
+                <svg class="logo-svg" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Cercle de fond -->
+                    <rect width="48" height="48" rx="12" fill="#00853E"/>
+                    
+                    <!-- Livre ouvert -->
+                    <path d="M8 16h32v16H8z" fill="#FFD700"/>
+                    <path d="M8 16l16 8 16-8" stroke="#00853E" stroke-width="2" fill="none"/>
+                    <path d="M16 20l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M20 24l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    
+                    <!-- Étoile de connaissance -->
+                    <path d="M24 8l2.5 4 4 2.5-2.5 4-2.5 2.5-2.5-4-4-2.5 4-2.5z" fill="#FFD700"/>
+                    
+                    <!-- Points de graduation -->
+                    <circle cx="32" cy="28" r="2" fill="#FFD700"/>
+                    <circle cx="16" cy="28" r="2" fill="#FFD700"/>
+                    
+                    <!-- Ligne de progression -->
+                    <path d="M12 36h24" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="24" cy="36" r="3" fill="#FFD700"/>
+      </svg>
+                <span class="logo-text">SEN'ÉCOLE</span>
+            </a>
+      <div class="d-flex align-items-center">
+                <a href="/" class="btn btn-outline-light btn-sm me-3">
+                    <i class="bi bi-arrow-left me-1"></i>Retour à l'accueil
+                </a>
+                <span class="me-3 text-muted">Connecté en tant que Professeur</span>
+                <a href="{% url 'deconnexion_unifiee' %}" class="btn btn-danger btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                </a>
+    </div>
+  </div>
+</nav>
+
+    <div class="container-fluid py-4">
+    <!-- Section de bienvenue -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="modern-card p-4 fade-in-up">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-6 fw-bold text-dark mb-2">
+                            Bienvenue, professeur ! 👨‍🏫
+                        </h1>
+                        <p class="lead text-muted mb-0">
+                            Gérez vos cours, évaluez vos élèves et suivez vos classes depuis votre tableau de bord.
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="stat-card d-inline-block">
+                            <div class="stat-number">{{ professeur.experience_annees }}</div>
+                            <div class="stat-label">Années d'expérience</div>
+                        </div>
+    </div>
+        </div>
+      </div>
+        </div>
+      </div>
+
+    <!-- Statistiques rapides -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card fade-in-up delay-1">
+                <div class="stat-number">{{ total_eleves|default:0 }}</div>
+                <div class="stat-label">Élèves</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card fade-in-up delay-2">
+                <div class="stat-number">{{ total_classes|default:0 }}</div>
+                <div class="stat-label">Classes</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card fade-in-up delay-3">
+                <div class="stat-number">{{ devoirs_semaine|default:0 }}</div>
+                <div class="stat-label">Devoirs cette semaine</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stat-card fade-in-up delay-4">
+                <div class="stat-number">{{ moyenne_generale|default:0 }}</div>
+                <div class="stat-label">Moyenne générale</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions principales -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="text-white fw-bold mb-3 fade-in-up">Actions Rapides</h3>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-1">
+                <div class="card-icon bg-primary text-white mx-auto">
+                    <i class="bi bi-book"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Gérer mes classes</h5>
+                <p class="text-muted small mb-3">Consulter et gérer vos classes assignées</p>
+                <a href="{% url 'gerer_classe' %}" class="btn btn-modern btn-sm">Accéder</a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-2">
+                <div class="card-icon bg-success text-white mx-auto">
+                    <i class="bi bi-calendar-plus"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Programmer un devoir</h5>
+                <p class="text-muted small mb-3">Créer et planifier des évaluations</p>
+                <a href="{% url 'programmer_devoir' %}" class="btn btn-modern btn-sm">Créer</a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-3">
+                <div class="card-icon bg-warning text-white mx-auto">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Insérer des notes</h5>
+                <p class="text-muted small mb-3">Saisir les notes de vos élèves</p>
+                <a href="{% url 'inserer_notes' %}" class="btn btn-modern btn-sm">Saisir</a>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-4">
+                <div class="card-icon bg-info text-white mx-auto">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Signaler un empêchement</h5>
+                <p class="text-muted small mb-3">Déclarer une absence ou un problème</p>
+                <a href="{% url 'signaler_empechement' %}" class="btn btn-modern btn-sm">Signaler</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nouvelles fonctionnalités -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="text-white fw-bold mb-3 fade-in-up">Gestion des Absences</h3>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-1">
+                <div class="card-icon bg-danger text-white mx-auto">
+                    <i class="bi bi-person-x"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Gérer les absences</h5>
+                <p class="text-muted small mb-3">Signaler et suivre les absences d'élèves</p>
+                <a href="{% url 'gerer_absences' %}" class="btn btn-modern btn-sm">Gérer</a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-2">
+                <div class="card-icon bg-success text-white mx-auto">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Marquer les présences</h5>
+                <p class="text-muted small mb-3">Enregistrer les présences du jour</p>
+                <a href="{% url 'marquer_presence' %}" class="btn btn-modern btn-sm">Marquer</a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-3">
+                <div class="card-icon bg-info text-white mx-auto">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Statistiques d'absences</h5>
+                <p class="text-muted small mb-3">Consulter les statistiques d'absentéisme</p>
+                <a href="{% url 'statistiques_absences' %}" class="btn btn-modern btn-sm">Consulter</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Outils pédagogiques -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="text-white fw-bold mb-3 fade-in-up">Outils Pédagogiques</h3>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-1">
+                <div class="card-icon bg-purple text-white mx-auto" style="background: linear-gradient(135deg, #8E24AA, #AB47BC) !important;">
+                    <i class="bi bi-laptop"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Cours en ligne</h5>
+                <p class="text-muted small mb-3">Créer et gérer vos cours virtuels</p>
+                <a href="{% url 'cours_en_ligne' %}" class="btn btn-modern btn-sm">Accéder</a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-2">
+                <div class="card-icon bg-orange text-white mx-auto" style="background: linear-gradient(135deg, #FF9800, #FFB74D) !important;">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Ressources pédagogiques</h5>
+                <p class="text-muted small mb-3">Partager documents et exercices</p>
+                <a href="{% url 'inserer_ressources' %}" class="btn btn-modern btn-sm">Partager</a>
+            </div>
+        </div>
+        <div class="col-lg-4 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-3">
+                <div class="card-icon bg-teal text-white mx-auto" style="background: linear-gradient(135deg, #009688, #4DB6AC) !important;">
+                    <i class="bi bi-file-earmark-plus"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Documents et exercices</h5>
+                <p class="text-muted small mb-3">Ajouter du contenu pédagogique</p>
+                <a href="{% url 'ajouter_docs_exercices' %}" class="btn btn-modern btn-sm">Ajouter</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bibliothèque de ressources avancées -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="text-white fw-bold mb-3 fade-in-up">Bibliothèque de Ressources</h3>
+        </div>
+        <div class="col-lg-6 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-1">
+                <div class="card-icon bg-primary text-white mx-auto">
+                    <i class="bi bi-collection"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Bibliothèque de ressources</h5>
+                <p class="text-muted small mb-3">Découvrir et partager des ressources pédagogiques</p>
+                <a href="{% url 'bibliotheque_ressources' %}" class="btn btn-modern btn-sm">Explorer</a>
+            </div>
+        </div>
+        <div class="col-lg-6 col-md-6 mb-3">
+            <div class="modern-card p-4 text-center fade-in-up delay-2">
+                <div class="card-icon bg-success text-white mx-auto">
+                    <i class="bi bi-plus-circle"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Ajouter une ressource</h5>
+                <p class="text-muted small mb-3">Créer et partager de nouveaux contenus</p>
+                <a href="{% url 'ajouter_ressource' %}" class="btn btn-modern btn-sm">Créer</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activités récentes et prochaines échéances -->
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-4">
+            <div class="modern-card fade-in-up">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold text-dark mb-0">
+                        <i class="bi bi-clock-history me-2"></i>Activités Récentes
+                    </h4>
+                    <span class="badge bg-primary">{{ activites_recentes|length }}</span>
+                </div>
+                {% if activites_recentes %}
+                    <div class="activity-list">
+                        {% for activite in activites_recentes %}
+                            <div class="activity-item d-flex align-items-center mb-3">
+                                <div class="activity-icon bg-success text-white rounded-circle me-3">
+                                    <i class="bi bi-pencil-square"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold">Note ajoutée</div>
+                                    <div class="text-muted small">
+                                        {{ activite.eleve.nom }} {{ activite.eleve.prenom }} - {{ activite.valeur }}/{{ activite.bareme }}
+                                    </div>
+                                    <div class="text-muted small">{{ activite.date_creation|date:"d/m/Y à H:i" }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-inbox display-4"></i>
+                        <p>Aucune activité récente</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="col-lg-6 mb-4">
+            <div class="modern-card fade-in-up delay-1">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold text-dark mb-0">
+                        <i class="bi bi-calendar-check me-2"></i>Prochaines Échéances
+                    </h4>
+                    <span class="badge bg-warning">{{ prochaines_echeances|length }}</span>
+                </div>
+                {% if prochaines_echeances %}
+                    <div class="echeance-list">
+                        {% for echeance in prochaines_echeances %}
+                            <div class="echeance-item d-flex align-items-center mb-3">
+                                <div class="echeance-icon bg-warning text-white rounded-circle me-3">
+                                    <i class="bi bi-calendar-event"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold">{{ echeance.titre }}</div>
+                                    <div class="text-muted small">{{ echeance.classe.nom }}</div>
+                                    <div class="text-muted small">{{ echeance.date_remise|date:"d/m/Y" }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-calendar-x display-4"></i>
+                        <p>Aucune échéance proche</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Empêchements récents -->
+    {% if empachements_recents %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="modern-card fade-in-up">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold text-dark mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Empêchements Récents
+                    </h4>
+                    <a href="{% url 'signaler_empechement' %}" class="btn btn-outline-primary btn-sm">Voir tous</a>
+                </div>
+                <div class="row">
+                    {% for empachement in empachements_recents %}
+                        <div class="col-md-4 mb-3">
+                            <div class="empachement-card p-3 border rounded">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="fw-bold text-primary mb-0">Empêchement</h6>
+                                    <span class="badge bg-{% if empachement.actif %}danger{% else %}secondary{% endif %}">
+                                        {% if empachement.actif %}En cours{% else %}Terminé{% endif %}
+                                    </span>
+                                </div>
+                                <p class="text-muted small mb-1">
+                                    <i class="bi bi-calendar-event me-1"></i>
+                                    Du {{ empachement.date_debut|date:"d/m/Y" }}
+                                </p>
+                                <p class="text-muted small mb-2">
+                                    <i class="bi bi-calendar-check me-1"></i>
+                                    Au {{ empachement.date_fin|date:"d/m/Y" }}
+                                </p>
+                                {% if empachement.raison %}
+                                    <p class="small text-muted">{{ empachement.raison|truncatechars:50 }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Graphiques et analyses -->
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="chart-container fade-in-up">
+                <h4 class="fw-bold mb-3 text-dark">Performance des Classes</h4>
+                <canvas id="performanceChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="chart-container fade-in-up delay-1">
+                <h4 class="fw-bold mb-3 text-dark">Répartition des Notes</h4>
+                <canvas id="notesChart" width="200" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<!-- Données pour les graphiques -->
+{{ labels|json_script:"chart-labels" }}
+{{ eleves_data|json_script:"chart-data" }}
+{{ notes_repartition|json_script:"notes-repartition" }}
+
+<script>
+    // Initialiser AOS
+    AOS.init({
+        duration: 800,
+        easing: 'ease-out-cubic',
+        once: true
+    });
+
+    // Récupérer les données depuis les scripts JSON
+    const chartLabels = JSON.parse(document.getElementById('chart-labels').textContent);
+    const chartData = JSON.parse(document.getElementById('chart-data').textContent);
+    const notesRepartition = JSON.parse(document.getElementById('notes-repartition').textContent);
+
+    // Graphique de performance
+    const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+    new Chart(performanceCtx, {
+        type: 'line',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                label: 'Nombre d\'élèves par classe',
+                data: chartData,
+                borderColor: '#00853E',
+                backgroundColor: 'rgba(0, 133, 62, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.1)'
+                    }
+                },
+                x: {
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.1)'
+                    }
+                }
+            }
+        }
+    });
+
+    // Graphique des notes
+    const notesCtx = document.getElementById('notesChart').getContext('2d');
+    new Chart(notesCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Excellent (≥16)', 'Bien (14-15)', 'Moyen (10-13)', 'Insuffisant (<10)'],
+            datasets: [{
+                data: [
+                    notesRepartition.excellent,
+                    notesRepartition.bien,
+                    notesRepartition.moyen,
+                    notesRepartition.insuffisant
+                ],
+                backgroundColor: [
+                    '#00853E',
+                    '#00A651',
+                    '#FFC107',
+                    '#DC3545'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 20,
+                        usePointStyle: true
+                    }
+                }
+            }
+        }
+    });
+
+    // Animation des cartes au scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+
+    // Observer toutes les cartes
+    document.querySelectorAll('.modern-card, .stat-card, .chart-container').forEach(card => {
+        observer.observe(card);
+    });
+</script>
+</body>
+</html> 

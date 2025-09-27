@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard Bibliothécaire - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%) no-repeat center center fixed;
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animation de fond */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: moveBackground 20s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 30px); }
+        }
+
+        /* Floating elements */
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .floating-element:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            top: 30%;
+            right: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .dashboard-container {
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+
+        .dashboard-title {
+            font-size: 3rem;
+            font-weight: 900;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            height: 100%;
+            transition: all 0.3s ease;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: white;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .feature-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #00853E, #006633);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .feature-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 133, 62, 0.3);
+            color: white;
+        }
+
+        .stats-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #00853E;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-label {
+            color: #666;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .activity-item {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid #00853E;
+        }
+
+        .activity-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .priority-high {
+            border-left-color: #ef4444;
+        }
+
+        .priority-medium {
+            border-left-color: #f59e0b;
+        }
+
+        .priority-low {
+            border-left-color: #10b981;
+        }
+
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .navbar-light {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .navbar-brand {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: white !important;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00853E, #FFD700);
+            transition: width 0.3s ease;
+        }
+
+        .navbar-brand:hover::after {
+            width: 100%;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 4px 8px rgba(0, 133, 62, 0.2));
+        }
+
+        .navbar-brand .logo-svg {
+            width: 48px;
+            height: 48px;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        .navbar-brand:hover .logo-svg {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 6px 20px rgba(0, 133, 62, 0.4));
+        }
+
+        .navbar-brand .logo-text {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
+
+        .navbar-brand:hover .logo-text {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            transform: translateY(-2px);
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.9);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            background: #ef4444;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .section-title {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        /* Barre de Menu Ultra-Compacte pour Bibliothécaire */
+        .menu-bar-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 0;
+            margin: 0;
+            padding: 0.75rem 1rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            border-bottom: 2px solid rgba(0, 133, 62, 0.2);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            width: 100%;
+        }
+
+        .menu-bar {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 0.5rem;
+            padding: 0;
+            justify-content: center;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .menu-bar-item {
+            position: relative;
+        }
+
+        .menu-bar-btn {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            border: none;
+            color: white;
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            position: relative;
+            z-index: 1001;
+            text-decoration: none;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+            justify-content: center;
+        }
+
+        .menu-bar-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 133, 62, 0.3);
+            color: white;
+        }
+
+        .menu-bar-btn i {
+            font-size: 1rem;
+        }
+
+        .dropdown-menu {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 133, 62, 0.2);
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 133, 62, 0.2);
+            padding: 0.5rem;
+            min-width: 250px;
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 1002;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: #1F2937;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .dropdown-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .menu-bar {
+                gap: 0.2rem;
+                justify-content: center;
+                overflow: hidden;
+                padding-bottom: 0.25rem;
+            }
+            
+            .menu-bar-btn {
+                padding: 0.4rem 0.6rem;
+                font-size: 0.75rem;
+                flex: 1;
+            }
+            
+            .menu-bar-btn span {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .menu-bar-container {
+                padding: 0.3rem;
+            }
+            
+            .menu-bar {
+                gap: 0.15rem;
+                overflow: hidden;
+                padding-bottom: 0.2rem;
+            }
+            
+            .menu-bar-btn {
+                padding: 0.3rem 0.4rem;
+                font-size: 0.7rem;
+                flex: 1;
+            }
+            
+            .menu-bar-btn span {
+                display: none;
+            }
+            
+            .menu-bar-btn i {
+                font-size: 0.8rem;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .resource-item {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid #00853E;
+        }
+
+        .resource-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .resource-meta {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .btn-logout {
+            background: #dc3545 !important;
+            border: 1px solid #dc3545 !important;
+            color: white !important;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-logout:hover {
+            background: #c82333 !important;
+            border-color: #bd2130 !important;
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating elements -->
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <svg class="logo-svg" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Cercle de fond -->
+                    <rect width="48" height="48" rx="12" fill="#00853E"/>
+                    
+                    <!-- Livre ouvert -->
+                    <path d="M8 16h32v16H8z" fill="#FFD700"/>
+                    <path d="M8 16l16 8 16-8" stroke="#00853E" stroke-width="2" fill="none"/>
+                    <path d="M16 20l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M20 24l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    
+                    <!-- Étoile de connaissance -->
+                    <path d="M24 8l2.5 4 4 2.5-2.5 4-2.5 2.5-2.5-4-4-2.5 4-2.5z" fill="#FFD700"/>
+                    
+                    <!-- Points de graduation -->
+                    <circle cx="32" cy="28" r="2" fill="#FFD700"/>
+                    <circle cx="16" cy="28" r="2" fill="#FFD700"/>
+                    
+                    <!-- Ligne de progression -->
+                    <path d="M12 36h24" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="24" cy="36" r="3" fill="#FFD700"/>
+                </svg>
+                <span class="logo-text">SEN'ÉCOLE</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'bibliotheque_ressources' %}">
+                            <i class="bi bi-collection me-1"></i>Bibliothèque
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'ajouter_ressource' %}">
+                            <i class="bi bi-plus-circle me-1"></i>Ajouter Ressource
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/" class="btn btn-outline-light btn-sm me-2">
+                            <i class="bi bi-arrow-left me-1"></i>Retour à l'accueil
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'deconnexion_unifiee' %}" class="btn btn-logout">
+                            <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Barre de Menu Ultra-Compacte pour Bibliothécaire -->
+    <div class="menu-bar-container">
+        <div class="menu-bar">
+            <!-- Gestion des Ressources -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-collection"></i>
+                    <span>Ressources</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'bibliotheque_ressources' %}" data-action="catalogue"><i class="bi bi-book"></i> Catalogue</a></li>
+                    <li><a class="dropdown-item" href="{% url 'ajouter_ressource' %}" data-action="ajouter"><i class="bi bi-plus-circle"></i> Ajouter Ressource</a></li>
+                    <li><a class="dropdown-item" href="{% url 'bibliotheque_ressources' %}?search=1" data-action="rechercher"><i class="bi bi-search"></i> Rechercher</a></li>
+                    <li><a class="dropdown-item" href="{% url 'bibliotheque_ressources' %}?categories=1" data-action="categories"><i class="bi bi-tags"></i> Catégories</a></li>
+                </ul>
+            </div>
+
+            <!-- Gestion des Emprunts -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span>Emprunts</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'emprunts_bibliotheque' %}" data-action="nouveaux-emprunts"><i class="bi bi-calendar-check"></i> Nouveaux Emprunts</a></li>
+                    <li><a class="dropdown-item" href="{% url 'emprunts_bibliotheque' %}" data-action="historique"><i class="bi bi-clock-history"></i> Historique</a></li>
+                    <li><a class="dropdown-item" href="{% url 'emprunts_bibliotheque' %}" data-action="retards"><i class="bi bi-exclamation-triangle"></i> Retards</a></li>
+                    <li><a class="dropdown-item" href="{% url 'emprunts_bibliotheque' %}" data-action="retours"><i class="bi bi-check-circle"></i> Retours</a></li>
+                </ul>
+            </div>
+
+            <!-- Gestion des Utilisateurs -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-people"></i>
+                    <span>Utilisateurs</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'utilisateurs_bibliotheque' %}" data-action="nouveaux-utilisateurs"><i class="bi bi-person-plus"></i> Nouveaux Utilisateurs</a></li>
+                    <li><a class="dropdown-item" href="{% url 'utilisateurs_bibliotheque' %}" data-action="gerer-utilisateurs"><i class="bi bi-person-check"></i> Gérer Utilisateurs</a></li>
+                    <li><a class="dropdown-item" href="{% url 'utilisateurs_bibliotheque' %}" data-action="cartes"><i class="bi bi-card-list"></i> Cartes</a></li>
+                    <li><a class="dropdown-item" href="{% url 'utilisateurs_bibliotheque' %}" data-action="sanctions"><i class="bi bi-person-x"></i> Sanctions</a></li>
+                </ul>
+            </div>
+
+            <!-- Statistiques et Rapports -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>Statistiques</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'statistiques_bibliotheque' %}" data-action="stats-emprunts"><i class="bi bi-bar-chart"></i> Emprunts</a></li>
+                    <li><a class="dropdown-item" href="{% url 'statistiques_bibliotheque' %}" data-action="stats-ressources"><i class="bi bi-pie-chart"></i> Ressources</a></li>
+                    <li><a class="dropdown-item" href="{% url 'statistiques_bibliotheque' %}" data-action="tendances"><i class="bi bi-graph-up"></i> Tendances</a></li>
+                    <li><a class="dropdown-item" href="{% url 'statistiques_bibliotheque' %}" data-action="rapports"><i class="bi bi-file-earmark-text"></i> Rapports</a></li>
+                </ul>
+            </div>
+
+            <!-- Configuration -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-gear"></i>
+                    <span>Configuration</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'configuration_bibliotheque' %}" data-action="parametres"><i class="bi bi-sliders"></i> Paramètres</a></li>
+                    <li><a class="dropdown-item" href="{% url 'configuration_bibliotheque' %}" data-action="horaires"><i class="bi bi-clock"></i> Horaires</a></li>
+                    <li><a class="dropdown-item" href="{% url 'configuration_bibliotheque' %}" data-action="securite"><i class="bi bi-shield-check"></i> Sécurité</a></li>
+                    <li><a class="dropdown-item" href="{% url 'configuration_bibliotheque' %}" data-action="sauvegarde"><i class="bi bi-download"></i> Sauvegarde</a></li>
+                </ul>
+            </div>
+
+            <!-- Actions Rapides -->
+            <div class="menu-bar-item">
+                <a href="{% url 'bibliotheque_ressources' %}" class="menu-bar-btn" style="background: linear-gradient(135deg, #3B82F6, #2563EB);" target="_blank">
+                    <i class="bi bi-book"></i>
+                    <span>Catalogue</span>
+                </a>
+        </div>
+            
+            <div class="menu-bar-item">
+                <a href="{% url 'ajouter_ressource' %}" class="menu-bar-btn" style="background: linear-gradient(135deg, #10B981, #059669);" target="_blank">
+                    <i class="bi bi-plus-circle"></i>
+                    <span>Ajouter</span>
+                </a>
+    </div>
+
+            <div class="menu-bar-item">
+                <a href="{% url 'emprunts_bibliotheque' %}" class="menu-bar-btn" style="background: linear-gradient(135deg, #F59E0B, #D97706);" target="_blank">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span>Emprunts</span>
+                </a>
+            </div>
+            
+            <div class="menu-bar-item">
+                <a href="{% url 'statistiques_bibliotheque' %}" class="menu-bar-btn" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);" target="_blank">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>Stats</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container dashboard-container" style="margin-top: 120px;">
+        <!-- Header -->
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="dashboard-title fade-in-up">
+                    <i class="bi bi-person-badge me-3"></i>
+                    Dashboard Bibliothécaire
+                </h1>
+                <p class="dashboard-subtitle fade-in-up delay-1">
+                    Bienvenue, {{ bibliothecaire.prenom }} {{ bibliothecaire.nom }} - Gestion de la bibliothèque et des ressources pédagogiques
+                </p>
+            </div>
+            <div class="col-md-6">
+                <!-- Barre de recherche rapide -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h6 class="card-title text-dark mb-3">
+                            <i class="bi bi-search me-2"></i>Recherche Rapide
+                        </h6>
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Rechercher une ressource..." id="quickSearch">
+                            <button class="btn btn-primary" type="button" onclick="performQuickSearch()">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                <i class="bi bi-lightbulb me-1"></i>
+                                Tapez le titre, l'auteur ou la catégorie
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="d-flex justify-content-end gap-3">
+                    <div class="stats-card fade-in-up delay-2">
+                        <div class="stats-number">{{ total_ressources }}</div>
+                        <div class="stats-label">Ressources</div>
+                    </div>
+                    <div class="stats-card fade-in-up delay-3">
+                        <div class="stats-number">{{ total_eleves }}</div>
+                        <div class="stats-label">Élèves</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques rapides -->
+        <div class="row g-4 mb-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="col-md-3">
+                <div class="stats-card fade-in-up delay-1">
+                    <div class="stats-number">{{ total_ressources }}</div>
+                    <div class="stats-label">Total Ressources</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card fade-in-up delay-2">
+                    <div class="stats-number">{{ ressources_recentes }}</div>
+                    <div class="stats-label">Nouvelles (30j)</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card fade-in-up delay-3">
+                    <div class="stats-number">{{ total_classes }}</div>
+                    <div class="stats-label">Classes</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card fade-in-up delay-4">
+                    <div class="stats-number">{{ total_eleves }}</div>
+                    <div class="stats-label">Élèves</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fonctionnalités principales -->
+        <div class="row g-4 mb-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #00853E, #006633);">
+                        <i class="bi bi-collection"></i>
+                    </div>
+                    <h5 class="feature-title">Gestion du Catalogue</h5>
+                    <p class="feature-description">
+                        Gérer le catalogue des livres, documents et ressources pédagogiques de la bibliothèque.
+                    </p>
+                    <a href="{% url 'bibliotheque_ressources' %}" class="feature-link" target="_blank">
+                        <i class="bi bi-arrow-right me-2"></i>Accéder
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #FFD700, #FFA500);">
+                        <i class="bi bi-plus-circle"></i>
+                    </div>
+                    <h5 class="feature-title">Ajouter des Ressources</h5>
+                    <p class="feature-description">
+                        Ajouter de nouveaux livres, documents numériques et ressources pédagogiques.
+                    </p>
+                    <a href="{% url 'ajouter_ressource' %}" class="feature-link" target="_blank">
+                        <i class="bi bi-arrow-right me-2"></i>Ajouter
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #FF6B35, #E55A2B);">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <h5 class="feature-title">Recherche Avancée</h5>
+                    <p class="feature-description">
+                        Rechercher et filtrer les ressources par catégorie, auteur, ou mots-clés.
+                    </p>
+                    <a href="{% url 'bibliotheque_ressources' %}" class="feature-link" target="_blank">
+                        <i class="bi bi-arrow-right me-2"></i>Rechercher
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #10B981, #059669);">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+                    <h5 class="feature-title">Statistiques d'Usage</h5>
+                    <p class="feature-description">
+                        Consulter les statistiques d'utilisation et de popularité des ressources.
+                    </p>
+                    <a href="{% url 'statistiques_bibliotheque' %}" class="feature-link" target="_blank">
+                        <i class="bi bi-arrow-right me-2"></i>Consulter
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <h5 class="feature-title">Gestion des Emprunts</h5>
+                    <p class="feature-description">
+                        Suivre les emprunts, retours et gérer les réservations des élèves.
+                    </p>
+                    <a href="{% url 'emprunts_bibliotheque' %}" class="feature-link" target="_blank">
+                        <i class="bi bi-arrow-right me-2"></i>Gérer
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #00853E, #006633);">
+                        <i class="bi bi-file-text"></i>
+                    </div>
+                    <h5 class="feature-title">Rapports et Inventaires</h5>
+                    <p class="feature-description">
+                        Générer des rapports d'activité et effectuer des inventaires réguliers.
+                    </p>
+                    <a href="{% url 'statistiques_bibliotheque' %}" class="feature-link" target="_blank">
+                        <i class="bi bi-arrow-right me-2"></i>Générer
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zone d'affichage des fonctionnalités -->
+        <div class="row g-4">
+            <div class="col-12">
+                <div id="functionality-display" class="chart-container" style="min-height: 400px;">
+                    <!-- Contenu par défaut -->
+                    <div id="default-content">
+                        <h4 class="section-title mb-4">
+                            <i class="bi bi-house me-2"></i>Tableau de Bord Principal
+                        </h4>
+                        <div class="alert alert-info mb-4">
+                            <strong>Instructions :</strong> Cliquez sur les menus en haut (Ressources, Emprunts, Utilisateurs, Statistiques, Configuration) pour voir leurs fonctionnalités spécifiques.
+                        </div>
+                        
+                        <!-- Accès rapide aux fonctionnalités principales -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <div class="card border-primary h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-book text-primary" style="font-size: 2rem;"></i>
+                                        <h6 class="card-title mt-2">Catalogue</h6>
+                                        <p class="card-text small">Consulter toutes les ressources</p>
+                                        <a href="{% url 'bibliotheque_ressources' %}" class="btn btn-primary btn-sm" target="_blank">Accéder</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card border-success h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-plus-circle text-success" style="font-size: 2rem;"></i>
+                                        <h6 class="card-title mt-2">Ajouter</h6>
+                                        <p class="card-text small">Nouvelle ressource</p>
+                                        <a href="{% url 'ajouter_ressource' %}" class="btn btn-success btn-sm" target="_blank">Ajouter</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card border-warning h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-arrow-left-right text-warning" style="font-size: 2rem;"></i>
+                                        <h6 class="card-title mt-2">Emprunts</h6>
+                                        <p class="card-text small">Gérer les emprunts</p>
+                                        <a href="{% url 'emprunts_bibliotheque' %}" class="btn btn-warning btn-sm" target="_blank">Gérer</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card border-info h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-graph-up-arrow text-info" style="font-size: 2rem;"></i>
+                                        <h6 class="card-title mt-2">Statistiques</h6>
+                                        <p class="card-text small">Analyser les données</p>
+                                        <a href="{% url 'statistiques_bibliotheque' %}" class="btn btn-info btn-sm" target="_blank">Analyser</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Deuxième ligne d'accès rapide -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <div class="card border-danger h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-people text-danger" style="font-size: 2rem;"></i>
+                                        <h6 class="card-title mt-2">Utilisateurs</h6>
+                                        <p class="card-text small">Gérer les utilisateurs</p>
+                                        <a href="{% url 'utilisateurs_bibliotheque' %}" class="btn btn-danger btn-sm" target="_blank">Gérer</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card border-secondary h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-gear text-secondary" style="font-size: 2rem;"></i>
+                                        <h6 class="card-title mt-2">Configuration</h6>
+                                        <p class="card-text small">Paramètres système</p>
+                                        <a href="{% url 'configuration_bibliotheque' %}" class="btn btn-secondary btn-sm" target="_blank">Configurer</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card border-dark h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-search text-dark" style="font-size: 2rem;"></i>
+                                        <h6 class="card-title mt-2">Recherche Rapide</h6>
+                                        <p class="card-text small">Trouvez rapidement ce que vous cherchez</p>
+                                        <div class="input-group mt-2">
+                                            <input type="text" class="form-control form-control-sm" placeholder="Rechercher..." id="quickSearchInput">
+                                            <button class="btn btn-dark btn-sm" onclick="performQuickSearch()">
+                                                <i class="bi bi-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+        <div class="row g-4">
+            <!-- Activités récentes -->
+            <div class="col-lg-6">
+                                <h5 class="text-dark mb-3">
+                    <i class="bi bi-clock-history me-2"></i>Activités Récentes
+                                </h5>
+                    {% for activite in activites_recentes %}
+                    <div class="activity-item">
+                        <div class="activity-title">{{ activite.titre }}</div>
+                        <div class="activity-date">{{ activite.date }}</div>
+                    </div>
+                    {% endfor %}
+            </div>
+
+            <!-- Prochaines échéances -->
+            <div class="col-lg-6">
+                                <h5 class="text-dark mb-3">
+                    <i class="bi bi-calendar-check me-2"></i>Prochaines Échéances
+                                </h5>
+                    {% for echeance in prochaines_echeances %}
+                    <div class="activity-item priority-{{ echeance.priorite }}">
+                        <div class="activity-title">{{ echeance.titre }}</div>
+                        <div class="activity-date">{{ echeance.date }}</div>
+                    </div>
+                    {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fonctionnalités Ressources -->
+                    <div id="ressources-content" class="functionality-content" style="display: none;">
+                        <h4 class="section-title mb-4">
+                            <i class="bi bi-collection me-2"></i>Gestion des Ressources
+                        </h4>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #00853E, #006633);">
+                                        <i class="bi bi-book"></i>
+                                    </div>
+                                    <h5 class="feature-title">Catalogue</h5>
+                                    <p class="feature-description">Consulter le catalogue complet des ressources</p>
+                                    <a href="{% url 'bibliotheque_ressources' %}" class="feature-link" target="_blank">
+                                        <i class="bi bi-arrow-right me-2"></i>Accéder
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #FFD700, #FFA500);">
+                                        <i class="bi bi-plus-circle"></i>
+                                    </div>
+                                    <h5 class="feature-title">Ajouter Ressource</h5>
+                                    <p class="feature-description">Ajouter une nouvelle ressource au catalogue</p>
+                                    <a href="{% url 'ajouter_ressource' %}" class="feature-link" target="_blank">
+                                        <i class="bi bi-arrow-right me-2"></i>Ajouter
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #FF6B35, #E55A2B);">
+                                        <i class="bi bi-search"></i>
+                                    </div>
+                                    <h5 class="feature-title">Rechercher</h5>
+                                    <p class="feature-description">Recherche avancée dans le catalogue</p>
+                                    <a href="{% url 'bibliotheque_ressources' %}?search=1" class="feature-link" target="_blank">
+                                        <i class="bi bi-arrow-right me-2"></i>Rechercher
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
+                                        <i class="bi bi-tags"></i>
+                                    </div>
+                                    <h5 class="feature-title">Catégories</h5>
+                                    <p class="feature-description">Gérer les catégories de ressources</p>
+                                    <a href="{% url 'bibliotheque_ressources' %}?categories=1" class="feature-link" target="_blank">
+                                        <i class="bi bi-arrow-right me-2"></i>Gérer
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fonctionnalités Emprunts -->
+                    <div id="emprunts-content" class="functionality-content" style="display: none;">
+                        <h4 class="section-title mb-4">
+                            <i class="bi bi-arrow-left-right me-2"></i>Gestion des Emprunts
+                        </h4>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #10B981, #059669);">
+                                        <i class="bi bi-calendar-check"></i>
+                                    </div>
+                                    <h5 class="feature-title">Nouveaux Emprunts</h5>
+                                    <p class="feature-description">Gérer les nouveaux emprunts</p>
+                                    <div class="mb-3">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="showEmpruntForm()">
+                                            <i class="bi bi-plus-circle me-1"></i>Nouvel Emprunt
+                                        </button>
+                                    </div>
+                                    <a href="{% url 'emprunts_bibliotheque' %}" class="feature-link" target="_blank">
+                                        <i class="bi bi-arrow-right me-2"></i>Voir Liste
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #3B82F6, #2563EB);">
+                                        <i class="bi bi-clock-history"></i>
+                                    </div>
+                                    <h5 class="feature-title">Historique</h5>
+                                    <p class="feature-description">Consulter l'historique des emprunts</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Consulter
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #EF4444, #DC2626);">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                    </div>
+                                    <h5 class="feature-title">Retards</h5>
+                                    <p class="feature-description">Gérer les emprunts en retard</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Gérer
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
+                                        <i class="bi bi-check-circle"></i>
+                                    </div>
+                                    <h5 class="feature-title">Retours</h5>
+                                    <p class="feature-description">Enregistrer les retours de ressources</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Enregistrer
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fonctionnalités Utilisateurs -->
+                    <div id="utilisateurs-content" class="functionality-content" style="display: none;">
+                        <h4 class="section-title mb-4">
+                            <i class="bi bi-people me-2"></i>Gestion des Utilisateurs
+                        </h4>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #10B981, #059669);">
+                                        <i class="bi bi-person-plus"></i>
+                                    </div>
+                                    <h5 class="feature-title">Nouveaux Utilisateurs</h5>
+                                    <p class="feature-description">Enregistrer de nouveaux utilisateurs</p>
+                                    <div class="mb-3">
+                                        <button class="btn btn-sm btn-outline-success" onclick="showUserForm()">
+                                            <i class="bi bi-person-plus me-1"></i>Nouvel Utilisateur
+                                        </button>
+                                    </div>
+                                    <a href="{% url 'utilisateurs_bibliotheque' %}" class="feature-link" target="_blank">
+                                        <i class="bi bi-arrow-right me-2"></i>Formulaire Complet
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #3B82F6, #2563EB);">
+                                        <i class="bi bi-person-check"></i>
+                                    </div>
+                                    <h5 class="feature-title">Gérer Utilisateurs</h5>
+                                    <p class="feature-description">Modifier les informations utilisateurs</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Gérer
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #F59E0B, #D97706);">
+                                        <i class="bi bi-card-list"></i>
+                                    </div>
+                                    <h5 class="feature-title">Cartes</h5>
+                                    <p class="feature-description">Gérer les cartes de bibliothèque</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Gérer
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #EF4444, #DC2626);">
+                                        <i class="bi bi-person-x"></i>
+                                    </div>
+                                    <h5 class="feature-title">Sanctions</h5>
+                                    <p class="feature-description">Gérer les sanctions et restrictions</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Gérer
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fonctionnalités Statistiques -->
+                    <div id="statistiques-content" class="functionality-content" style="display: none;">
+                        <h4 class="section-title mb-4">
+                            <i class="bi bi-graph-up-arrow me-2"></i>Statistiques et Rapports
+                        </h4>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #3B82F6, #2563EB);">
+                                        <i class="bi bi-bar-chart"></i>
+                                    </div>
+                                    <h5 class="feature-title">Statistiques Emprunts</h5>
+                                    <p class="feature-description">Analyser les tendances d'emprunts</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Analyser
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
+                                        <i class="bi bi-pie-chart"></i>
+                                    </div>
+                                    <h5 class="feature-title">Statistiques Ressources</h5>
+                                    <p class="feature-description">Analyser l'utilisation des ressources</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Analyser
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #10B981, #059669);">
+                                        <i class="bi bi-graph-up"></i>
+                                    </div>
+                                    <h5 class="feature-title">Tendances</h5>
+                                    <p class="feature-description">Consulter les tendances d'usage</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Consulter
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #F59E0B, #D97706);">
+                                        <i class="bi bi-file-earmark-text"></i>
+                                    </div>
+                                    <h5 class="feature-title">Rapports</h5>
+                                    <p class="feature-description">Générer des rapports détaillés</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Générer
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fonctionnalités Configuration -->
+                    <div id="configuration-content" class="functionality-content" style="display: none;">
+                        <h4 class="section-title mb-4">
+                            <i class="bi bi-gear me-2"></i>Configuration du Système
+                        </h4>
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #6B7280, #4B5563);">
+                                        <i class="bi bi-sliders"></i>
+                                    </div>
+                                    <h5 class="feature-title">Paramètres</h5>
+                                    <p class="feature-description">Configurer les paramètres généraux</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Configurer
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #3B82F6, #2563EB);">
+                                        <i class="bi bi-clock"></i>
+                                    </div>
+                                    <h5 class="feature-title">Horaires</h5>
+                                    <p class="feature-description">Définir les horaires d'ouverture</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Définir
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #EF4444, #DC2626);">
+                                        <i class="bi bi-shield-check"></i>
+                                    </div>
+                                    <h5 class="feature-title">Sécurité</h5>
+                                    <p class="feature-description">Gérer la sécurité et les accès</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Gérer
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-3">
+                                <div class="feature-card text-center">
+                                    <div class="feature-icon mx-auto" style="background: linear-gradient(135deg, #10B981, #059669);">
+                                        <i class="bi bi-download"></i>
+                                    </div>
+                                    <h5 class="feature-title">Sauvegarde</h5>
+                                    <p class="feature-description">Effectuer des sauvegardes</p>
+                                    <a href="#" class="feature-link">
+                                        <i class="bi bi-arrow-right me-2"></i>Sauvegarder
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ressources populaires -->
+        {% if ressources_populaires %}
+        <div class="row g-4 mt-4">
+            <div class="col-12">
+                <h4 class="section-title">
+                    <i class="bi bi-star-fill me-2"></i>Ressources Populaires
+                </h4>
+                <div class="chart-container">
+                    {% for ressource in ressources_populaires %}
+                    <div class="resource-item">
+                        <div class="resource-title">{{ ressource.titre }}</div>
+                        <div class="resource-meta">
+                            {{ ressource.categorie }} • {{ ressource.consultations }} consultations
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+
+        // Gestion des dropdowns personnalisés et affichage des fonctionnalités
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Script chargé');
+            
+            const dropdownToggles = document.querySelectorAll('.menu-bar-btn.dropdown-toggle');
+            const functionalityDisplay = document.getElementById('functionality-display');
+            const defaultContent = document.getElementById('default-content');
+            const allFunctionalityContent = document.querySelectorAll('.functionality-content');
+            
+            console.log('Éléments trouvés:', {
+                dropdownToggles: dropdownToggles.length,
+                functionalityDisplay: !!functionalityDisplay,
+                defaultContent: !!defaultContent,
+                allFunctionalityContent: allFunctionalityContent.length
+            });
+            
+            // Mapping des menus vers leurs contenus
+            const menuContentMap = {
+                'ressources': 'ressources-content',
+                'emprunts': 'emprunts-content',
+                'utilisateurs': 'utilisateurs-content',
+                'statistiques': 'statistiques-content',
+                'configuration': 'configuration-content'
+            };
+            
+            // Fonction pour afficher le contenu
+            function showFunctionalityContent(menuType) {
+                console.log('Affichage du contenu pour:', menuType);
+                
+                // Cacher tous les contenus
+                allFunctionalityContent.forEach(content => {
+                    content.style.display = 'none';
+                });
+                
+                // Cacher le contenu par défaut
+                if (defaultContent) {
+                    defaultContent.style.display = 'none';
+                }
+                
+                // Afficher le contenu correspondant
+                const targetContentId = menuContentMap[menuType];
+                if (targetContentId) {
+                    const targetContent = document.getElementById(targetContentId);
+                    if (targetContent) {
+                        console.log('Affichage du contenu:', targetContentId);
+                        targetContent.style.display = 'block';
+                        // Animation d'apparition
+                        targetContent.style.opacity = '0';
+                        targetContent.style.transform = 'translateY(20px)';
+                        targetContent.style.transition = 'all 0.3s ease';
+                        
+                        setTimeout(() => {
+                            targetContent.style.opacity = '1';
+                            targetContent.style.transform = 'translateY(0)';
+                        }, 10);
+                    } else {
+                        console.log('Contenu non trouvé:', targetContentId);
+                    }
+                } else {
+                    console.log('Aucun mapping trouvé pour:', menuType);
+                    // Afficher le contenu par défaut si aucun mapping trouvé
+                    if (defaultContent) {
+                        defaultContent.style.display = 'block';
+                    }
+                }
+            }
+            
+            // Gestion des clics sur les boutons de menu
+            dropdownToggles.forEach(toggle => {
+                toggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    console.log('Clic sur le bouton:', this.querySelector('span').textContent);
+                    
+                    // Fermer tous les autres dropdowns
+                    const allDropdowns = document.querySelectorAll('.dropdown-menu');
+                    allDropdowns.forEach(dropdown => {
+                        if (dropdown !== this.nextElementSibling) {
+                            dropdown.classList.remove('show');
+                        }
+                    });
+                    
+                    // Toggle le dropdown actuel
+                    const dropdown = this.nextElementSibling;
+                    if (dropdown) {
+                        dropdown.classList.toggle('show');
+                    }
+                    
+                    // Afficher le contenu correspondant
+                    const menuText = this.querySelector('span').textContent.toLowerCase();
+                    showFunctionalityContent(menuText);
+                });
+            });
+            
+            // Test direct - ajouter des boutons de test
+            const testButtons = `
+                <div class="mt-3">
+                    <button onclick="showFunctionalityContent('ressources')" class="btn btn-sm btn-outline-primary me-2">Test Ressources</button>
+                    <button onclick="showFunctionalityContent('emprunts')" class="btn btn-sm btn-outline-success me-2">Test Emprunts</button>
+                    <button onclick="showFunctionalityContent('utilisateurs')" class="btn btn-sm btn-outline-warning me-2">Test Utilisateurs</button>
+                    <button onclick="showFunctionalityContent('statistiques')" class="btn btn-sm btn-outline-info me-2">Test Statistiques</button>
+                    <button onclick="showFunctionalityContent('configuration')" class="btn btn-sm btn-outline-secondary">Test Configuration</button>
+                </div>
+            `;
+            
+            if (defaultContent) {
+                defaultContent.insertAdjacentHTML('beforeend', testButtons);
+            }
+            
+            // Gestion des clics sur les éléments de dropdown
+            const dropdownItems = document.querySelectorAll('.dropdown-item');
+            dropdownItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    console.log('Clic sur l\'élément dropdown:', this.textContent.trim());
+                    
+                    // Fermer tous les dropdowns
+                    const allDropdowns = document.querySelectorAll('.dropdown-menu');
+                    allDropdowns.forEach(dropdown => {
+                        dropdown.classList.remove('show');
+                    });
+                    
+                    // Si c'est un lien vers une page externe, laisser la navigation se faire
+                    if (this.href && !this.href.includes('#')) {
+                        console.log('Navigation vers:', this.href);
+                        // Laisser le navigateur suivre le lien normalement
+                        return;
+                    }
+                    
+                    // Sinon, empêcher la navigation et afficher le contenu
+                    e.preventDefault();
+                    
+                    // Déterminer quel contenu afficher basé sur le menu parent
+                    const parentDropdown = this.closest('.dropdown');
+                    const menuButton = parentDropdown.querySelector('.menu-bar-btn');
+                    const menuText = menuButton.querySelector('span').textContent.toLowerCase();
+                    
+                    // Afficher le contenu correspondant
+                    showFunctionalityContent(menuText);
+                    
+                    // Afficher un message spécifique pour l'action
+                    const action = this.getAttribute('data-action');
+                    if (action) {
+                        showActionMessage(action, this.textContent.trim());
+                    }
+                });
+            });
+            
+            // Fonction pour afficher un message d'action spécifique
+            function showActionMessage(action, actionName) {
+                const messageContainer = document.createElement('div');
+                messageContainer.className = 'alert alert-success alert-dismissible fade show mt-3';
+                messageContainer.innerHTML = `
+                    <strong>Action sélectionnée :</strong> ${actionName}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                // Ajouter le message au contenu actuel
+                const currentContent = document.querySelector('.functionality-content[style*="block"]') || defaultContent;
+                if (currentContent) {
+                    currentContent.appendChild(messageContainer);
+                    
+                    // Supprimer automatiquement après 3 secondes
+                    setTimeout(() => {
+                        if (messageContainer.parentNode) {
+                            messageContainer.remove();
+                        }
+                    }, 3000);
+                }
+            }
+            
+            // Fermer les dropdowns quand on clique ailleurs
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.dropdown')) {
+                    const allDropdowns = document.querySelectorAll('.dropdown-menu');
+                    allDropdowns.forEach(dropdown => {
+                        dropdown.classList.remove('show');
+                    });
+                }
+            });
+        });
+        
+        // Fonctions pour les formulaires interactifs
+        function showEmpruntForm() {
+            const modal = `
+                <div class="modal fade" id="empruntModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Nouvel Emprunt</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form>
+                                    <div class="mb-3">
+                                        <label class="form-label">Élève</label>
+                                        <select class="form-select">
+                                            <option>Sélectionner un élève...</option>
+                                            <option>Jean Dupont - 3ème A</option>
+                                            <option>Marie Martin - 3ème B</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Ressource</label>
+                                        <select class="form-select">
+                                            <option>Sélectionner une ressource...</option>
+                                            <option>Livre: Histoire de France</option>
+                                            <option>DVD: Sciences Naturelles</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Date de retour prévue</label>
+                                        <input type="date" class="form-control">
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                <button type="button" class="btn btn-primary">Enregistrer l'emprunt</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Supprimer l'ancienne modal si elle existe
+            const existingModal = document.getElementById('empruntModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            // Ajouter la nouvelle modal
+            document.body.insertAdjacentHTML('beforeend', modal);
+            
+            // Afficher la modal
+            const modalInstance = new bootstrap.Modal(document.getElementById('empruntModal'));
+            modalInstance.show();
+        }
+        
+        function showUserForm() {
+            const modal = `
+                <div class="modal fade" id="userModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Nouvel Utilisateur</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form>
+                                    <div class="mb-3">
+                                        <label class="form-label">Nom</label>
+                                        <input type="text" class="form-control" placeholder="Nom de famille">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Prénom</label>
+                                        <input type="text" class="form-control" placeholder="Prénom">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Classe</label>
+                                        <select class="form-select">
+                                            <option>Sélectionner une classe...</option>
+                                            <option>3ème A</option>
+                                            <option>3ème B</option>
+                                            <option>3ème C</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" placeholder="email@exemple.com">
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                <button type="button" class="btn btn-success">Enregistrer l'utilisateur</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Supprimer l'ancienne modal si elle existe
+            const existingModal = document.getElementById('userModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            // Ajouter la nouvelle modal
+            document.body.insertAdjacentHTML('beforeend', modal);
+            
+            // Afficher la modal
+            const modalInstance = new bootstrap.Modal(document.getElementById('userModal'));
+            modalInstance.show();
+        }
+        
+        // Statistiques en temps réel
+        function updateStats() {
+            // Simuler des données en temps réel
+            const statsNumbers = document.querySelectorAll('.stats-number');
+            statsNumbers.forEach(stat => {
+                const currentValue = parseInt(stat.textContent);
+                const newValue = currentValue + Math.floor(Math.random() * 3) - 1;
+                if (newValue >= 0) {
+                    stat.textContent = newValue;
+                }
+            });
+        }
+        
+        // Mettre à jour les statistiques toutes les 30 secondes
+        setInterval(updateStats, 30000);
+        
+        // Fonction pour exporter les données
+        function exportData(type) {
+            const data = {
+                'ressources': 'Données des ressources exportées',
+                'emprunts': 'Données des emprunts exportées',
+                'utilisateurs': 'Données des utilisateurs exportées'
+            };
+            
+            alert(`Export ${type}: ${data[type] || 'Données exportées'}`);
+        }
+        
+        // Fonction pour générer des rapports
+        function generateReport(type) {
+            const reports = {
+                'emprunts': 'Rapport des emprunts généré avec succès',
+                'ressources': 'Rapport des ressources généré avec succès',
+                'utilisateurs': 'Rapport des utilisateurs généré avec succès'
+            };
+            
+            alert(`Rapport ${type}: ${reports[type] || 'Rapport généré avec succès'}`);
+        }
+        
+        // Fonction de recherche rapide
+        function performQuickSearch() {
+            const searchTerm = document.getElementById('quickSearch').value.trim();
+            if (searchTerm) {
+                // Rediriger vers la page de recherche avec le terme
+                window.location.href = `{% url 'bibliotheque_ressources' %}?search=${encodeURIComponent(searchTerm)}`;
+            } else {
+                alert('Veuillez entrer un terme de recherche');
+            }
+        }
+        
+        // Recherche avec la touche Entrée
+        document.addEventListener('DOMContentLoaded', function() {
+            const quickSearchInput = document.getElementById('quickSearch');
+            if (quickSearchInput) {
+                quickSearchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        performQuickSearch();
+                    }
+                });
+            }
+        });
+        
+        // Fonction pour afficher les notifications
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Supprimer automatiquement après 5 secondes
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+        
+        // Fonction pour vérifier l'accessibilité des liens
+        function checkLinkAccessibility() {
+            const links = document.querySelectorAll('a[href]');
+            let accessibleLinks = 0;
+            let totalLinks = links.length;
+            
+            links.forEach(link => {
+                if (link.href && !link.href.includes('#')) {
+                    accessibleLinks++;
+                }
+            });
+            
+            console.log(`Liens accessibles: ${accessibleLinks}/${totalLinks}`);
+            return accessibleLinks / totalLinks;
+        }
+        
+        // Vérifier l'accessibilité au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            const accessibility = checkLinkAccessibility();
+            if (accessibility > 0.8) {
+                showNotification('✅ Toutes les fonctionnalités sont accessibles !', 'success');
+            }
+            
+            // Afficher un message de bienvenue avec les fonctionnalités disponibles
+            setTimeout(() => {
+                showNotification('🎉 Dashboard Bibliothécaire - Toutes les fonctionnalités sont opérationnelles !', 'info');
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

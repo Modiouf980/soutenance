@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Générer un Rapport Financier{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-primary">
+                        <i class="bi bi-file-earmark-excel me-2"></i>Générer un Rapport Financier
+                    </h1>
+                    <p class="text-muted">Générez des rapports financiers automatiques en Excel</p>
+                </div>
+                <div>
+                    <a href="{% url 'gerer_rapports' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Retour aux rapports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulaire de génération -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-gear me-2"></i>Paramètres du Rapport
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Type de rapport -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="bi bi-tags me-2"></i>Type de Rapport
+                                </h6>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label for="type_rapport" class="form-label">Type de rapport <span class="text-danger">*</span></label>
+                                <select class="form-control" id="type_rapport" name="type_rapport" required>
+                                    <option value="">Sélectionnez un type</option>
+                                    <option value="mensuel">Rapport Mensuel</option>
+                                    <option value="trimestriel">Rapport Trimestriel</option>
+                                    <option value="annuel">Rapport Annuel</option>
+                                    <option value="personnalise">Rapport Personnalisé</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Période -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="bi bi-calendar me-2"></i>Période du Rapport
+                                </h6>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="date_debut" class="form-label">Date de début <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="date_debut" name="date_debut" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="date_fin" class="form-label">Date de fin <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="date_fin" name="date_fin" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Informations sur le rapport -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <div class="alert alert-info">
+                                    <h6 class="alert-heading">
+                                        <i class="bi bi-info-circle me-2"></i>Informations
+                                    </h6>
+                                    <p class="mb-0">
+                                        Le rapport généré contiendra :
+                                        <ul class="mb-0">
+                                            <li>Total des recettes pour la période</li>
+                                            <li>Total des dépenses pour la période</li>
+                                            <li>Total des paiements clients</li>
+                                            <li>Calcul du bénéfice</li>
+                                            <li>Statistiques détaillées</li>
+                                        </ul>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Boutons d'action -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="{% url 'gerer_rapports' %}" class="btn btn-outline-secondary">
+                                        <i class="bi bi-x-circle me-1"></i>Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-file-earmark-excel me-1"></i>Générer le Rapport
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aide -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">
+                        <i class="bi bi-question-circle me-2"></i>Aide
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Rapport Mensuel</h6>
+                            <p class="text-muted small">Génère un rapport pour un mois complet avec toutes les données financières.</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Rapport Trimestriel</h6>
+                            <p class="text-muted small">Rapport pour une période de 3 mois avec analyses détaillées.</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Rapport Annuel</h6>
+                            <p class="text-muted small">Rapport complet pour une année avec statistiques annuelles.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+.btn {
+    border-radius: 0.375rem;
+}
+
+.gap-2 > * + * {
+    margin-left: 0.5rem;
+}
+
+.alert {
+    border: none;
+    border-radius: 0.375rem;
+}
+
+.alert-heading {
+    font-weight: 600;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const typeRapportSelect = document.getElementById('type_rapport');
+    const dateDebutInput = document.getElementById('date_debut');
+    const dateFinInput = document.getElementById('date_fin');
+    
+    // Auto-remplissage des dates selon le type de rapport
+    typeRapportSelect.addEventListener('change', function() {
+        const today = new Date();
+        let dateDebut, dateFin;
+        
+        switch(this.value) {
+            case 'mensuel':
+                // Premier jour du mois actuel
+                dateDebut = new Date(today.getFullYear(), today.getMonth(), 1);
+                // Dernier jour du mois actuel
+                dateFin = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+                break;
+            case 'trimestriel':
+                // Premier jour du trimestre actuel
+                const quarter = Math.floor(today.getMonth() / 3);
+                dateDebut = new Date(today.getFullYear(), quarter * 3, 1);
+                // Dernier jour du trimestre actuel
+                dateFin = new Date(today.getFullYear(), (quarter + 1) * 3, 0);
+                break;
+            case 'annuel':
+                // Premier jour de l'année
+                dateDebut = new Date(today.getFullYear(), 0, 1);
+                // Dernier jour de l'année
+                dateFin = new Date(today.getFullYear(), 11, 31);
+                break;
+            default:
+                return;
+        }
+        
+        dateDebutInput.value = dateDebut.toISOString().split('T')[0];
+        dateFinInput.value = dateFin.toISOString().split('T')[0];
+    });
+    
+    // Validation du formulaire
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const dateDebut = new Date(dateDebutInput.value);
+        const dateFin = new Date(dateFinInput.value);
+        
+        if (dateDebut > dateFin) {
+            e.preventDefault();
+            alert('La date de début doit être antérieure à la date de fin.');
+            return;
+        }
+        
+        if (!dateDebutInput.value || !dateFinInput.value) {
+            e.preventDefault();
+            alert('Veuillez sélectionner les dates de début et de fin.');
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}

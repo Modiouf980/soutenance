@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Inscriptions{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-person-plus"></i>
+                    Gestion des Inscriptions
+                </h1>
+                <p class="page-subtitle">Gérez les inscriptions des nouveaux élèves</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="bi bi-person-plus"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ total_inscriptions|default:0 }}</h3>
+                            <p>Total Inscriptions</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning">
+                            <i class="bi bi-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ inscriptions_en_attente|default:0 }}</h3>
+                            <p>En Attente</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ inscriptions_validees|default:0 }}</h3>
+                            <p>Validées</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info">
+                            <i class="bi bi-calendar"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ inscriptions_ce_mois|default:0 }}</h3>
+                            <p>Ce Mois</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="action-bar">
+                        <a href="{% url 'inscrire_eleve' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Nouvelle Inscription
+                        </a>
+                        <button class="btn btn-secondary" onclick="exporterInscriptions()">
+                            <i class="bi bi-download"></i> Exporter
+                        </button>
+                        <button class="btn btn-info" onclick="voirStatistiques()">
+                            <i class="bi bi-graph-up"></i> Statistiques
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtres -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Filtres</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <select class="form-select" id="filtreStatut">
+                                        <option value="">Tous les statuts</option>
+                                        <option value="en_attente">En attente</option>
+                                        <option value="validee">Validée</option>
+                                        <option value="rejetee">Rejetée</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select" id="filtreClasse">
+                                        <option value="">Toutes les classes</option>
+                                        <option value="6eme">6ème</option>
+                                        <option value="5eme">5ème</option>
+                                        <option value="4eme">4ème</option>
+                                        <option value="3eme">3ème</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="date" class="form-control" id="filtreDate" placeholder="Filtrer par date">
+                                </div>
+                                <div class="col-md-3">
+                                    <button class="btn btn-outline-primary w-100" onclick="appliquerFiltres()">
+                                        <i class="bi bi-funnel"></i> Appliquer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des inscriptions -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Liste des Inscriptions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Nom Complet</th>
+                                            <th>Classe Demandée</th>
+                                            <th>Date Inscription</th>
+                                            <th>Statut</th>
+                                            <th>Téléphone</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Moussa Diallo</strong></td>
+                                            <td>6ème A</td>
+                                            <td>05/09/2025</td>
+                                            <td><span class="badge bg-warning">En attente</span></td>
+                                            <td>+221 77 123 45 67</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button class="btn btn-sm btn-outline-primary" onclick="voirDetails(1)">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success" onclick="validerInscription(1)">
+                                                        <i class="bi bi-check"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-danger" onclick="rejeterInscription(1)">
+                                                        <i class="bi bi-x"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Fatou Sarr</strong></td>
+                                            <td>5ème B</td>
+                                            <td>04/09/2025</td>
+                                            <td><span class="badge bg-success">Validée</span></td>
+                                            <td>+221 78 234 56 78</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button class="btn btn-sm btn-outline-primary" onclick="voirDetails(2)">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-warning" onclick="modifierInscription(2)">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function exporterInscriptions() {
+    alert('Exportation des inscriptions en cours...');
+}
+
+function voirStatistiques() {
+    alert('Affichage des statistiques détaillées...');
+}
+
+function appliquerFiltres() {
+    alert('Application des filtres...');
+}
+
+function voirDetails(inscriptionId) {
+    alert('Affichage des détails de l\'inscription ' + inscriptionId);
+}
+
+function validerInscription(inscriptionId) {
+    if (confirm('Valider cette inscription ?')) {
+        alert('Inscription validée !');
+    }
+}
+
+function rejeterInscription(inscriptionId) {
+    if (confirm('Rejeter cette inscription ?')) {
+        alert('Inscription rejetée !');
+    }
+}
+
+function modifierInscription(inscriptionId) {
+    alert('Modification de l\'inscription ' + inscriptionId);
+}
+</script>
+{% endblock %}

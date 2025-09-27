@@ -1,0 +1,313 @@
+{% extends 'base_modern.html' %}
+{% load static %}
+
+{% block title %}Ajouter un Utilisateur - SEN'ÉCOLE{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar">
+            <div class="position-sticky pt-3">
+                <h6 class="sidebar-heading d-flex justify-content-between align-items-center px-3 mt-4 mb-1 text-muted">
+                    <span>Gestion Administrative</span>
+                </h6>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'gerer_roles_admin' %}">
+                            <i class="bi bi-people-fill"></i> Rôles Administratifs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'gerer_prof' %}">
+                            <i class="bi bi-person-badge"></i> Professeurs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'gerer_inscriptions' %}">
+                            <i class="bi bi-person-plus"></i> Inscriptions
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="bi bi-person-plus text-primary"></i>
+                    Ajouter un Utilisateur
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{% url 'gerer_roles_admin' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Retour
+                    </a>
+                </div>
+            </div>
+
+            <!-- Messages d'alerte -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Formulaire d'ajout -->
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-person-plus"></i> Informations de l'utilisateur
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" id="userForm">
+                                {% csrf_token %}
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.nom.id_for_label }}" class="form-label">
+                                                <i class="bi bi-person"></i> {{ form.nom.label }}
+                                            </label>
+                                            {{ form.nom }}
+                                            {% if form.nom.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.nom.errors.0 }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.prenom.id_for_label }}" class="form-label">
+                                                <i class="bi bi-person"></i> {{ form.prenom.label }}
+                                            </label>
+                                            {{ form.prenom }}
+                                            {% if form.prenom.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.prenom.errors.0 }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.email.id_for_label }}" class="form-label">
+                                                <i class="bi bi-envelope"></i> {{ form.email.label }}
+                                            </label>
+                                            {{ form.email }}
+                                            {% if form.email.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.email.errors.0 }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.telephone.id_for_label }}" class="form-label">
+                                                <i class="bi bi-telephone"></i> {{ form.telephone.label }}
+                                            </label>
+                                            {{ form.telephone }}
+                                            {% if form.telephone.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.telephone.errors.0 }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ form.role.id_for_label }}" class="form-label">
+                                        <i class="bi bi-shield-check"></i> {{ form.role.label }}
+                                    </label>
+                                    {{ form.role }}
+                                    {% if form.role.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {{ form.role.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">
+                                        Sélectionnez le rôle administratif de l'utilisateur
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.mot_de_passe.id_for_label }}" class="form-label">
+                                                <i class="bi bi-lock"></i> {{ form.mot_de_passe.label }}
+                                            </label>
+                                            {{ form.mot_de_passe }}
+                                            {% if form.mot_de_passe.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.mot_de_passe.errors.0 }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.confirmer_mot_de_passe.id_for_label }}" class="form-label">
+                                                <i class="bi bi-lock-fill"></i> {{ form.confirmer_mot_de_passe.label }}
+                                            </label>
+                                            {{ form.confirmer_mot_de_passe }}
+                                            {% if form.confirmer_mot_de_passe.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form.confirmer_mot_de_passe.errors.0 }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% if form.non_field_errors %}
+                                    <div class="alert alert-danger">
+                                        {% for error in form.non_field_errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                    <a href="{% url 'gerer_roles_admin' %}" class="btn btn-secondary me-md-2">
+                                        <i class="bi bi-x-circle"></i> Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle"></i> Créer l'utilisateur
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informations sur les rôles -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="bi bi-info-circle"></i> Informations sur les rôles
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <h6 class="text-primary">
+                                    <i class="bi bi-person-badge"></i> Proviseur
+                                </h6>
+                                <p class="small text-muted">
+                                    Chef d'établissement avec autorisations maximales
+                                </p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6 class="text-success">
+                                    <i class="bi bi-person-check"></i> Censeur
+                                </h6>
+                                <p class="small text-muted">
+                                    Adjoint au proviseur, spécialisé en pédagogie
+                                </p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6 class="text-info">
+                                    <i class="bi bi-person-lines-fill"></i> Secrétaire
+                                </h6>
+                                <p class="small text-muted">
+                                    Gestion administrative et accueil
+                                </p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6 class="text-warning">
+                                    <i class="bi bi-person-gear"></i> Secrétaire Général
+                                </h6>
+                                <p class="small text-muted">
+                                    Coordination administrative et RH
+                                </p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6 class="text-danger">
+                                    <i class="bi bi-calculator"></i> Comptable
+                                </h6>
+                                <p class="small text-muted">
+                                    Gestion financière et comptabilité
+                                </p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <h6 class="text-secondary">
+                                    <i class="bi bi-shield-check"></i> Administrateur
+                                </h6>
+                                <p class="small text-muted">
+                                    Gestion technique du système
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Validation en temps réel du formulaire
+    const form = document.getElementById('userForm');
+    const password = document.getElementById('{{ form.mot_de_passe.id_for_label }}');
+    const confirmPassword = document.getElementById('{{ form.confirmer_mot_de_passe.id_for_label }}');
+    
+    function validatePasswords() {
+        if (password.value !== confirmPassword.value) {
+            confirmPassword.setCustomValidity('Les mots de passe ne correspondent pas');
+        } else {
+            confirmPassword.setCustomValidity('');
+        }
+    }
+    
+    password.addEventListener('change', validatePasswords);
+    confirmPassword.addEventListener('keyup', validatePasswords);
+    
+    // Prévisualisation du rôle sélectionné
+    const roleSelect = document.getElementById('{{ form.role.id_for_label }}');
+    const roleInfo = document.querySelector('.card-body');
+    
+    roleSelect.addEventListener('change', function() {
+        const selectedRole = this.value;
+        const roleDescriptions = {
+            'proviseur': 'Chef d\'établissement avec autorisations maximales sur tous les aspects de la gestion scolaire',
+            'censeur': 'Adjoint au proviseur, spécialisé dans la supervision pédagogique et la coordination des enseignants',
+            'secretaire': 'Gestion administrative, accueil des visiteurs et support aux familles',
+            'secretaire_general': 'Coordination administrative générale, gestion des ressources humaines et planification',
+            'comptable': 'Gestion financière, comptabilité, suivi des budgets et des paiements',
+            'admin': 'Administration technique du système, gestion des utilisateurs et maintenance'
+        };
+        
+        if (roleDescriptions[selectedRole]) {
+            // Mettre à jour l'information affichée
+            const infoCard = document.querySelector('.col-md-4 .card-body');
+            const roleTitle = infoCard.querySelector('h6');
+            const roleDesc = infoCard.querySelector('p');
+            
+            roleTitle.textContent = `Rôle sélectionné : ${this.options[this.selectedIndex].text}`;
+            roleDesc.textContent = roleDescriptions[selectedRole];
+            roleTitle.className = 'text-primary fw-bold';
+        }
+    });
+});
+</script>
+{% endblock %}

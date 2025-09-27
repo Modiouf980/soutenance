@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veiller au Règlement - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00853E;
+            --secondary-color: #FFD700;
+            --accent-color: #006b2e;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+        }
+
+        .navbar-brand {
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            margin: 2rem 0;
+            padding: 2rem;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-main {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-light shadow-sm mb-4">
+        <div class="container">
+            <span class="navbar-brand">
+                <svg width="64" height="64" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="48" height="48" rx="12" fill="#00853E"/>
+                    <path d="M8 16h32v16H8z" fill="#FFD700"/>
+                    <path d="M8 16l16 8 16-8" stroke="#00853E" stroke-width="2" fill="none"/>
+                    <path d="M16 20l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M20 24l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M24 8l2.5 4 4 2.5-2.5 4-2.5 2.5-2.5-4-4-2.5 4-2.5z" fill="#FFD700"/>
+                    <circle cx="32" cy="28" r="2" fill="#FFD700"/>
+                    <circle cx="16" cy="28" r="2" fill="#FFD700"/>
+                    <path d="M12 36h24" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="24" cy="36" r="3" fill="#FFD700"/>
+              </svg>
+                <span>SEN'ÉCOLE</span>
+            </span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="main-title">📋 Veiller au Règlement</h1>
+                <p class="mb-0">Consultation et modification du règlement intérieur de l'école</p>
+            </div>
+
+            <!-- Actions Bar -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="mb-0">📋 Articles du règlement</h3>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'ajouter_reglement' %}" class="btn btn-main">
+                        <i class="bi bi-plus-circle me-2"></i>Nouvel article
+                    </a>
+                    <a href="/dashboard/" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Retour au dashboard
+                    </a>
+                </div>
+        </div>
+
+            <!-- Reglement Table -->
+            {% if articles %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                            <th>Titre</th>
+                        <th>Description</th>
+                            <th>Date de création</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for article in articles %}
+                    <tr>
+                        <td><strong>{{ article.titre }}</strong></td>
+                        <td>{{ article.description|truncatechars:100 }}</td>
+                        <td>{{ article.date_creation|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'modifier_reglement' article.id %}" class="btn btn-sm btn-outline-warning rounded-pill">
+                                <i class="bi bi-pencil me-1"></i>Modifier
+                            </a>
+                            <a href="{% url 'supprimer_reglement' article.id %}" class="btn btn-sm btn-outline-danger rounded-pill ms-1" onclick="return confirm('Confirmer la suppression ?')">
+                                <i class="bi bi-trash me-1"></i>Supprimer
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+            {% else %}
+            <div class="text-center py-5">
+                <div class="h1 text-muted mb-3">📋</div>
+                <h3>Aucun article de règlement enregistré</h3>
+                <p class="text-muted">Commencez par créer le premier article</p>
+                <a href="{% url 'ajouter_reglement' %}" class="btn btn-main">
+                    <i class="bi bi-plus-circle me-2"></i>Créer le premier article
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

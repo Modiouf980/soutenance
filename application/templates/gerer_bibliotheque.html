@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion de la Bibliothèque{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-book"></i>
+                    Gestion de la Bibliothèque
+                </h1>
+                <p class="page-subtitle">Gérez le catalogue et les prêts de la bibliothèque</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="bi bi-book"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ total_livres|default:1250 }}</h3>
+                            <p>Total Livres</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning">
+                            <i class="bi bi-bookmark-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ livres_empruntes|default:45 }}</h3>
+                            <p>Empruntés</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success">
+                            <i class="bi bi-bookmark"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ livres_disponibles|default:1205 }}</h3>
+                            <p>Disponibles</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ emprunteurs_actifs|default:32 }}</h3>
+                            <p>Emprunteurs Actifs</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="action-bar">
+                        <a href="{% url 'ajouter_livre' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Ajouter un Livre
+                        </a>
+                        <button class="btn btn-success" onclick="nouvelEmprunt()">
+                            <i class="bi bi-bookmark-plus"></i> Nouvel Emprunt
+                        </button>
+                        <button class="btn btn-secondary" onclick="exporterCatalogue()">
+                            <i class="bi bi-download"></i> Exporter Catalogue
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des livres -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Catalogue des Livres</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Titre</th>
+                                            <th>Auteur</th>
+                                            <th>Catégorie</th>
+                                            <th>ISBN</th>
+                                            <th>Disponibilité</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Le Petit Prince</strong></td>
+                                            <td>Antoine de Saint-Exupéry</td>
+                                            <td><span class="badge bg-info">Roman</span></td>
+                                            <td>978-2-07-036822-8</td>
+                                            <td><span class="badge bg-success">Disponible</span></td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button class="btn btn-sm btn-outline-primary" onclick="voirLivre(1)">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-warning" onclick="modifierLivre(1)">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Mathématiques 6ème</strong></td>
+                                            <td>Éditions Hachette</td>
+                                            <td><span class="badge bg-primary">Manuel</span></td>
+                                            <td>978-2-01-400-123-4</td>
+                                            <td><span class="badge bg-warning">Emprunté</span></td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button class="btn btn-sm btn-outline-primary" onclick="voirLivre(2)">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-warning" onclick="modifierLivre(2)">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function nouvelEmprunt() {
+    alert('Formulaire de nouvel emprunt en cours de développement');
+}
+
+function exporterCatalogue() {
+    alert('Exportation du catalogue en cours...');
+}
+
+function voirLivre(livreId) {
+    alert('Affichage des détails du livre ' + livreId);
+}
+
+function modifierLivre(livreId) {
+    alert('Modification du livre ' + livreId);
+}
+</script>
+{% endblock %}

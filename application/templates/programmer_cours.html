@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programmer les Cours - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00853E;
+            --secondary-color: #FFD700;
+            --accent-color: #006b2e;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --light-bg: #f8f9fa;
+            --border-color: #e9ecef;
+            --text-dark: #212529;
+            --text-muted: #6c757d;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+            color: var(--text-dark);
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .navbar-brand {
+            font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+            font-weight: 900;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-svg {
+            filter: drop-shadow(0 4px 12px rgba(0, 133, 62, 0.3));
+            transition: transform 0.3s ease;
+        }
+
+        .logo-svg:hover {
+            transform: scale(1.05);
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 2rem 0;
+            padding: 2rem;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,0.1)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .search-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .search-input {
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--light-bg);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(0, 133, 62, 0.25);
+            background: white;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .filter-btn {
+            border: 2px solid var(--border-color);
+            background: white;
+            color: var(--text-dark);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .btn-main {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 133, 62, 0.3);
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.4);
+            color: white;
+        }
+
+        .cours-table {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+        }
+
+        .table thead th {
+            border: none;
+            font-weight: 600;
+            padding: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.9rem;
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(0, 133, 62, 0.05);
+            transform: translateX(5px);
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            border: none;
+        }
+
+        .cours-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cours-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .cours-details h6 {
+            margin: 0;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .cours-details small {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-programme { background: var(--info-color); color: white; }
+        .status-en_cours { background: var(--warning-color); color: #000; }
+        .status-termine { background: var(--success-color); color: white; }
+        .status-annule { background: var(--danger-color); color: white; }
+
+        .btn-action {
+            border: none;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0 0.25rem;
+        }
+
+        .btn-view {
+            background: var(--light-bg);
+            color: var(--text-dark);
+        }
+
+        .btn-edit {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .btn-delete {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border-bottom: none;
+        }
+
+        .modal-title {
+            font-weight: 600;
+        }
+
+        .form-floating {
+            margin-bottom: 1rem;
+        }
+
+        .form-floating > .form-control {
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+        }
+
+        .form-floating > .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(0, 133, 62, 0.25);
+        }
+
+        .time-slot {
+            background: var(--light-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary-color);
+            transition: all 0.3s ease;
+        }
+
+        .time-slot:hover {
+            border-color: var(--primary-color);
+            background: rgba(0, 133, 62, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 1rem;
+                padding: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .table-responsive {
+                font-size: 0.9rem;
+            }
+        }
+
+        .floating-element {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 50%;
+            opacity: 0.1;
+            z-index: -1;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-element"></div>
+    
+    <!-- Navbar -->
+    <nav class="navbar navbar-light shadow-sm mb-4">
+        <div class="container">
+            <span class="navbar-brand">
+                <svg class="logo-svg" width="64" height="64" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="48" height="48" rx="12" fill="#00853E"/>
+                    <path d="M8 16h32v16H8z" fill="#FFD700"/>
+                    <path d="M8 16l16 8 16-8" stroke="#00853E" stroke-width="2" fill="none"/>
+                    <path d="M16 20l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M20 24l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M24 8l2.5 4 4 2.5-2.5 4-2.5 2.5-2.5-4-4-2.5 4-2.5z" fill="#FFD700"/>
+                    <circle cx="32" cy="28" r="2" fill="#FFD700"/>
+                    <circle cx="16" cy="28" r="2" fill="#FFD700"/>
+                    <path d="M12 36h24" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="24" cy="36" r="3" fill="#FFD700"/>
+                </svg>
+                <span>SEN'ÉCOLE</span>
+            </span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Back Button -->
+        {% include 'back_button_django.html' %}
+        
+        <div class="main-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="main-title">📚 Programmer les Cours</h1>
+                <p class="subtitle">Planification et gestion des emplois du temps de l'école secondaire</p>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-number">{{ cours_programmes|default:"0" }}</div>
+                    <div class="stat-label">Cours programmés</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍🏫</div>
+                    <div class="stat-number">{{ professeurs_actifs|default:"0" }}</div>
+                    <div class="stat-label">Professeurs actifs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏫</div>
+                    <div class="stat-number">{{ classes_ouvertes|default:"0" }}</div>
+                    <div class="stat-label">Classes ouvertes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏰</div>
+                    <div class="stat-number">{{ heures_cours|default:"0" }}</div>
+                    <div class="stat-label">Heures de cours</div>
+                </div>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="search-section">
+                <div class="row">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control search-input" id="searchInput" placeholder="🔍 Rechercher par matière, classe ou professeur...">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-control search-input" id="classeFilter">
+                            <option value="">Toutes les classes</option>
+                            <option value="6eme">6ème</option>
+                            <option value="5eme">5ème</option>
+                            <option value="4eme">4ème</option>
+                            <option value="3eme">3ème</option>
+                            <option value="2nde">2nde</option>
+                            <option value="1ere">1ère</option>
+                            <option value="terminale">Terminale</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-control search-input" id="statusFilter">
+                            <option value="">Tous les statuts</option>
+                            <option value="programme">Programmé</option>
+                            <option value="en_cours">En cours</option>
+                            <option value="termine">Terminé</option>
+                            <option value="annule">Annulé</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <input type="date" class="form-control search-input" id="dateFilter">
+                    </div>
+                </div>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">Tous</button>
+                    <button class="filter-btn" data-filter="aujourd_hui">Aujourd'hui</button>
+                    <button class="filter-btn" data-filter="semaine">Cette semaine</button>
+                    <button class="filter-btn" data-filter="mois">Ce mois</button>
+                </div>
+            </div>
+
+            <!-- Actions Bar -->
+            <div class="actions-bar">
+                <h3 class="mb-0">📋 Gestion des cours</h3>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-main" data-bs-toggle="modal" data-bs-target="#addCourseModal">
+                        <i class="bi bi-plus-circle me-2"></i>Nouveau cours
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="exportEmploiTemps()">
+                        <i class="bi bi-download me-2"></i>Exporter EDT
+        </button>
+                </div>
+            </div>
+
+            <!-- Cours Table -->
+            {% if cours %}
+            <div class="cours-table">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                                <th>Cours</th>
+                        <th>Classe</th>
+                        <th>Date</th>
+                                <th>Horaire</th>
+                        <th>Professeur</th>
+                                <th>Statut</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                            {% for cours in cours %}
+                            <tr>
+                                <td>
+                                    <div class="cours-info">
+                                        <div class="cours-icon">
+                                            {% if cours.matiere == 'Mathématiques' %}📐
+                                            {% elif cours.matiere == 'Français' %}📖
+                                            {% elif cours.matiere == 'Sciences' %}🔬
+                                            {% elif cours.matiere == 'Anglais' %}🇬🇧
+                                            {% elif cours.matiere == 'Histoire' %}📚
+                                            {% elif cours.matiere == 'Géographie' %}🌍
+                                            {% elif cours.matiere == 'Physique' %}⚡
+                                            {% elif cours.matiere == 'Chimie' %}🧪
+                                            {% elif cours.matiere == 'Biologie' %}🧬
+                                            {% elif cours.matiere == 'Sport' %}⚽
+                                            {% else %}📚{% endif %}
+                                        </div>
+                                        <div class="cours-details">
+                                            <h6>{{ cours.matiere }}</h6>
+                                            <small>{{ cours.salle|default:"Salle non assignée" }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary rounded-pill">{{ cours.classe }}</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ cours.date|date:"d/m/Y" }}</div>
+                                    <small class="text-muted">{{ cours.date|date:"l"|title }}</small>
+                                </td>
+                                <td>
+                                    <div class="time-slot">
+                                        {{ cours.heure_debut|time:"H:i" }} - {{ cours.heure_fin|time:"H:i" }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                            {{ cours.professeur|first|upper }}
+                                        </div>
+                                        <span class="fw-medium">{{ cours.professeur }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ cours.statut|default:'programme' }}">
+                                        {% if cours.statut == 'programme' %}Programmé
+                                        {% elif cours.statut == 'en_cours' %}En cours
+                                        {% elif cours.statut == 'termine' %}Terminé
+                                        {% elif cours.statut == 'annule' %}Annulé
+                                        {% else %}Programmé{% endif %}
+                                    </span>
+                        </td>
+                        <td class="text-center">
+                                    <button class="btn-action btn-view" onclick="viewCours({{ cours.id }})" title="Voir">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="btn-action btn-edit" onclick="editCours({{ cours.id }})" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn-action btn-delete" onclick="deleteCours({{ cours.id }})" title="Supprimer">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                        </td>
+                    </tr>
+                            {% endfor %}
+                </tbody>
+            </table>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📚</div>
+                <h3>Aucun cours programmé</h3>
+                <p>Commencez par programmer le premier cours</p>
+                <button class="btn btn-main" data-bs-toggle="modal" data-bs-target="#addCourseModal">
+                    <i class="bi bi-plus-circle me-2"></i>Programmer le premier cours
+                </button>
+            </div>
+            {% endif %}
+        </div>
+        </div>
+
+    <!-- Modal Ajout/Modification Cours -->
+    <div class="modal fade" id="addCourseModal" tabindex="-1" aria-labelledby="addCourseModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addCourseModalLabel">📚 Nouveau Cours</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+                    <form id="coursForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-control" id="matiere" required>
+                                        <option value="">Sélectionner</option>
+                                        <option value="Mathématiques">Mathématiques</option>
+                                        <option value="Français">Français</option>
+                                        <option value="Sciences">Sciences</option>
+                                        <option value="Anglais">Anglais</option>
+                                        <option value="Histoire">Histoire</option>
+                                        <option value="Géographie">Géographie</option>
+                                        <option value="Physique">Physique</option>
+                                        <option value="Chimie">Chimie</option>
+                                        <option value="Biologie">Biologie</option>
+                                        <option value="Sport">Sport</option>
+                                        <option value="Arts Plastiques">Arts Plastiques</option>
+                                        <option value="Musique">Musique</option>
+                                        <option value="Technologie">Technologie</option>
+                                        <option value="Informatique">Informatique</option>
+                                    </select>
+                                    <label for="matiere">Matière *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="professeur" placeholder="Nom du professeur" required>
+                                    <label for="professeur">Professeur *</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-control" id="classe" required>
+                                        <option value="">Sélectionner</option>
+                                        <option value="6ème A">6ème A</option>
+                                        <option value="6ème B">6ème B</option>
+                                        <option value="5ème A">5ème A</option>
+                                        <option value="5ème B">5ème B</option>
+                                        <option value="4ème A">4ème A</option>
+                                        <option value="4ème B">4ème B</option>
+                                        <option value="3ème A">3ème A</option>
+                                        <option value="3ème B">3ème B</option>
+                                        <option value="2nde A">2nde A</option>
+                                        <option value="2nde B">2nde B</option>
+                                        <option value="1ère A">1ère A</option>
+                                        <option value="1ère B">1ère B</option>
+                                        <option value="Terminale A">Terminale A</option>
+                                        <option value="Terminale B">Terminale B</option>
+                                    </select>
+                                    <label for="classe">Classe *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="salle" placeholder="Ex: Salle 101">
+                                    <label for="salle">Salle</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="date" class="form-control" id="date" required>
+                                    <label for="date">Date du cours *</label>
+    </div>
+    </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <select class="form-control" id="statut" required>
+                                        <option value="programme">Programmé</option>
+                                        <option value="en_cours">En cours</option>
+                                        <option value="termine">Terminé</option>
+                                        <option value="annule">Annulé</option>
+        </select>
+                                    <label for="statut">Statut *</label>
+                                </div>
+    </div>
+    </div>
+    <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="time" class="form-control" id="heure_debut" required>
+                                    <label for="heure_debut">Heure de début *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="time" class="form-control" id="heure_fin" required>
+                                    <label for="heure_fin">Heure de fin *</label>
+        </div>
+        </div>
+    </div>
+                        <div class="form-floating">
+                            <textarea class="form-control" id="observations" placeholder="Observations" style="height: 100px"></textarea>
+                            <label for="observations">Observations</label>
+    </div>
+</form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-main" onclick="saveCours()">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? 'table-row' : 'none';
+            });
+        });
+
+        // Class filter
+        document.getElementById('classeFilter').addEventListener('change', function() {
+            const classe = this.value;
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const classeCell = row.querySelector('td:nth-child(2)').textContent;
+                row.style.display = classe === '' || classeCell.includes(classe) ? 'table-row' : 'none';
+            });
+        });
+
+        // Status filter
+        document.getElementById('statusFilter').addEventListener('change', function() {
+            const status = this.value;
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const statusCell = row.querySelector('td:nth-child(6)').textContent.toLowerCase();
+                row.style.display = status === '' || statusCell.includes(status) ? 'table-row' : 'none';
+            });
+        });
+
+        // Date filter
+        document.getElementById('dateFilter').addEventListener('change', function() {
+            const date = this.value;
+            const rows = document.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const dateCell = row.querySelector('td:nth-child(3)').textContent;
+                row.style.display = date === '' || dateCell.includes(date) ? 'table-row' : 'none';
+            });
+        });
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.dataset.filter;
+                const rows = document.querySelectorAll('tbody tr');
+                const today = new Date().toISOString().split('T')[0];
+                
+                rows.forEach(row => {
+                    const dateCell = row.querySelector('td:nth-child(3)').textContent;
+                    let show = true;
+                    
+                    switch(filter) {
+                        case 'aujourd_hui':
+                            show = dateCell.includes(today);
+                            break;
+                        case 'semaine':
+                            // Logique pour cette semaine
+                            show = true;
+                            break;
+                        case 'mois':
+                            // Logique pour ce mois
+                            show = true;
+                            break;
+                        default:
+                            show = true;
+                    }
+                    
+                    row.style.display = show ? 'table-row' : 'none';
+                });
+            });
+        });
+
+        // Functions for cours actions
+        function viewCours(id) {
+            alert(`Voir le cours ${id}`);
+        }
+
+        function editCours(id) {
+            alert(`Modifier le cours ${id}`);
+        }
+
+        function deleteCours(id) {
+            if (confirm('Confirmer la suppression de ce cours ?')) {
+                alert(`Cours ${id} supprimé`);
+            }
+        }
+
+        function saveCours() {
+            const form = document.getElementById('coursForm');
+            if (form.checkValidity()) {
+                alert('Cours enregistré avec succès !');
+                bootstrap.Modal.getInstance(document.getElementById('addCourseModal')).hide();
+                form.reset();
+            } else {
+                form.reportValidity();
+            }
+        }
+
+        function exportEmploiTemps() {
+            alert('Export de l\'emploi du temps en cours...');
+        }
+
+        // Set current date and time
+        document.getElementById('date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('heure_debut').value = '08:00';
+        document.getElementById('heure_fin').value = '09:00';
+
+        // Add animation to stats cards
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>

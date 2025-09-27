@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard Comptable - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%) no-repeat center center fixed;
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animation de fond */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: moveBackground 20s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 30px); }
+        }
+
+        /* Floating elements */
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+
+        .floating-element:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            top: 40%;
+            right: 5%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Navbar */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 133, 62, 0.2);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: #00853E !important;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        /* Menu bar */
+        .menu-bar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 133, 62, 0.2);
+        }
+
+        .menu-bar-item {
+            margin: 0.25rem;
+        }
+
+        .menu-bar-btn {
+            background: linear-gradient(135deg, #00853E 0%, #00a854 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 150px;
+            justify-content: center;
+        }
+
+        .menu-bar-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.3);
+            background: linear-gradient(135deg, #00a854 0%, #00853E 100%);
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #00853E 0%, #00a854 100%);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        /* Cards */
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 133, 62, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            color: #00853E;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #00853E 0%, #00a854 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(0, 133, 62, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        /* Quick actions */
+        .quick-action {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #00853E;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #00853E;
+            display: block;
+        }
+
+        .quick-action:hover {
+            background: #00853E;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.3);
+        }
+
+        .quick-action i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1rem 0;
+        }
+
+        /* Tables */
+        .table-modern {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-modern thead {
+            background: linear-gradient(135deg, #00853E 0%, #00a854 100%);
+            color: white;
+        }
+
+        .table-modern th {
+            border: none;
+            padding: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .table-modern td {
+            border: none;
+            padding: 1rem;
+            vertical-align: middle;
+        }
+
+        .table-modern tbody tr {
+            border-bottom: 1px solid rgba(0, 133, 62, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .table-modern tbody tr:hover {
+            background: rgba(0, 133, 62, 0.05);
+        }
+
+        /* Alerts */
+        .alert-modern {
+            border: none;
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .alert-success {
+            background: rgba(40, 167, 69, 0.1);
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.1);
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.1);
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert-info {
+            background: rgba(23, 162, 184, 0.1);
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        /* Buttons */
+        .btn-modern {
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary-modern {
+            background: linear-gradient(135deg, #00853E 0%, #00a854 100%);
+            color: white;
+        }
+
+        .btn-primary-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.3);
+            background: linear-gradient(135deg, #00a854 0%, #00853E 100%);
+        }
+
+        .btn-outline-modern {
+            border: 2px solid #00853E;
+            color: #00853E;
+            background: transparent;
+        }
+
+        .btn-outline-modern:hover {
+            background: #00853E;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .menu-bar {
+                padding: 0.5rem;
+            }
+            
+            .menu-bar-btn {
+                min-width: 120px;
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.6s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating elements -->
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'dashboard_comptable' %}">
+                <svg width="40" height="40" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="24" cy="24" r="22" fill="#00853E" stroke="#fff" stroke-width="2"/>
+                    <path d="M12 18h24v12H12z" fill="#fff"/>
+                    <path d="M12 18l12 6 12-6" stroke="#00853E" stroke-width="1" fill="none"/>
+                    <path d="M20 22l8 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M22 14l1.5 2.5 2.5 1.5-1.5 2.5-2.5 1.5-1.5-2.5-2.5-1.5 2.5-1.5z" fill="#fff"/>
+                    <path d="M32 28c0 0-2 2-4 2s-4-2-4-2" stroke="#00853E" stroke-width="1.5" fill="none"/>
+                    <path d="M16 28c0 0 2 2 4 2s4-2 4-2" stroke="#00853E" stroke-width="1.5" fill="none"/>
+                </svg>
+                <span class="logo-text">SEN'ÉCOLE</span>
+            </a>
+            <div class="navbar-nav ms-auto d-flex align-items-center">
+                <a href="/" class="btn btn-outline-modern btn-sm me-3">
+                    <i class="bi bi-arrow-left me-1"></i>Retour à l'accueil
+                </a>
+                <a href="{% url 'deconnexion_unifiee' %}" class="btn btn-outline-modern btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-3">
+        <!-- Menu principal -->
+        <div class="menu-bar fade-in">
+            <div class="d-flex flex-wrap justify-content-center">
+                <!-- Gestion Financière -->
+                <div class="menu-bar-item dropdown">
+                    <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-cash-coin"></i>
+                        <span>Finances</span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'gerer_budget' %}">
+                            <i class="bi bi-cash-coin"></i>Gérer Budget
+                        </a></li>
+                        
+                        <li><a class="dropdown-item" href="{% url 'suivre_depenses' %}">
+                            <i class="bi bi-graph-down"></i>Suivre Dépenses
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'gerer_depenses' %}">
+                            <i class="bi bi-list-ul"></i>Gérer Dépenses
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'gerer_recettes' %}">
+                            <i class="bi bi-graph-up"></i>Gérer Recettes
+                        </a></li>
+                        
+                        <li><a class="dropdown-item" href="{% url 'calculer_benefices' %}">
+                            <i class="bi bi-calculator"></i>Calculer Bénéfices
+                        </a></li>
+                    </ul>
+                </div>
+
+                <!-- Gestion des Fournisseurs -->
+                <div class="menu-bar-item dropdown">
+                    <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-truck"></i>
+                        <span>Fournisseurs</span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'gerer_fournisseurs' %}">
+                            <i class="bi bi-people"></i>Gérer Fournisseurs
+                        </a></li>
+                        
+                        <li><a class="dropdown-item" href="{% url 'factures_fournisseurs' %}">
+                            <i class="bi bi-receipt"></i>Factures Fournisseurs
+                        </a></li>
+                    </ul>
+                </div>
+
+                <!-- Gestion Bancaire -->
+                <div class="menu-bar-item dropdown">
+                    <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-bank"></i>
+                        <span>Bancaire</span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'comptes_bancaires' %}">
+                            <i class="bi bi-credit-card"></i>Comptes Bancaires
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'virements' %}">
+                            <i class="bi bi-arrow-left-right"></i>Virements
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'releves_bancaires' %}">
+                            <i class="bi bi-file-text"></i>Relevés Bancaires
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'gestion_caisse' %}">
+                            <i class="bi bi-cash-stack"></i>Gestion Caisse
+                        </a></li>
+                    </ul>
+                </div>
+
+                <!-- Clients et Facturation -->
+                <div class="menu-bar-item dropdown">
+                    <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-people-fill"></i>
+                        <span>Clients</span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'gerer_clients' %}">
+                            <i class="bi bi-person-lines-fill"></i>Gérer Clients
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'factures_fournisseurs' %}">
+                            <i class="bi bi-receipt-cutoff"></i>Facturation
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'gerer_paiements' %}">
+                            <i class="bi bi-credit-card-2-front"></i>Paiements
+                        </a></li>
+                    </ul>
+                </div>
+
+                <!-- Rapports et Analyses -->
+                <div class="menu-bar-item dropdown">
+                    <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-graph-up"></i>
+                        <span>Rapports</span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'gerer_rapports' %}">
+                            <i class="bi bi-file-earmark-text"></i>Rapports Financiers
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'generer_rapport_financier' %}">
+                            <i class="bi bi-calendar-check"></i>Générer Rapport
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'calculer_benefices' %}">
+                            <i class="bi bi-bar-chart"></i>Calculer Bénéfices
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'gerer_budget' %}">
+                            <i class="bi bi-pie-chart"></i>Gestion Budget
+                        </a></li>
+                        <li><a class="dropdown-item" href="{% url 'gerer_depenses' %}">
+                            <i class="bi bi-trending-up"></i>Gestion Dépenses
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques principales -->
+        <div class="row mb-4">
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="stat-card slide-in-left">
+                    <div class="stat-icon">
+                        <i class="bi bi-cash-coin"></i>
+                </div>
+                    <div class="stat-number">{{ budget_total|default:"0"|floatformat:0 }}</div>
+                    <div class="stat-label">Budget Total (FCFA)</div>
+                        </div>
+                        </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="stat-card slide-in-left" style="animation-delay: 0.1s;">
+                    <div class="stat-icon">
+                        <i class="bi bi-graph-down"></i>
+                    </div>
+                    <div class="stat-number">{{ total_depenses|default:"0"|floatformat:0 }}</div>
+                    <div class="stat-label">Dépenses (FCFA)</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="stat-card slide-in-left" style="animation-delay: 0.2s;">
+                    <div class="stat-icon">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+                    <div class="stat-number">{{ total_recettes|default:"0"|floatformat:0 }}</div>
+                    <div class="stat-label">Recettes (FCFA)</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-3">
+                <div class="stat-card slide-in-left" style="animation-delay: 0.3s;">
+                    <div class="stat-icon">
+                        <i class="bi bi-calculator"></i>
+                    </div>
+                    <div class="stat-number">{{ benefice|default:"0"|floatformat:0 }}</div>
+                    <div class="stat-label">Bénéfice (FCFA)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenu principal -->
+        <div class="row">
+        <!-- Actions rapides -->
+            <div class="col-lg-4 mb-4">
+                <div class="dashboard-card slide-in-left">
+                    <h5 class="card-title">
+                        <i class="bi bi-lightning"></i>
+                        Actions Rapides
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <a href="{% url 'ajouter_depense' %}" class="quick-action">
+                                <i class="bi bi-plus-circle"></i>
+                                <small>Ajouter Dépense</small>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'ajouter_recette' %}" class="quick-action">
+                                <i class="bi bi-plus-circle"></i>
+                                <small>Ajouter Recette</small>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'ajouter_budget' %}" class="quick-action">
+                                <i class="bi bi-cash-coin"></i>
+                                <small>Nouveau Budget</small>
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'ajouter_fournisseur' %}" class="quick-action">
+                                <i class="bi bi-person-plus"></i>
+                                <small>Nouveau Fournisseur</small>
+                            </a>
+                </div>
+            </div>
+        </div>
+
+                <!-- Alertes et notifications -->
+                <div class="dashboard-card slide-in-left">
+                    <h5 class="card-title">
+                        <i class="bi bi-bell"></i>
+                        Alertes
+                    </h5>
+                    <div class="alert alert-warning alert-modern">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Attention:</strong> Budget mensuel dépassé de 15%
+                        </div>
+                    <div class="alert alert-info alert-modern">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Info:</strong> 3 factures en attente de paiement
+                                </div>
+                    <div class="alert alert-success alert-modern">
+                        <i class="bi bi-check-circle me-2"></i>
+                        <strong>Succès:</strong> Rapport mensuel généré
+                            </div>
+                        </div>
+                    </div>
+
+            <!-- Graphiques et analyses -->
+            <div class="col-lg-8 mb-4">
+                <div class="dashboard-card slide-in-right">
+                    <h5 class="card-title">
+                        <i class="bi bi-bar-chart"></i>
+                        Évolution Financière
+                    </h5>
+                    <div class="chart-container">
+                        <canvas id="financialChart"></canvas>
+                        </div>
+                    </div>
+
+                <!-- Dépenses récentes -->
+                <div class="dashboard-card slide-in-right">
+                    <h5 class="card-title">
+                        <i class="bi bi-clock-history"></i>
+                        Dépenses Récentes
+                    </h5>
+                    <div class="table-responsive">
+                        <table class="table table-modern">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Montant</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>09/09/2025</td>
+                                    <td>Matériel informatique</td>
+                                    <td>450,000 FCFA</td>
+                                    <td><span class="badge bg-success">Payé</span></td>
+                                </tr>
+                                <tr>
+                                    <td>08/09/2025</td>
+                                    <td>Fournitures de bureau</td>
+                                    <td>125,000 FCFA</td>
+                                    <td><span class="badge bg-warning">En attente</span></td>
+                                </tr>
+                                <tr>
+                                    <td>07/09/2025</td>
+                                    <td>Maintenance équipements</td>
+                                    <td>200,000 FCFA</td>
+                                    <td><span class="badge bg-success">Payé</span></td>
+                                </tr>
+                                <tr>
+                                    <td>06/09/2025</td>
+                                    <td>Services de nettoyage</td>
+                                    <td>80,000 FCFA</td>
+                                    <td><span class="badge bg-danger">En retard</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        </div>
+                            </div>
+                        </div>
+                    </div>
+
+        <!-- Rapports et analyses détaillées -->
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="dashboard-card fade-in">
+                    <h5 class="card-title">
+                        <i class="bi bi-pie-chart"></i>
+                        Répartition des Dépenses
+                    </h5>
+                    <div class="chart-container">
+                        <canvas id="expenseChart"></canvas>
+                        </div>
+                                </div>
+                            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="dashboard-card fade-in">
+                    <h5 class="card-title">
+                        <i class="bi bi-calendar-month"></i>
+                        Calendrier Financier
+                    </h5>
+                    <div class="alert alert-info alert-modern">
+                        <i class="bi bi-calendar-check me-2"></i>
+                        <strong>Échéances du mois:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>15/09 - Paiement salaires (1,200,000 FCFA)</li>
+                            <li>20/09 - Facture électricité (150,000 FCFA)</li>
+                            <li>25/09 - Maintenance bâtiment (300,000 FCFA)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialiser AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+
+        // Graphique d'évolution financière
+        const financialCtx = document.getElementById('financialChart').getContext('2d');
+        new Chart(financialCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep'],
+                datasets: [{
+                    label: 'Recettes',
+                    data: [1200000, 1350000, 1100000, 1500000, 1400000, 1600000, 1300000, 1700000, 1890000],
+                    borderColor: '#28a745',
+                    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Dépenses',
+                    data: [1000000, 1200000, 950000, 1300000, 1250000, 1400000, 1100000, 1450000, 1230000],
+                    borderColor: '#dc3545',
+                    backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value.toLocaleString() + ' FCFA';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Graphique de répartition des dépenses
+        const expenseCtx = document.getElementById('expenseChart').getContext('2d');
+        new Chart(expenseCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Salaires', 'Matériel', 'Maintenance', 'Services', 'Autres'],
+                datasets: [{
+                    data: [40, 25, 15, 12, 8],
+                    backgroundColor: [
+                        '#00853E',
+                        '#00a854',
+                        '#28a745',
+                        '#20c997',
+                        '#6c757d'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                }
+            }
+        });
+
+        // Animation des cartes au scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.dashboard-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>

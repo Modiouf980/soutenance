@@ -1,0 +1,122 @@
+<!-- Composant Logo SEN'ÉCOLE -->
+<div class="logo-component">
+    <div class="logo-icon">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Cercle de fond -->
+            <rect width="48" height="48" rx="12" fill="#00853E"/>
+            
+            <!-- Livre ouvert -->
+            <path d="M8 16h32v16H8z" fill="#FFD700"/>
+            <path d="M8 16l16 8 16-8" stroke="#00853E" stroke-width="2" fill="none"/>
+            <path d="M16 20l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+            <path d="M20 24l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+            
+            <!-- Étoile de connaissance -->
+            <path d="M24 8l2.5 4 4 2.5-2.5 4-2.5 2.5-2.5-4-4-2.5 4-2.5z" fill="#FFD700"/>
+            
+            <!-- Points de graduation -->
+            <circle cx="32" cy="28" r="2" fill="#FFD700"/>
+            <circle cx="16" cy="28" r="2" fill="#FFD700"/>
+            
+            <!-- Ligne de progression -->
+            <path d="M12 36h24" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="24" cy="36" r="3" fill="#FFD700"/>
+        </svg>
+    </div>
+    <span class="logo-text">SEN'ÉCOLE</span>
+</div>
+
+<style>
+.logo-component {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+    font-weight: 900;
+    font-size: 1.75rem;
+    letter-spacing: 2px;
+    color: #00853E;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.logo-component:hover {
+    transform: translateY(-2px);
+}
+
+.logo-component .logo-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 133, 62, 0.3);
+    transition: all 0.3s ease;
+}
+
+.logo-component:hover .logo-icon {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(0, 133, 62, 0.4);
+}
+
+.logo-component .logo-text {
+    background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.logo-component:hover .logo-text {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Variantes de taille */
+.logo-component.logo-sm {
+    font-size: 1.25rem;
+}
+
+.logo-component.logo-sm .logo-icon {
+    width: 32px;
+    height: 32px;
+}
+
+.logo-component.logo-lg {
+    font-size: 2.25rem;
+}
+
+.logo-component.logo-lg .logo-icon {
+    width: 64px;
+    height: 64px;
+}
+
+.logo-component.logo-xl {
+    font-size: 3rem;
+}
+
+.logo-component.logo-xl .logo-icon {
+    width: 80px;
+    height: 80px;
+}
+
+/* Variante pour fond sombre */
+.logo-component.logo-light {
+    color: white;
+}
+
+.logo-component.logo-light .logo-text {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.logo-component.logo-light:hover .logo-text {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F0F0F0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+</style>

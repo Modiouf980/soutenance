@@ -1,0 +1,297 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Sélectionner Élève - SEN'ÉCOLE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e8f6ef 0%, #b2f7cc 60%, #7be495 100%) no-repeat center center fixed;
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+        }
+        .card {
+            border-radius: 2rem;
+            box-shadow: 0 8px 32px #00853E11;
+        }
+        .login-logo {
+            font-size:2.1rem;
+            letter-spacing:2.5px;
+            font-family:'Montserrat','Segoe UI',Arial,sans-serif;
+            display:flex;
+            align-items:center;
+            gap:10px;
+            font-weight:900;
+            text-transform:uppercase;
+            text-shadow:0 2px 12px #00853E33,0 1px 0 #00853E;
+            color:#00853E;
+            justify-content: center;
+            margin-bottom: 1.2rem;
+        }
+        .filter-section {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stats-card {
+            background: linear-gradient(135deg, #00853E 0%, #00A651 100%);
+            color: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+        }
+        .student-card {
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .student-card:hover {
+            transform: translateY(-5px);
+        }
+        .qr-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+        .search-box {
+            border-radius: 2rem;
+            border: 2px solid #00853E;
+        }
+        .search-box:focus {
+            border-color: #00853E;
+            box-shadow: 0 0 0 0.2rem #00853E22;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <!-- Header -->
+                <div class="text-center mb-4">
+                    <div class="login-logo">
+                        <span style="font-family:'Montserrat','Segoe UI',Arial,sans-serif;font-weight:900;font-size:1.7rem;letter-spacing:2px;color:#00853E;">SEN'ÉCOLE</span>
+                    </div>
+                    <h2 class="text-success">Sélectionner un Élève</h2>
+                    <p class="text-muted">Recherchez et sélectionnez un élève par classe</p>
+                </div>
+
+                <!-- Statistiques -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <i class="bi bi-people-fill fs-1"></i>
+                            <h4>{{ stats.total_eleves }}</h4>
+                            <p class="mb-0">Total Élèves</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <i class="bi bi-qr-code fs-1"></i>
+                            <h4>{{ stats.eleves_avec_qr }}</h4>
+                            <p class="mb-0">Avec QR Code</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <i class="bi bi-exclamation-triangle fs-1"></i>
+                            <h4>{{ stats.eleves_sans_qr }}</h4>
+                            <p class="mb-0">Sans QR Code</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stats-card">
+                            <i class="bi bi-building fs-1"></i>
+                            <h4>{{ stats.classes_utilisees }}</h4>
+                            <p class="mb-0">Classes Utilisées</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtres -->
+                <div class="filter-section">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="niveau" class="form-label">Niveau</label>
+                            <select class="form-control" id="niveau" name="niveau">
+                                <option value="">Tous les niveaux</option>
+                                {% for niveau in niveaux %}
+                                    <option value="{{ niveau }}" {% if niveau == niveau_filter %}selected{% endif %}>
+                                        {{ niveau }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="filiere" class="form-label">Filière</label>
+                            <select class="form-control" id="filiere" name="filiere">
+                                <option value="">Toutes les filières</option>
+                                {% for filiere in filieres %}
+                                    <option value="{{ filiere.id }}" {% if filiere.id|stringformat:"s" == filiere_filter %}selected{% endif %}>
+                                        {{ filiere.nom }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="classe" class="form-label">Classe</label>
+                            <select class="form-control" id="classe" name="classe">
+                                <option value="">Toutes les classes</option>
+                                {% for classe in classes %}
+                                    <option value="{{ classe.id }}" {% if classe.id|stringformat:"s" == classe_filter %}selected{% endif %}>
+                                        {{ classe.nom }} ({{ classe.niveau }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="search" class="form-label">Recherche</label>
+                            <input type="text" class="form-control search-box" id="search" name="search" 
+                                   value="{{ search_query }}" placeholder="Nom ou email...">
+                        </div>
+                        <div class="col-12 text-center">
+                            <button type="submit" class="btn btn-success me-2">
+                                <i class="bi bi-search"></i> Filtrer
+                            </button>
+                            <a href="{% url 'selectionner_eleve' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Liste des élèves -->
+                <div class="row">
+                    {% if eleves %}
+                        {% for eleve in eleves %}
+                            <div class="col-md-4 col-lg-3 mb-4">
+                                <div class="card student-card h-100 position-relative">
+                                    {% if eleve.qr_token %}
+                                        <span class="badge bg-success qr-badge">
+                                            <i class="bi bi-qr-code"></i> QR
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning qr-badge">
+                                            <i class="bi bi-exclamation-triangle"></i> Pas QR
+                                        </span>
+                                    {% endif %}
+                                    
+                                    <div class="card-body text-center">
+                                        <div class="mb-3">
+                                            <i class="bi bi-person-circle fs-1 text-success"></i>
+                                        </div>
+                                        <h5 class="card-title">{{ eleve.nom }}</h5>
+                                        <p class="card-text text-muted">{{ eleve.email }}</p>
+                                        
+                                        {% if eleve.classe %}
+                                            <div class="mb-2">
+                                                <span class="badge bg-primary">{{ eleve.classe.nom }}</span>
+                                                <small class="text-muted d-block">{{ eleve.classe.niveau }}</small>
+                                                {% if eleve.classe.filiere %}
+                                                    <small class="text-muted">{{ eleve.classe.filiere.nom }}</small>
+                                                {% endif %}
+                                            </div>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Classe non assignée</span>
+                                        {% endif %}
+                                        
+                                        <div class="mt-3">
+                                            <button class="btn btn-outline-success btn-sm me-1" 
+                                                    onclick="viewStudent({{ eleve.id }})">
+                                                <i class="bi bi-eye"></i> Voir
+                                            </button>
+                                            <button class="btn btn-outline-primary btn-sm me-1" 
+                                                    onclick="editStudent({{ eleve.id }})">
+                                                <i class="bi bi-pencil"></i> Modifier
+                                            </button>
+                                            {% if not eleve.qr_token %}
+                                                <button class="btn btn-outline-warning btn-sm" 
+                                                        onclick="generateQR({{ eleve.id }})">
+                                                    <i class="bi bi-qr-code"></i> Générer QR
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12">
+                            <div class="card text-center py-5">
+                                <i class="bi bi-search fs-1 text-muted mb-3"></i>
+                                <h4 class="text-muted">Aucun élève trouvé</h4>
+                                <p class="text-muted">Essayez de modifier vos critères de recherche</p>
+                                <a href="{% url 'selectionner_eleve' %}" class="btn btn-success">
+                                    <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Pagination -->
+                {% if eleves.has_other_pages %}
+                    <nav aria-label="Page navigation" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if eleves.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ eleves.previous_page_number }}">Précédent</a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for num in eleves.paginator.page_range %}
+                                <li class="page-item {% if eleves.number == num %}active{% endif %}">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endfor %}
+                            
+                            {% if eleves.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ eleves.next_page_number }}">Suivant</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function viewStudent(studentId) {
+            // Rediriger vers la page de détails de l'élève
+            window.location.href = `/infos_eleve/${studentId}/`;
+        }
+        
+        function editStudent(studentId) {
+            // Rediriger vers la page de modification de l'élève
+            window.location.href = `/modifier_eleve/${studentId}/`;
+        }
+        
+        function generateQR(studentId) {
+            // Générer un QR code pour l'élève
+            if (confirm('Voulez-vous générer un QR code pour cet élève ?')) {
+                window.location.href = `/generate_qr_code_eleve/${studentId}/`;
+            }
+        }
+        
+        // Mise à jour dynamique des filtres
+        document.getElementById('niveau').addEventListener('change', function() {
+            document.querySelector('form').submit();
+        });
+        
+        document.getElementById('filiere').addEventListener('change', function() {
+            document.querySelector('form').submit();
+        });
+        
+        document.getElementById('classe').addEventListener('change', function() {
+            document.querySelector('form').submit();
+        });
+    </script>
+</body>
+</html> 

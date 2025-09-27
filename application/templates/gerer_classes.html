@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Classes{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-collection"></i>
+                    Gestion des Classes
+                </h1>
+                <p class="page-subtitle">Gérez les classes d'élèves de votre établissement</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="bi bi-collection"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ total_classes }}</h3>
+                            <p>Total Classes</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ classes_actives }}</h3>
+                            <p>Classes Actives</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="action-bar">
+                        <a href="{% url 'ajouter_classe' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Ajouter une Classe
+                        </a>
+                        <button class="btn btn-secondary" onclick="exporterClasses()">
+                            <i class="bi bi-download"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des classes -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Liste des Classes</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if classes %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Nom</th>
+                                                <th>Niveau</th>
+                                                <th>Effectif</th>
+                                                <th>Professeur Principal</th>
+                                                <th>Statut</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for classe in classes %}
+                                            <tr>
+                                                <td>
+                                                    <strong>{{ classe.nom }}</strong>
+                                                    {% if classe.filiere %}
+                                                        <br><small class="text-muted">{{ classe.filiere.nom }}</small>
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ classe.niveau }}</td>
+                                                <td>
+                                                    <span class="badge bg-info">{{ classe.eleves.count }} élèves</span>
+                                                </td>
+                                                <td>
+                                                    {% if classe.professeur_principal %}
+                                                        {{ classe.professeur_principal.nom_complet }}
+                                                    {% else %}
+                                                        <span class="text-muted">Non assigné</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    {% if classe.active %}
+                                                        <span class="badge bg-success">Active</span>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary">Inactive</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        <a href="{% url 'modifier_classe' classe.id %}" class="btn btn-sm btn-outline-primary">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </a>
+                                                        <a href="{% url 'supprimer_classe' classe.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette classe ?')">
+                                                            <i class="bi bi-trash"></i>
+                                                        </a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="empty-state">
+                                    <i class="bi bi-collection empty-icon"></i>
+                                    <h4>Aucune classe trouvée</h4>
+                                    <p>Commencez par ajouter votre première classe.</p>
+                                    <a href="{% url 'ajouter_classe' %}" class="btn btn-primary">
+                                        <i class="bi bi-plus-circle"></i> Ajouter une Classe
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function exporterClasses() {
+    // Fonction d'exportation des classes
+    alert('Fonction d\'exportation en cours de développement');
+}
+</script>
+{% endblock %}

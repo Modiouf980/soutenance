@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Sorties{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-geo-alt"></i>
+                    Gestion des Sorties
+                </h1>
+                <p class="page-subtitle">Organisez et gérez les sorties scolaires</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ total_sorties }}</h3>
+                            <p>Total Sorties</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ sorties_a_venir }}</h3>
+                            <p>Sorties à Venir</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="action-bar">
+                        <button class="btn btn-primary" onclick="planifierSortie()">
+                            <i class="bi bi-plus-circle"></i> Planifier une Sortie
+                        </button>
+                        <button class="btn btn-secondary" onclick="exporterSorties()">
+                            <i class="bi bi-download"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des sorties -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Liste des Sorties Scolaires</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if sorties %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Nom</th>
+                                                <th>Destination</th>
+                                                <th>Classe</th>
+                                                <th>Date</th>
+                                                <th>Heure</th>
+                                                <th>Transport</th>
+                                                <th>Coût Total</th>
+                                                <th>Autorisation</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for sortie in sorties %}
+                                            <tr>
+                                                <td><strong>{{ sortie.nom }}</strong></td>
+                                                <td>{{ sortie.destination }}</td>
+                                                <td>{{ sortie.classe.nom }}</td>
+                                                <td>{{ sortie.date_sortie|date:"d/m/Y" }}</td>
+                                                <td>{{ sortie.heure_depart|time:"H:i" }} - {{ sortie.heure_retour|time:"H:i" }}</td>
+                                                <td>{{ sortie.transport|default:"Bus scolaire" }}</td>
+                                                <td>{{ sortie.cout_total }} FCFA</td>
+                                                <td>
+                                                    {% if sortie.autorisation_parents %}
+                                                        <span class="badge bg-success">Autorisée</span>
+                                                    {% else %}
+                                                        <span class="badge bg-warning">En attente</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        <button class="btn btn-sm btn-outline-primary" onclick="voirSortie({{ sortie.id }})">
+                                                            <i class="bi bi-eye"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-success" onclick="genererAutorisation({{ sortie.id }})">
+                                                            <i class="bi bi-file-text"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="empty-state">
+                                    <i class="bi bi-geo-alt empty-icon"></i>
+                                    <h4>Aucune sortie trouvée</h4>
+                                    <p>Planifiez votre première sortie scolaire.</p>
+                                    <button class="btn btn-primary" onclick="planifierSortie()">
+                                        <i class="bi bi-plus-circle"></i> Planifier une Sortie
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function planifierSortie() {
+    alert('Formulaire de planification de sortie en cours de développement');
+}
+
+function exporterSorties() {
+    alert('Exportation des sorties en cours de développement');
+}
+
+function voirSortie(sortieId) {
+    alert('Affichage de la sortie ' + sortieId);
+}
+
+function genererAutorisation(sortieId) {
+    alert('Génération de l\'autorisation pour la sortie ' + sortieId);
+}
+</script>
+{% endblock %}

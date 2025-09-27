@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gérer le Règlement - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00853E;
+            --secondary-color: #FFD700;
+            --accent-color: #006b2e;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+        }
+
+        .navbar-brand {
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            margin: 2rem 0;
+            padding: 2rem;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .btn-main {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+        }
+
+        .reglement-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .reglement-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .reglement-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .categorie-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .categorie-discipline { background: #f8d7da; color: #721c24; }
+        .categorie-securite { background: #d1ecf1; color: #0c5460; }
+        .categorie-enseignement { background: #d4edda; color: #155724; }
+        .categorie-vie-scolaire { background: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-light shadow-sm mb-4">
+        <div class="container">
+            <span class="navbar-brand">
+                <svg width="64" height="64" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="48" height="48" rx="12" fill="#00853E"/>
+                    <path d="M8 16h32v16H8z" fill="#FFD700"/>
+                    <path d="M8 16l16 8 16-8" stroke="#00853E" stroke-width="2" fill="none"/>
+                    <path d="M16 20l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M20 24l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M24 8l2.5 4 4 2.5-2.5 4-2.5 2.5-2.5-4-4-2.5 4-2.5z" fill="#FFD700"/>
+                    <circle cx="32" cy="28" r="2" fill="#FFD700"/>
+                    <circle cx="16" cy="28" r="2" fill="#FFD700"/>
+                    <path d="M12 36h24" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="24" cy="36" r="3" fill="#FFD700"/>
+                </svg>
+                <span>SEN'ÉCOLE</span>
+            </span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Back Button -->
+        {% include 'back_button_django.html' %}
+        
+        <div class="main-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="main-title">📋 Gérer le Règlement</h1>
+                <p class="mb-0">Administration du règlement intérieur de l'école secondaire</p>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-number">{{ articles.count|default:"0" }}</div>
+                    <div class="text-muted">Articles totaux</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⚖️</div>
+                    <div class="stat-number">{{ categories|default:"0" }}</div>
+                    <div class="text-muted">Catégories</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-number">{{ articles_actifs|default:"0" }}</div>
+                    <div class="text-muted">Articles actifs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-number">{{ niveaux_couverts|default:"0" }}</div>
+                    <div class="text-muted">Niveaux couverts</div>
+                </div>
+            </div>
+
+            <!-- Actions Bar -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="mb-0">📋 Gestion du règlement</h3>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'ajouter_reglement' %}" class="btn btn-main">
+                        <i class="bi bi-plus-circle me-2"></i>Nouvel article
+                    </a>
+                    <button class="btn btn-outline-primary" onclick="exportReglement()">
+                        <i class="bi bi-download me-2"></i>Exporter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reglement Grid -->
+            {% if articles %}
+            <div class="row g-4">
+                {% for article in articles %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="reglement-card">
+                        <div class="reglement-header">
+                            <div class="h4 mb-2">📋</div>
+                            <div class="h6 mb-1">Article {{ article.titre }}</div>
+                            <div class="small opacity-75">Article de règlement</div>
+                        </div>
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Titre:</span>
+                                <span class="fw-bold">{{ article.titre }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Type:</span>
+                                <span class="categorie-badge categorie-discipline">
+                                    Article de règlement
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Date:</span>
+                                <span>{{ article.date_creation|date:"d/m/Y" }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <span class="text-muted d-block mb-1">Description:</span>
+                                <p class="small text-muted mb-0">{{ article.description|truncatechars:150|default:"Aucune description" }}</p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'modifier_reglement' article.id %}" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil"></i> Modifier
+                                </a>
+                                <a href="{% url 'supprimer_reglement' article.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Confirmer la suppression ?')">
+                                    <i class="bi bi-trash"></i> Supprimer
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <div class="h1 text-muted mb-3">📋</div>
+                <h3>Aucun article de règlement enregistré</h3>
+                <p class="text-muted">Commencez par créer le premier article</p>
+                <a href="{% url 'ajouter_reglement' %}" class="btn btn-main">
+                    <i class="bi bi-plus-circle me-2"></i>Créer le premier article
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function exportReglement() {
+            alert('Export du règlement en cours...');
+        }
+
+        // Add animation to stats cards
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>

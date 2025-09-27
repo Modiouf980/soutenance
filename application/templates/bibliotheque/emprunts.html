@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestion des Emprunts - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            margin: 2rem auto;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .page-header {
+            background: linear-gradient(135deg, #00853E, #006633);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .btn-action {
+            background: linear-gradient(135deg, #00853E, #006633);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 133, 62, 0.3);
+            color: white;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #3B82F6, #2563EB);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        
+        .table-modern {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .table-modern th {
+            background: linear-gradient(135deg, #00853E, #006633);
+            color: white;
+            border: none;
+            padding: 1rem;
+        }
+        
+        .table-modern td {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .status-en-cours {
+            background: #E3F2FD;
+            color: #1976D2;
+        }
+        
+        .status-retard {
+            background: #FFEBEE;
+            color: #D32F2F;
+        }
+        
+        .status-termine {
+            background: #E8F5E8;
+            color: #388E3C;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="page-header">
+                <h1><i class="bi bi-arrow-left-right me-3"></i>Gestion des Emprunts</h1>
+                <p class="mb-0">Gérez les emprunts, retours et réservations de la bibliothèque</p>
+            </div>
+            
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <h3>24</h3>
+                        <p class="mb-0">Emprunts Actifs</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card" style="background: linear-gradient(135deg, #EF4444, #DC2626);">
+                        <h3>3</h3>
+                        <p class="mb-0">En Retard</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card" style="background: linear-gradient(135deg, #10B981, #059669);">
+                        <h3>156</h3>
+                        <p class="mb-0">Retours Cette Semaine</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
+                        <h3>8</h3>
+                        <p class="mb-0">Réservations</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions Rapides -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="feature-card text-center">
+                        <i class="bi bi-plus-circle text-success" style="font-size: 3rem;"></i>
+                        <h5 class="mt-3">Nouvel Emprunt</h5>
+                        <p>Enregistrer un nouvel emprunt</p>
+                        <button class="btn btn-action" onclick="showNouvelEmpruntModal()">
+                            <i class="bi bi-plus me-2"></i>Créer
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card text-center">
+                        <i class="bi bi-check-circle text-primary" style="font-size: 3rem;"></i>
+                        <h5 class="mt-3">Enregistrer Retour</h5>
+                        <p>Marquer une ressource comme retournée</p>
+                        <button class="btn btn-action" onclick="showRetourModal()">
+                            <i class="bi bi-check me-2"></i>Retour
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card text-center">
+                        <i class="bi bi-calendar-plus text-warning" style="font-size: 3rem;"></i>
+                        <h5 class="mt-3">Nouvelle Réservation</h5>
+                        <p>Réserver une ressource</p>
+                        <button class="btn btn-action" onclick="showReservationModal()">
+                            <i class="bi bi-calendar me-2"></i>Réserver
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Onglets -->
+            <ul class="nav nav-tabs mb-4" id="empruntsTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="actifs-tab" data-bs-toggle="tab" data-bs-target="#actifs" type="button" role="tab">
+                        <i class="bi bi-clock me-2"></i>Emprunts Actifs
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="retards-tab" data-bs-toggle="tab" data-bs-target="#retards" type="button" role="tab">
+                        <i class="bi bi-exclamation-triangle me-2"></i>En Retard
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="historique-tab" data-bs-toggle="tab" data-bs-target="#historique" type="button" role="tab">
+                        <i class="bi bi-clock-history me-2"></i>Historique
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="reservations-tab" data-bs-toggle="tab" data-bs-target="#reservations" type="button" role="tab">
+                        <i class="bi bi-calendar-check me-2"></i>Réservations
+                    </button>
+                </li>
+            </ul>
+            
+            <!-- Contenu des onglets -->
+            <div class="tab-content" id="empruntsTabsContent">
+                <!-- Emprunts Actifs -->
+                <div class="tab-pane fade show active" id="actifs" role="tabpanel">
+                    <div class="table-modern">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Élève</th>
+                                    <th>Ressource</th>
+                                    <th>Date Emprunt</th>
+                                    <th>Date Retour Prévue</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-person-circle text-primary me-2"></i>
+                                            <div>
+                                                <strong>Jean Dupont</strong><br>
+                                                <small class="text-muted">3ème A</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>Histoire de France</strong><br>
+                                            <small class="text-muted">Livre - Pierre Martin</small>
+                                        </div>
+                                    </td>
+                                    <td>15/09/2025</td>
+                                    <td>29/09/2025</td>
+                                    <td><span class="status-badge status-en-cours">En cours</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary me-1" onclick="prolongerEmprunt(1)">
+                                            <i class="bi bi-clock"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-success" onclick="enregistrerRetour(1)">
+                                            <i class="bi bi-check"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-person-circle text-primary me-2"></i>
+                                            <div>
+                                                <strong>Marie Martin</strong><br>
+                                                <small class="text-muted">3ème B</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>Géographie du Monde</strong><br>
+                                            <small class="text-muted">DVD - Sciences</small>
+                                        </div>
+                                    </td>
+                                    <td>12/09/2025</td>
+                                    <td>26/09/2025</td>
+                                    <td><span class="status-badge status-en-cours">En cours</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary me-1" onclick="prolongerEmprunt(2)">
+                                            <i class="bi bi-clock"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-success" onclick="enregistrerRetour(2)">
+                                            <i class="bi bi-check"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Emprunts en Retard -->
+                <div class="tab-pane fade" id="retards" role="tabpanel">
+                    <div class="table-modern">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Élève</th>
+                                    <th>Ressource</th>
+                                    <th>Date Retour Prévue</th>
+                                    <th>Jours de Retard</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-person-circle text-danger me-2"></i>
+                                            <div>
+                                                <strong>Paul Durand</strong><br>
+                                                <small class="text-muted">3ème C</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>Mathématiques Avancées</strong><br>
+                                            <small class="text-muted">Livre - Prof. Dubois</small>
+                                        </div>
+                                    </td>
+                                    <td>10/09/2025</td>
+                                    <td><span class="badge bg-danger">5 jours</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-warning me-1" onclick="envoyerRappel(1)">
+                                            <i class="bi bi-envelope"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-success" onclick="enregistrerRetour(1)">
+                                            <i class="bi bi-check"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Historique -->
+                <div class="tab-pane fade" id="historique" role="tabpanel">
+                    <div class="table-modern">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Élève</th>
+                                    <th>Ressource</th>
+                                    <th>Date Emprunt</th>
+                                    <th>Date Retour</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-person-circle text-success me-2"></i>
+                                            <div>
+                                                <strong>Sophie Leroy</strong><br>
+                                                <small class="text-muted">3ème A</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>Physique-Chimie</strong><br>
+                                            <small class="text-muted">Livre - Dr. Moreau</small>
+                                        </div>
+                                    </td>
+                                    <td>01/09/2025</td>
+                                    <td>15/09/2025</td>
+                                    <td><span class="status-badge status-termine">Retourné</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Réservations -->
+                <div class="tab-pane fade" id="reservations" role="tabpanel">
+                    <div class="table-modern">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Élève</th>
+                                    <th>Ressource</th>
+                                    <th>Date Réservation</th>
+                                    <th>Disponible Le</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-person-circle text-info me-2"></i>
+                                            <div>
+                                                <strong>Lucas Petit</strong><br>
+                                                <small class="text-muted">3ème B</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <strong>Biologie Cellulaire</strong><br>
+                                            <small class="text-muted">Livre - Prof. Bernard</small>
+                                        </div>
+                                    </td>
+                                    <td>14/09/2025</td>
+                                    <td>20/09/2025</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-success me-1" onclick="confirmerReservation(1)">
+                                            <i class="bi bi-check"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="annulerReservation(1)">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Boutons de retour -->
+            <div class="text-center mt-4">
+                <a href="{% url 'dashboard_bibliothecaire' %}" class="btn btn-outline-secondary me-3">
+                    <i class="bi bi-arrow-left me-2"></i>Retour au Dashboard
+                </a>
+                <button class="btn btn-action" onclick="exporterEmprunts()">
+                    <i class="bi bi-download me-2"></i>Exporter les Données
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nouvel Emprunt -->
+    <div class="modal fade" id="nouvelEmpruntModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nouvel Emprunt</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="nouvelEmpruntForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Élève</label>
+                                    <select class="form-select" required>
+                                        <option value="">Sélectionner un élève...</option>
+                                        <option value="1">Jean Dupont - 3ème A</option>
+                                        <option value="2">Marie Martin - 3ème B</option>
+                                        <option value="3">Paul Durand - 3ème C</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Ressource</label>
+                                    <select class="form-select" required>
+                                        <option value="">Sélectionner une ressource...</option>
+                                        <option value="1">Histoire de France - Pierre Martin</option>
+                                        <option value="2">Géographie du Monde - Sciences</option>
+                                        <option value="3">Mathématiques Avancées - Prof. Dubois</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Date d'emprunt</label>
+                                    <input type="date" class="form-control" value="{{ today|date:'Y-m-d' }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Date de retour prévue</label>
+                                    <input type="date" class="form-control" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Notes (optionnel)</label>
+                            <textarea class="form-control" rows="3" placeholder="Ajoutez des notes sur cet emprunt..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-action" onclick="enregistrerNouvelEmprunt()">
+                        <i class="bi bi-check me-2"></i>Enregistrer l'Emprunt
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fonctions pour les modales
+        function showNouvelEmpruntModal() {
+            const modal = new bootstrap.Modal(document.getElementById('nouvelEmpruntModal'));
+            modal.show();
+        }
+        
+        function showRetourModal() {
+            alert('Fonctionnalité de retour - À implémenter');
+        }
+        
+        function showReservationModal() {
+            alert('Fonctionnalité de réservation - À implémenter');
+        }
+        
+        // Fonctions d'action
+        function prolongerEmprunt(id) {
+            if (confirm('Voulez-vous prolonger cet emprunt de 7 jours ?')) {
+                alert('Emprunt prolongé avec succès !');
+                // Ici vous ajouteriez la logique pour prolonger l'emprunt
+            }
+        }
+        
+        function enregistrerRetour(id) {
+            if (confirm('Confirmer le retour de cette ressource ?')) {
+                alert('Retour enregistré avec succès !');
+                // Ici vous ajouteriez la logique pour enregistrer le retour
+            }
+        }
+        
+        function envoyerRappel(id) {
+            alert('Rappel envoyé à l\'élève !');
+            // Ici vous ajouteriez la logique pour envoyer un rappel
+        }
+        
+        function confirmerReservation(id) {
+            if (confirm('Confirmer cette réservation ?')) {
+                alert('Réservation confirmée !');
+                // Ici vous ajouteriez la logique pour confirmer la réservation
+            }
+        }
+        
+        function annulerReservation(id) {
+            if (confirm('Annuler cette réservation ?')) {
+                alert('Réservation annulée !');
+                // Ici vous ajouteriez la logique pour annuler la réservation
+            }
+        }
+        
+        function enregistrerNouvelEmprunt() {
+            const form = document.getElementById('nouvelEmpruntForm');
+            if (form.checkValidity()) {
+                alert('Nouvel emprunt enregistré avec succès !');
+                const modal = bootstrap.Modal.getInstance(document.getElementById('nouvelEmpruntModal'));
+                modal.hide();
+                form.reset();
+                // Ici vous ajouteriez la logique pour enregistrer l'emprunt
+            } else {
+                form.reportValidity();
+            }
+        }
+        
+        function exporterEmprunts() {
+            alert('Export des données d\'emprunts en cours...');
+            // Ici vous ajouteriez la logique pour exporter les données
+        }
+        
+        // Auto-refresh des données toutes les 30 secondes
+        setInterval(function() {
+            console.log('Actualisation des données d\'emprunts...');
+        }, 30000);
+    </script>
+</body>
+</html>

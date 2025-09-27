@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Calculer les salaires{% endblock %}
+
+{% block content %}
+    <h2>Calculer le Salaire</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">Calculer</button>
+    </form>
+
+    <a href="{% url 'liste_salaires' %}" class="btn btn-secondary mt-3">Voir tous les salaires</a>
+
+    <div class="alert alert-info mt-4">
+        Ici, le comptable peut calculer et gérer les salaires du personnel.
+    </div>
+
+    <a href="{% url 'dashboard_comptable' %}" class="btn btn-secondary mt-3">Retour au dashboard</a>
+{% endblock %}

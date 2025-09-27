@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapports Financiers</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-5">
+
+    <h2 class="mb-4">Rapports financiers</h2>
+
+    <div class="alert alert-info">
+        Ici, le comptable peut générer ou consulter les rapports financiers.
+    </div>
+
+    <!-- Bouton pour afficher/masquer le formulaire -->
+    <button class="btn btn-primary mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#formRapport">
+        Ajouter un rapport financier
+    </button>
+
+    <!-- Formulaire -->
+    <div class="collapse" id="formRapport">
+        <div class="card card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-success mt-2">Enregistrer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Liste des rapports -->
+    <h4 class="mt-5">Rapports existants</h4>
+    <ul class="list-group">
+        {% for rapport in rapports %}
+            <li class="list-group-item">
+                <strong>{{ rapport.date_rapport }}</strong> — {{ rapport.titre }} <br>
+                <em>{{ rapport.description }}</em>
+            </li>
+        {% empty %}
+            <li class="list-group-item">Aucun rapport enregistré.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'dashboard_comptable' %}" class="btn btn-secondary mt-4">Retour au dashboard</a>
+
+    <!-- Inclus JS Bootstrap une seule fois, ici -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

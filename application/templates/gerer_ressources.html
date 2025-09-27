@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gérer les ressources</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container py-5">
+  <div class="card shadow-lg p-4 mb-5">
+    <h2 class="mb-4 text-secondary">Gérer les ressources</h2>
+    <div class="mb-4 text-end">
+      <a href="{% url 'ajouter_ressource' %}" class="btn btn-secondary rounded-pill px-4"><i class="bi bi-plus-circle me-2"></i>Ajouter une ressource</a>
+    </div>
+    <table class="table table-bordered table-hover">
+      <thead class="table-secondary">
+        <tr><th>Titre</th><th>Fichier</th><th>Date d'ajout</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for ressource in ressources %}
+        <tr>
+          <td>{{ ressource.titre }}</td>
+          <td>{% if ressource.fichier %}<a href="{{ ressource.fichier.url }}" target="_blank">Télécharger</a>{% else %}<span class="text-muted">Aucun fichier</span>{% endif %}</td>
+          <td>{{ ressource.date_ajout }}</td>
+          <td>
+            <a href="{% url 'modifier_ressource' ressource.id %}" class="btn btn-sm btn-warning">Modifier</a>
+            <a href="{% url 'supprimer_ressource' ressource.id %}" class="btn btn-sm btn-danger ms-1">Supprimer</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center">Aucune ressource enregistrée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html> 

@@ -1,0 +1,810 @@
+{% extends 'base_modern.html' %}
+{% load static %}
+
+{% block title %}Gestion des Absences - Établissement Secondaire{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-dark mb-2">
+                        <i class="bi bi-calendar-x text-warning me-3"></i>
+                        Gestion des Absences
+                    </h1>
+                    <p class="text-muted fs-5">Suivez et gérez les absences des élèves de toutes les classes du secondaire</p>
+                    <div class="d-flex align-items-center gap-3 mt-2">
+                        <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill">
+                            <i class="bi bi-building me-1"></i>Établissement Secondaire
+                        </span>
+                        <span class="badge bg-info-subtle text-info px-3 py-2 rounded-pill">
+                            <i class="bi bi-calendar3 me-1"></i>Année Scolaire {{ annee_active|default:"2024-2025" }}
+                        </span>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary" onclick="actualiserPage()">
+                        <i class="bi bi-arrow-clockwise me-1"></i>Actualiser
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="exporterAbsences()">
+                        <i class="bi bi-download me-1"></i>Exporter
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques Spécifiques au Secondaire -->
+    <div class="row mb-4">
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card stat-card-modern h-100 border-0 shadow-sm">
+                <div class="card-body p-3 text-center">
+                    <div class="stat-icon-modern bg-warning-subtle mx-auto mb-2">
+                        <i class="bi bi-calendar-x text-warning"></i>
+                    </div>
+                    <h3 class="stat-number text-dark mb-1">{{ total_absences|default:0 }}</h3>
+                    <p class="stat-label text-muted mb-0 small">Total Absences</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card stat-card-modern h-100 border-0 shadow-sm">
+                <div class="card-body p-3 text-center">
+                    <div class="stat-icon-modern bg-danger-subtle mx-auto mb-2">
+                        <i class="bi bi-exclamation-triangle text-danger"></i>
+                    </div>
+                    <h3 class="stat-number text-dark mb-1">{{ absences_aujourd_hui|default:0 }}</h3>
+                    <p class="stat-label text-muted mb-0 small">Aujourd'hui</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card stat-card-modern h-100 border-0 shadow-sm">
+                <div class="card-body p-3 text-center">
+                    <div class="stat-icon-modern bg-success-subtle mx-auto mb-2">
+                        <i class="bi bi-check-circle text-success"></i>
+                    </div>
+                    <h3 class="stat-number text-dark mb-1">{{ absences_justifiees|default:0 }}</h3>
+                    <p class="stat-label text-muted mb-0 small">Justifiées</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card stat-card-modern h-100 border-0 shadow-sm">
+                <div class="card-body p-3 text-center">
+                    <div class="stat-icon-modern bg-info-subtle mx-auto mb-2">
+                        <i class="bi bi-graph-up text-info"></i>
+                    </div>
+                    <h3 class="stat-number text-dark mb-1">{{ taux_absentisme|default:0 }}%</h3>
+                    <p class="stat-label text-muted mb-0 small">Taux Absentisme</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card stat-card-modern h-100 border-0 shadow-sm">
+                <div class="card-body p-3 text-center">
+                    <div class="stat-icon-modern bg-primary-subtle mx-auto mb-2">
+                        <i class="bi bi-people text-primary"></i>
+                    </div>
+                    <h3 class="stat-number text-dark mb-1">{{ total_classes|default:0 }}</h3>
+                    <p class="stat-label text-muted mb-0 small">Classes</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <div class="card stat-card-modern h-100 border-0 shadow-sm">
+                <div class="card-body p-3 text-center">
+                    <div class="stat-icon-modern bg-secondary-subtle mx-auto mb-2">
+                        <i class="bi bi-person-check text-secondary"></i>
+                    </div>
+                    <h3 class="stat-number text-dark mb-1">{{ total_eleves|default:0 }}</h3>
+                    <p class="stat-label text-muted mb-0 small">Élèves</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Principales pour le Secondaire -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                        <a href="{% url 'signaler_absence' %}" class="btn btn-warning btn-lg">
+                            <i class="bi bi-plus-circle me-2"></i>Signaler une Absence
+                        </a>
+                        <button class="btn btn-outline-primary" onclick="ouvrirModalAjoutMultiple()">
+                            <i class="bi bi-plus-square me-2"></i>Ajout Multiple
+                        </button>
+                        <button class="btn btn-outline-info" onclick="filtrerAbsences()">
+                            <i class="bi bi-funnel me-2"></i>Filtrer Avancé
+                        </button>
+                        <button class="btn btn-outline-success" onclick="marquerToutesJustifiees()">
+                            <i class="bi bi-check-all me-2"></i>Justifier Tout
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="genererRapport()">
+                            <i class="bi bi-file-earmark-text me-2"></i>Rapport
+                        </button>
+                        <div class="ms-auto">
+                            <div class="input-group" style="max-width: 300px;">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="bi bi-search text-muted"></i>
+                                </span>
+                                <input type="text" class="form-control border-start-0" id="searchInput" placeholder="Rechercher un élève...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des Absences Améliorée -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0 fw-semibold">
+                            <i class="bi bi-list-ul me-2"></i>Liste des Absences
+                        </h5>
+                        <div class="d-flex gap-2">
+                            <select class="form-select form-select-sm" id="niveauFilter" style="width: auto;">
+                                <option value="">Tous les niveaux</option>
+                                <option value="6eme">6ème</option>
+                                <option value="5eme">5ème</option>
+                                <option value="4eme">4ème</option>
+                                <option value="3eme">3ème</option>
+                                <option value="2nde">2nde</option>
+                                <option value="1ere">1ère</option>
+                                <option value="terminale">Terminale</option>
+                            </select>
+                            <select class="form-select form-select-sm" id="classeFilter" style="width: auto;">
+                                <option value="">Toutes les classes</option>
+                                {% for classe in classes %}
+                                    <option value="{{ classe.nom }}">{{ classe.nom }} ({{ classe.get_niveau_display }})</option>
+                                {% endfor %}
+                            </select>
+                            <select class="form-select form-select-sm" id="statusFilter" style="width: auto;">
+                                <option value="">Tous les statuts</option>
+                                <option value="justifiee">Justifiées</option>
+                                <option value="non-justifiee">Non justifiées</option>
+                            </select>
+                            <select class="form-select form-select-sm" id="periodeFilter" style="width: auto;">
+                                <option value="">Toutes les périodes</option>
+                                <option value="aujourd_hui">Aujourd'hui</option>
+                                <option value="cette_semaine">Cette semaine</option>
+                                <option value="ce_mois">Ce mois</option>
+                                <option value="trimestre">Ce trimestre</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if absences %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="absencesTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="border-0 py-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="selectAll">
+                                                <label class="form-check-label fw-semibold" for="selectAll">
+                                                    Élève
+                                                </label>
+                                            </div>
+                                        </th>
+                                        <th class="border-0 py-3 fw-semibold">Classe</th>
+                                        <th class="border-0 py-3 fw-semibold">Niveau</th>
+                                        <th class="border-0 py-3 fw-semibold">Date</th>
+                                        <th class="border-0 py-3 fw-semibold">Heures</th>
+                                        <th class="border-0 py-3 fw-semibold">Motif</th>
+                                        <th class="border-0 py-3 fw-semibold">Statut</th>
+                                        <th class="border-0 py-3 fw-semibold">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for absence in absences %}
+                                    <tr class="absence-row" data-classe="{% if absence.eleve.classe %}{{ absence.eleve.classe.nom }}{% else %}Non assignée{% endif %}" data-status="{% if absence.justifiee %}justifiee{% else %}non-justifiee{% endif %}">
+                                        <td class="py-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="form-check me-3">
+                                                    <input class="form-check-input absence-checkbox" type="checkbox" value="{{ absence.id }}">
+                                                </div>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-sm bg-primary-subtle rounded-circle d-flex align-items-center justify-content-center me-3">
+                                                        <i class="bi bi-person text-primary"></i>
+                                                    </div>
+                                                    <div>
+                                                        <strong class="text-dark">{{ absence.eleve.nom_complet }}</strong>
+                                                        <br>
+                                                        <small class="text-muted">{{ absence.eleve.email }}</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            <span class="badge bg-info-subtle text-info px-3 py-2 rounded-pill">
+                                                {% if absence.eleve.classe %}{{ absence.eleve.classe.nom }}{% else %}Non assignée{% endif %}
+                                            </span>
+                                        </td>
+                                        <td class="py-3">
+                                            <span class="badge bg-secondary-subtle text-secondary px-3 py-2 rounded-pill">
+                                                {% if absence.eleve.classe %}{{ absence.eleve.classe.get_niveau_display }}{% else %}N/A{% endif %}
+                                            </span>
+                                        </td>
+                                        <td class="py-3">
+                                            <div class="d-flex flex-column">
+                                                <span class="fw-semibold">{{ absence.date_absence|date:"d/m/Y" }}</span>
+                                                <small class="text-muted">{{ absence.date_absence|date:"l" }}</small>
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            <div class="d-flex flex-column">
+                                                {% if absence.heure_debut and absence.heure_fin %}
+                                                    <span class="fw-semibold">{{ absence.heure_debut|time:"H:i" }} - {{ absence.heure_fin|time:"H:i" }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">Journée complète</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            <div class="motif-cell">
+                                                <span class="text-dark">{{ absence.motif|truncatechars:50 }}</span>
+                                                {% if absence.motif|length > 50 %}
+                                                    <button class="btn btn-link btn-sm p-0 ms-1" onclick="voirMotifComplet('{{ absence.motif }}')">
+                                                        <i class="bi bi-three-dots text-muted"></i>
+                                                    </button>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            {% if absence.justifiee %}
+                                                <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">
+                                                    <i class="bi bi-check-circle me-1"></i>Justifiée
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-warning-subtle text-warning px-3 py-2 rounded-pill">
+                                                    <i class="bi bi-exclamation-circle me-1"></i>Non justifiée
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-3">
+                                            <div class="btn-group" role="group">
+                                                <button class="btn btn-outline-primary btn-sm" onclick="voirDetails({{ absence.id }})" title="Voir détails">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                {% if not absence.justifiee %}
+                                                    <button class="btn btn-outline-success btn-sm" onclick="justifierAbsence({{ absence.id }})" title="Justifier">
+                                                        <i class="bi bi-check"></i>
+                                                    </button>
+                                                {% endif %}
+                                                <button class="btn btn-outline-danger btn-sm" onclick="supprimerAbsence({{ absence.id }})" title="Supprimer">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="empty-state-modern">
+                                <div class="empty-icon-modern mb-4">
+                                    <i class="bi bi-calendar-check text-success"></i>
+                                </div>
+                                <h4 class="text-dark mb-3">Aucune absence enregistrée</h4>
+                                <p class="text-muted mb-4">Tous les élèves sont présents ! Excellente nouvelle.</p>
+                                <a href="{% url 'signaler_absence' %}" class="btn btn-warning">
+                                    <i class="bi bi-plus-circle me-2"></i>Signaler la première absence
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour les détails -->
+<div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Détails de l'Absence</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Contenu dynamique -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour le motif complet -->
+<div class="modal fade" id="motifModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Motif Complet</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="motifComplet"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour l'ajout multiple d'absences -->
+<div class="modal fade" id="ajoutMultipleModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-plus-square me-2"></i>Ajout Multiple d'Absences
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="ajoutMultipleForm">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="classeMultiple" class="form-label">Classe</label>
+                            <select class="form-select" id="classeMultiple" required>
+                                <option value="">Sélectionner une classe</option>
+                                {% for classe in classes %}
+                                    <option value="{{ classe.id }}">{{ classe.nom }} ({{ classe.get_niveau_display }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="dateMultiple" class="form-label">Date d'absence</label>
+                            <input type="date" class="form-control" id="dateMultiple" required>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="heureDebutMultiple" class="form-label">Heure de début</label>
+                            <input type="time" class="form-control" id="heureDebutMultiple">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="heureFinMultiple" class="form-label">Heure de fin</label>
+                            <input type="time" class="form-control" id="heureFinMultiple">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="motifMultiple" class="form-label">Motif commun</label>
+                        <textarea class="form-control" id="motifMultiple" rows="3" placeholder="Motif de l'absence pour tous les élèves sélectionnés"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Sélectionner les élèves absents</label>
+                        <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="selectAllEleves">
+                                <label class="form-check-label fw-semibold" for="selectAllEleves">
+                                    Sélectionner tous les élèves
+                                </label>
+                            </div>
+                            <hr>
+                            <div id="elevesList">
+                                <p class="text-muted text-center">Veuillez d'abord sélectionner une classe</p>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-warning" onclick="enregistrerAbsencesMultiples()">
+                    <i class="bi bi-plus-circle me-1"></i>Enregistrer les Absences
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.stat-card-modern {
+    transition: all 0.3s ease;
+    border-radius: 1rem;
+}
+
+.stat-card-modern:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+}
+
+.stat-icon-modern {
+    width: 60px;
+    height: 60px;
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+}
+
+.empty-state-modern {
+    padding: 3rem 2rem;
+}
+
+.empty-icon-modern {
+    font-size: 4rem;
+    opacity: 0.7;
+}
+
+.absence-row:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+}
+
+.motif-cell {
+    max-width: 200px;
+}
+
+.table th {
+    font-weight: 600;
+    color: #495057;
+}
+
+.btn-group .btn {
+    border-radius: 0.375rem;
+    margin-right: 0.25rem;
+}
+
+.btn-group .btn:last-child {
+    margin-right: 0;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Recherche en temps réel
+    const searchInput = document.getElementById('searchInput');
+    const table = document.getElementById('absencesTable');
+    
+    if (searchInput && table) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const rows = table.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+    }
+    
+    // Filtrage par classe
+    const classeFilter = document.getElementById('classeFilter');
+    if (classeFilter) {
+        classeFilter.addEventListener('change', function() {
+            filterTable();
+        });
+    }
+    
+    // Filtrage par statut
+    const statusFilter = document.getElementById('statusFilter');
+    if (statusFilter) {
+        statusFilter.addEventListener('change', function() {
+            filterTable();
+        });
+    }
+    
+    // Sélection multiple
+    const selectAllCheckbox = document.getElementById('selectAll');
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('.absence-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+    }
+});
+
+function filterTable() {
+    const niveauFilter = document.getElementById('niveauFilter').value;
+    const classeFilter = document.getElementById('classeFilter').value;
+    const statusFilter = document.getElementById('statusFilter').value;
+    const periodeFilter = document.getElementById('periodeFilter').value;
+    const rows = document.querySelectorAll('.absence-row');
+    
+    rows.forEach(row => {
+        const classe = row.dataset.classe;
+        const status = row.dataset.status;
+        const niveau = row.dataset.niveau || '';
+        
+        let showRow = true;
+        
+        if (niveauFilter && niveau !== niveauFilter) {
+            showRow = false;
+        }
+        
+        if (classeFilter && classe !== classeFilter) {
+            showRow = false;
+        }
+        
+        if (statusFilter && status !== statusFilter) {
+            showRow = false;
+        }
+        
+        if (periodeFilter) {
+            const dateCell = row.querySelector('td:nth-child(4) span');
+            if (dateCell) {
+                const dateText = dateCell.textContent;
+                const absenceDate = new Date(dateText.split('/').reverse().join('-'));
+                const today = new Date();
+                
+                switch(periodeFilter) {
+                    case 'aujourd_hui':
+                        if (absenceDate.toDateString() !== today.toDateString()) {
+                            showRow = false;
+                        }
+                        break;
+                    case 'cette_semaine':
+                        const weekStart = new Date(today);
+                        weekStart.setDate(today.getDate() - today.getDay());
+                        if (absenceDate < weekStart || absenceDate > today) {
+                            showRow = false;
+                        }
+                        break;
+                    case 'ce_mois':
+                        if (absenceDate.getMonth() !== today.getMonth() || absenceDate.getFullYear() !== today.getFullYear()) {
+                            showRow = false;
+                        }
+                        break;
+                }
+            }
+        }
+        
+        row.style.display = showRow ? '' : 'none';
+    });
+}
+
+function actualiserPage() {
+    location.reload();
+}
+
+function exporterAbsences() {
+    // Simulation d'exportation
+    const btn = event.target;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-spinner-border spinner-border-sm me-1"></i>Exportation...';
+    btn.disabled = true;
+    
+    setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        alert('Exportation terminée ! Fichier téléchargé.');
+    }, 2000);
+}
+
+function voirDetails(absenceId) {
+    // Simulation des détails
+    const modalBody = document.getElementById('modalBody');
+    modalBody.innerHTML = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Informations de l'élève</h6>
+                <p><strong>Nom:</strong> Jean Dupont</p>
+                <p><strong>Classe:</strong> 6ème A</p>
+                <p><strong>Email:</strong> jean.dupont@ecole.fr</p>
+            </div>
+            <div class="col-md-6">
+                <h6>Détails de l'absence</h6>
+                <p><strong>Date:</strong> 15/09/2025</p>
+                <p><strong>Motif:</strong> Maladie</p>
+                <p><strong>Statut:</strong> Non justifiée</p>
+            </div>
+        </div>
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('detailsModal'));
+    modal.show();
+}
+
+function voirMotifComplet(motif) {
+    document.getElementById('motifComplet').textContent = motif;
+    const modal = new bootstrap.Modal(document.getElementById('motifModal'));
+    modal.show();
+}
+
+function justifierAbsence(absenceId) {
+    if (confirm('Marquer cette absence comme justifiée ?')) {
+        // Simulation de la justification
+        const btn = event.target.closest('button');
+        btn.innerHTML = '<i class="bi bi-spinner-border spinner-border-sm"></i>';
+        btn.disabled = true;
+        
+        setTimeout(() => {
+            btn.innerHTML = '<i class="bi bi-check"></i>';
+            btn.classList.remove('btn-outline-success');
+            btn.classList.add('btn-success');
+            alert('Absence justifiée avec succès !');
+        }, 1500);
+    }
+}
+
+function supprimerAbsence(absenceId) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer cette absence ?')) {
+        // Simulation de la suppression
+        const row = event.target.closest('tr');
+        row.style.opacity = '0.5';
+        row.style.transition = 'opacity 0.3s ease';
+        
+        setTimeout(() => {
+            row.remove();
+            alert('Absence supprimée avec succès !');
+        }, 500);
+    }
+}
+
+function marquerToutesJustifiees() {
+    const selectedCheckboxes = document.querySelectorAll('.absence-checkbox:checked');
+    
+    if (selectedCheckboxes.length === 0) {
+        alert('Veuillez sélectionner au moins une absence.');
+        return;
+    }
+    
+    if (confirm(`Marquer ${selectedCheckboxes.length} absence(s) comme justifiée(s) ?`)) {
+        selectedCheckboxes.forEach(checkbox => {
+            const row = checkbox.closest('tr');
+            const statusCell = row.querySelector('td:nth-child(5)');
+            const actionCell = row.querySelector('td:nth-child(6)');
+            
+            // Mettre à jour le statut
+            statusCell.innerHTML = '<span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill"><i class="bi bi-check-circle me-1"></i>Justifiée</span>';
+            
+            // Mettre à jour les actions
+            actionCell.innerHTML = `
+                <div class="btn-group" role="group">
+                    <button class="btn btn-outline-primary btn-sm" onclick="voirDetails(${checkbox.value})" title="Voir détails">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm" onclick="supprimerAbsence(${checkbox.value})" title="Supprimer">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            `;
+        });
+        
+        alert(`${selectedCheckboxes.length} absence(s) marquée(s) comme justifiée(s) !`);
+    }
+}
+
+function filtrerAbsences() {
+    alert('Fonction de filtrage avancé en cours de développement');
+}
+
+function ouvrirModalAjoutMultiple() {
+    const modal = new bootstrap.Modal(document.getElementById('ajoutMultipleModal'));
+    modal.show();
+    
+    // Définir la date d'aujourd'hui par défaut
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('dateMultiple').value = today;
+}
+
+function genererRapport() {
+    const btn = event.target;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="bi bi-spinner-border spinner-border-sm me-1"></i>Génération...';
+    btn.disabled = true;
+    
+    setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        alert('Rapport généré avec succès ! Fichier téléchargé.');
+    }, 2000);
+}
+
+function enregistrerAbsencesMultiples() {
+    const classeId = document.getElementById('classeMultiple').value;
+    const date = document.getElementById('dateMultiple').value;
+    const heureDebut = document.getElementById('heureDebutMultiple').value;
+    const heureFin = document.getElementById('heureFinMultiple').value;
+    const motif = document.getElementById('motifMultiple').value;
+    
+    if (!classeId || !date) {
+        alert('Veuillez remplir tous les champs obligatoires.');
+        return;
+    }
+    
+    const selectedEleves = document.querySelectorAll('#elevesList input[type="checkbox"]:checked');
+    if (selectedEleves.length === 0) {
+        alert('Veuillez sélectionner au moins un élève.');
+        return;
+    }
+    
+    if (confirm(`Enregistrer ${selectedEleves.length} absence(s) pour la classe sélectionnée ?`)) {
+        // Simulation de l'enregistrement
+        const btn = event.target;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-spinner-border spinner-border-sm me-1"></i>Enregistrement...';
+        btn.disabled = true;
+        
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            alert(`${selectedEleves.length} absence(s) enregistrée(s) avec succès !`);
+            
+            // Fermer le modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('ajoutMultipleModal'));
+            modal.hide();
+            
+            // Réinitialiser le formulaire
+            document.getElementById('ajoutMultipleForm').reset();
+            document.getElementById('elevesList').innerHTML = '<p class="text-muted text-center">Veuillez d\'abord sélectionner une classe</p>';
+        }, 2000);
+    }
+}
+
+// Gestion du changement de classe dans le modal
+document.addEventListener('DOMContentLoaded', function() {
+    const classeSelect = document.getElementById('classeMultiple');
+    if (classeSelect) {
+        classeSelect.addEventListener('change', function() {
+            const classeId = this.value;
+            const elevesList = document.getElementById('elevesList');
+            
+            if (classeId) {
+                // Simulation de la récupération des élèves
+                elevesList.innerHTML = `
+                    <div class="form-check mb-2">
+                        <input class="form-check-input eleve-checkbox" type="checkbox" value="1">
+                        <label class="form-check-label">Dupont Jean</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input eleve-checkbox" type="checkbox" value="2">
+                        <label class="form-check-label">Martin Marie</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input eleve-checkbox" type="checkbox" value="3">
+                        <label class="form-check-label">Durand Pierre</label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input eleve-checkbox" type="checkbox" value="4">
+                        <label class="form-check-label">Leroy Sophie</label>
+                    </div>
+                `;
+            } else {
+                elevesList.innerHTML = '<p class="text-muted text-center">Veuillez d\'abord sélectionner une classe</p>';
+            }
+        });
+    }
+    
+    // Gestion de la sélection de tous les élèves
+    const selectAllEleves = document.getElementById('selectAllEleves');
+    if (selectAllEleves) {
+        selectAllEleves.addEventListener('change', function() {
+            const eleveCheckboxes = document.querySelectorAll('.eleve-checkbox');
+            eleveCheckboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if modifier %}Modifier{% else %}Ajouter{% endif %} un livre</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .form-control:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 30px;
+            font-weight: 600;
+        }
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg p-4 mb-5">
+                <div class="text-center mb-4">
+                    <h2 class="text-success">
+                        <i class="bi bi-book me-2"></i>
+                        {% if modifier %}Modifier{% else %}Ajouter{% endif %} un livre
+                    </h2>
+                    <p class="text-muted">Remplissez les informations du livre</p>
+                </div>
+
+                <!-- Messages Django -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <i class="bi bi-{% if message.tags == 'success' %}check-circle{% else %}exclamation-triangle{% endif %} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Titre -->
+                    <div class="mb-3">
+                        <label for="{{ form.titre.id_for_label }}" class="form-label">
+                            <i class="bi bi-book me-2"></i>Titre *
+                        </label>
+                        {{ form.titre }}
+                        {% if form.titre.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.titre.errors %}
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Auteur -->
+                    <div class="mb-3">
+                        <label for="{{ form.auteur.id_for_label }}" class="form-label">
+                            <i class="bi bi-person me-2"></i>Auteur *
+                        </label>
+                        {{ form.auteur }}
+                        {% if form.auteur.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.auteur.errors %}
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- ISBN -->
+                    <div class="mb-3">
+                        <label for="{{ form.isbn.id_for_label }}" class="form-label">
+                            <i class="bi bi-upc me-2"></i>ISBN
+                        </label>
+                        {{ form.isbn }}
+                        {% if form.isbn.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.isbn.errors %}
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Éditeur -->
+                    <div class="mb-3">
+                        <label for="{{ form.editeur.id_for_label }}" class="form-label">
+                            <i class="bi bi-building me-2"></i>Éditeur
+                        </label>
+                        {{ form.editeur }}
+                        {% if form.editeur.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.editeur.errors %}
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Année de publication -->
+                    <div class="mb-3">
+                        <label for="{{ form.annee_publication.id_for_label }}" class="form-label">
+                            <i class="bi bi-calendar me-2"></i>Année de publication
+                        </label>
+                        {{ form.annee_publication }}
+                        {% if form.annee_publication.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.annee_publication.errors %}
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Genre -->
+                    <div class="mb-3">
+                        <label for="{{ form.genre.id_for_label }}" class="form-label">
+                            <i class="bi bi-tags me-2"></i>Genre *
+                        </label>
+                        {{ form.genre }}
+                        {% if form.genre.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.genre.errors %}
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Nombre d'exemplaires -->
+                    <div class="mb-3">
+                        <label for="{{ form.nombre_exemplaires.id_for_label }}" class="form-label">
+                            <i class="bi bi-collection me-2"></i>Nombre d'exemplaires
+                        </label>
+                        {{ form.nombre_exemplaires }}
+                        {% if form.nombre_exemplaires.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.nombre_exemplaires.errors %}
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Exemplaires disponibles -->
+                    <div class="mb-3">
+                        <label for="{{ form.exemplaires_disponibles.id_for_label }}" class="form-label">
+                            <i class="bi bi-check-circle me-2"></i>Exemplaires disponibles
+                        </label>
+                        {{ form.exemplaires_disponibles }}
+                        {% if form.exemplaires_disponibles.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.exemplaires_disponibles.errors %}
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Emplacement -->
+                    <div class="mb-4">
+                        <label for="{{ form.emplacement.id_for_label }}" class="form-label">
+                            <i class="bi bi-geo-alt me-2"></i>Emplacement
+                        </label>
+                        {{ form.emplacement }}
+                        {% if form.emplacement.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.emplacement.errors %}
+                                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'gerer_livres' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Annuler
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-{% if modifier %}check-lg{% else %}plus-circle{% endif %} me-2"></i>
+                            {% if modifier %}Enregistrer{% else %}Ajouter{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

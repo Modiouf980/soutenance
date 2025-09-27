@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ajouter un Empêchement - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+        }
+        
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 30px rgba(0, 133, 62, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+        
+        .btn-modern {
+            background: linear-gradient(135deg, #00853E, #00A651);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.3);
+            color: white;
+        }
+        
+        .btn-outline-modern {
+            border: 2px solid #00853E;
+            color: #00853E;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-modern:hover {
+            background: #00853E;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .form-control {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #00853E;
+            box-shadow: 0 0 0 0.2rem rgba(0, 133, 62, 0.25);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-title {
+            color: #00853E;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <div class="form-container fade-in">
+                    <div class="text-center mb-4">
+                        <h1 class="page-title">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Signaler un Empêchement
+                        </h1>
+                        <p class="text-muted">Remplissez le formulaire ci-dessous pour signaler votre empêchement</p>
+                    </div>
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                <i class="bi bi-{% if message.tags == 'success' %}check-circle{% else %}exclamation-triangle{% endif %} me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.date_debut.id_for_label }}" class="form-label">
+                                    <i class="bi bi-calendar-event me-1"></i>{{ form.date_debut.label }}
+                                </label>
+                                {{ form.date_debut }}
+                                {% if form.date_debut.errors %}
+                                    <div class="text-danger small mt-1">{{ form.date_debut.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.date_fin.id_for_label }}" class="form-label">
+                                    <i class="bi bi-calendar-check me-1"></i>{{ form.date_fin.label }}
+                                </label>
+                                {{ form.date_fin }}
+                                {% if form.date_fin.errors %}
+                                    <div class="text-danger small mt-1">{{ form.date_fin.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.raison.id_for_label }}" class="form-label">
+                                <i class="bi bi-chat-text me-1"></i>{{ form.raison.label }}
+                            </label>
+                            {{ form.raison }}
+                            {% if form.raison.errors %}
+                                <div class="text-danger small mt-1">{{ form.raison.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'signaler_empechement' %}" class="btn btn-outline-modern">
+                                <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+                            </a>
+                            <button type="submit" class="btn btn-modern">
+                                <i class="bi bi-check-circle me-1"></i>Signaler l'Empêchement
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Validation côté client
+        (function() {
+            'use strict';
+            window.addEventListener('load', function() {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+        
+        // Validation des dates
+        document.addEventListener('DOMContentLoaded', function() {
+            const dateDebut = document.getElementById('id_date_debut');
+            const dateFin = document.getElementById('id_date_fin');
+            
+            if (dateDebut && dateFin) {
+                dateDebut.addEventListener('change', function() {
+                    dateFin.min = this.value;
+                });
+                
+                dateFin.addEventListener('change', function() {
+                    if (this.value < dateDebut.value) {
+                        this.setCustomValidity('La date de fin doit être postérieure à la date de début');
+                    } else {
+                        this.setCustomValidity('');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

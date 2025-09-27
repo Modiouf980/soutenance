@@ -1,0 +1,441 @@
+{% extends 'base_modern.html' %}
+
+{% block title %}Statistiques des Inscriptions - SEN'ÉCOLE{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-5">
+    <!-- Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="display-5 fw-bold text-gradient-primary mb-2">
+                        <i class="fas fa-chart-bar me-3"></i>
+                        Statistiques des Inscriptions
+                    </h1>
+                    <p class="text-muted fs-5">Analysez les tendances et performances des inscriptions</p>
+                </div>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'gerer_inscriptions' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Retour
+                    </a>
+                    <button class="btn btn-primary" onclick="exportStats()">
+                        <i class="fas fa-download me-2"></i>
+                        Exporter
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-5">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-primary-subtle">
+                            <i class="fas fa-users text-primary"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h6 class="card-title text-muted mb-1">Total Inscriptions</h6>
+                            <h3 class="mb-0 fw-bold text-primary">{{ total_inscriptions|default:0 }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-success-subtle">
+                            <i class="fas fa-check-circle text-success"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h6 class="card-title text-muted mb-1">Taux de Validation</h6>
+                            <h3 class="mb-0 fw-bold text-success">{{ taux_validation|default:0 }}%</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-info-subtle">
+                            <i class="fas fa-calendar-week text-info"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h6 class="card-title text-muted mb-1">Ce Mois</h6>
+                            <h3 class="mb-0 fw-bold text-info">{{ inscriptions_ce_mois|default:0 }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="stat-icon bg-warning-subtle">
+                            <i class="fas fa-clock text-warning"></i>
+                        </div>
+                        <div class="ms-3">
+                            <h6 class="card-title text-muted mb-1">En Attente</h6>
+                            <h3 class="mb-0 fw-bold text-warning">{{ inscriptions_en_attente|default:0 }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-5">
+        <!-- Monthly Trend Chart -->
+        <div class="col-xl-8 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Évolution Mensuelle des Inscriptions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="monthlyChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level Distribution Chart -->
+        <div class="col-xl-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Répartition par Niveau
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="levelChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Statistics -->
+    <div class="row">
+        <!-- By Level -->
+        <div class="col-xl-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-graduation-cap me-2"></i>
+                        Inscriptions par Niveau
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Niveau</th>
+                                    <th>Total</th>
+                                    <th>Validées</th>
+                                    <th>En Attente</th>
+                                    <th>Taux</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for niveau in inscriptions_par_niveau %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-primary-subtle text-primary">
+                                            {{ niveau.niveau_souhaite }}
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold">{{ niveau.total }}</td>
+                                    <td class="text-success">{{ niveau.validees|default:0 }}</td>
+                                    <td class="text-warning">{{ niveau.en_attente|default:0 }}</td>
+                                    <td>
+                                        {% if niveau.total > 0 %}
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar bg-success" 
+                                                     style="width: {{ niveau.validees|default:0|div:niveau.total|mul:100 }}%">
+                                                    {{ niveau.validees|default:0|div:niveau.total|mul:100|floatformat:1 }}%
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted">0%</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- By Filiere -->
+        <div class="col-xl-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-book me-2"></i>
+                        Inscriptions par Filière
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Filière</th>
+                                    <th>Total</th>
+                                    <th>Validées</th>
+                                    <th>En Attente</th>
+                                    <th>Taux</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for filiere in inscriptions_par_filiere %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-info-subtle text-info">
+                                            {{ filiere.filiere_souhaitee|default:"Non spécifiée" }}
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold">{{ filiere.total }}</td>
+                                    <td class="text-success">{{ filiere.validees|default:0 }}</td>
+                                    <td class="text-warning">{{ filiere.en_attente|default:0 }}</td>
+                                    <td>
+                                        {% if filiere.total > 0 %}
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar bg-success" 
+                                                     style="width: {{ filiere.validees|default:0|div:filiere.total|mul:100 }}%">
+                                                    {{ filiere.validees|default:0|div:filiere.total|mul:100|floatformat:1 }}%
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted">0%</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        Métriques de Performance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="display-6 fw-bold text-primary mb-2">
+                                    {{ temps_moyen_validation|default:"0" }}j
+                                </div>
+                                <div class="text-muted">Temps moyen de validation</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="display-6 fw-bold text-success mb-2">
+                                    {{ inscriptions_jour|default:"0" }}
+                                </div>
+                                <div class="text-muted">Inscriptions par jour (moyenne)</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="display-6 fw-bold text-info mb-2">
+                                    {{ taux_conversion|default:"0" }}%
+                                </div>
+                                <div class="text-muted">Taux de conversion</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <div class="display-6 fw-bold text-warning mb-2">
+                                    {{ duree_moyenne_attente|default:"0" }}h
+                                </div>
+                                <div class="text-muted">Durée moyenne d'attente</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .text-gradient-primary {
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-card {
+        border: none;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .progress {
+        border-radius: var(--border-radius);
+    }
+
+    .card {
+        border: none;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+        background: transparent;
+        border-bottom: 1px solid var(--gray-200);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Monthly Trend Chart
+    const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+    const monthlyChart = new Chart(monthlyCtx, {
+        type: 'line',
+        data: {
+            labels: [
+                {% for mois in inscriptions_par_mois %}
+                    '{{ mois.mois|date:"M Y" }}',
+                {% endfor %}
+            ],
+            datasets: [{
+                label: 'Total Inscriptions',
+                data: [
+                    {% for mois in inscriptions_par_mois %}
+                        {{ mois.total }},
+                    {% endfor %}
+                ],
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'Validées',
+                data: [
+                    {% for mois in inscriptions_par_mois %}
+                        {{ mois.validees|default:0 }},
+                    {% endfor %}
+                ],
+                borderColor: 'rgb(34, 197, 94)',
+                backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+
+    // Level Distribution Chart
+    const levelCtx = document.getElementById('levelChart').getContext('2d');
+    const levelChart = new Chart(levelCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [
+                {% for niveau in inscriptions_par_niveau %}
+                    '{{ niveau.niveau_souhaite }}',
+                {% endfor %}
+            ],
+            datasets: [{
+                data: [
+                    {% for niveau in inscriptions_par_niveau %}
+                        {{ niveau.total }},
+                    {% endfor %}
+                ],
+                backgroundColor: [
+                    '#3b82f6',
+                    '#10b981',
+                    '#f59e0b',
+                    '#ef4444',
+                    '#8b5cf6',
+                    '#06b6d4',
+                    '#84cc16'
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+});
+
+function exportStats() {
+    // Implement export functionality
+    alert('Fonctionnalité d\'export des statistiques à implémenter');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gérer les filières</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container py-5">
+  <div class="card shadow-lg p-4 mb-5">
+    <h2 class="mb-4 text-primary">Gérer les filières</h2>
+    <div class="mb-4 text-end">
+      <a href="{% url 'ajouter_filiere' %}" class="btn btn-primary rounded-pill px-4"><i class="bi bi-plus-circle me-2"></i>Ajouter une filière</a>
+    </div>
+    <table class="table table-bordered table-hover">
+      <thead class="table-primary">
+        <tr><th>Nom</th><th>Description</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for filiere in filieres %}
+        <tr>
+          <td>{{ filiere.nom }}</td>
+          <td>{{ filiere.description }}</td>
+          <td>
+            <a href="{% url 'modifier_filiere' filiere.id %}" class="btn btn-sm btn-warning">Modifier</a>
+            <a href="{% url 'supprimer_filiere' filiere.id %}" class="btn btn-sm btn-danger ms-1">Supprimer</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-center">Aucune filière enregistrée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html> 

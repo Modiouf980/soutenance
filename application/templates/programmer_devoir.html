@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Programmer un Devoir - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+        }
+        
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 30px rgba(0, 133, 62, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .devoir-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #00853E;
+            transition: all 0.3s ease;
+        }
+        
+        .devoir-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.15);
+        }
+        
+        .btn-modern {
+            background: linear-gradient(135deg, #00853E, #00A651);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.3);
+            color: white;
+        }
+        
+        .form-control:focus {
+            border-color: #00853E;
+            box-shadow: 0 0 0 0.2rem rgba(0, 133, 62, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="form-container">
+                    <div class="text-center mb-4">
+                        <h2 class="text-primary mb-3">
+                            <i class="bi bi-calendar-plus me-2"></i>Programmer un Devoir
+                        </h2>
+                        <p class="text-muted">Créer un nouveau devoir pour vos élèves</p>
+                    </div>
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                <label for="{{ form.titre.id_for_label }}" class="form-label">
+                                    <i class="bi bi-book me-1"></i>{{ form.titre.label }}
+                                </label>
+                                {{ form.titre }}
+                                {% if form.titre.errors %}
+                                    <div class="text-danger small">{{ form.titre.errors.0 }}</div>
+                                {% endif %}
+                                </div>
+                            
+                                <div class="col-md-6 mb-3">
+                                <label for="{{ form.date_remise.id_for_label }}" class="form-label">
+                                    <i class="bi bi-calendar me-1"></i>{{ form.date_remise.label }}
+                                </label>
+                                {{ form.date_remise }}
+                                {% if form.date_remise.errors %}
+                                    <div class="text-danger small">{{ form.date_remise.errors.0 }}</div>
+                                {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                            <label for="{{ form.classe.id_for_label }}" class="form-label">
+                                <i class="bi bi-people me-1"></i>{{ form.classe.label }}
+                            </label>
+                            {{ form.classe }}
+                            {% if form.classe.errors %}
+                                <div class="text-danger small">{{ form.classe.errors.0 }}</div>
+                            {% endif %}
+                            </div>
+                            
+                        <div class="mb-4">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="bi bi-card-text me-1"></i>{{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                                <div class="text-danger small">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                            </div>
+                            
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'prof_dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Retour
+                            </a>
+                            <button type="submit" class="btn btn-modern">
+                                <i class="bi bi-check-circle me-1"></i>Programmer le Devoir
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+            <div class="col-md-4">
+                <div class="form-container">
+                    <h4 class="text-primary mb-3">
+                        <i class="bi bi-list-ul me-2"></i>Devoirs Récents
+                    </h4>
+                    
+                    {% if devoirs %}
+                        {% for devoir in devoirs %}
+                            <div class="devoir-card">
+                                <h6 class="fw-bold text-primary">{{ devoir.titre }}</h6>
+                                <p class="text-muted small mb-2">
+                                    <i class="bi bi-calendar me-1"></i>{{ devoir.date_remise|date:"d/m/Y" }}
+                                </p>
+                                <p class="text-muted small mb-2">
+                                    <i class="bi bi-people me-1"></i>{{ devoir.classe }}
+                                </p>
+                                {% if devoir.description %}
+                                    <p class="small text-muted">{{ devoir.description|truncatechars:50 }}</p>
+                                {% endif %}
+                                <span class="badge bg-{% if devoir.actif %}success{% else %}secondary{% endif %}">
+                                    {% if devoir.actif %}Actif{% else %}Inactif{% endif %}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted">
+                            <i class="bi bi-inbox display-4"></i>
+                            <p>Aucun devoir programmé</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

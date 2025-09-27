@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Activités{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-activity"></i>
+                    Gestion des Activités
+                </h1>
+                <p class="page-subtitle">Organisez et gérez les activités scolaires</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="bi bi-activity"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ total_activites }}</h3>
+                            <p>Total Activités</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ activites_actives }}</h3>
+                            <p>Activités Actives</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="action-bar">
+                        <button class="btn btn-primary" onclick="ajouterActivite()">
+                            <i class="bi bi-plus-circle"></i> Ajouter une Activité
+                        </button>
+                        <button class="btn btn-secondary" onclick="exporterActivites()">
+                            <i class="bi bi-download"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des activités -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Liste des Activités Scolaires</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if activites %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Nom</th>
+                                                <th>Type</th>
+                                                <th>Responsable</th>
+                                                <th>Date</th>
+                                                <th>Heure</th>
+                                                <th>Lieu</th>
+                                                <th>Coût</th>
+                                                <th>Statut</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for activite in activites %}
+                                            <tr>
+                                                <td><strong>{{ activite.nom }}</strong></td>
+                                                <td>
+                                                    <span class="badge bg-{% if activite.type_activite == 'sportive' %}success{% elif activite.type_activite == 'culturelle' %}info{% elif activite.type_activite == 'scientifique' %}warning{% elif activite.type_activite == 'artistique' %}purple{% else %}secondary{% endif %}">
+                                                        {{ activite.get_type_activite_display }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ activite.responsable.nom_complet|default:"-" }}</td>
+                                                <td>{{ activite.date_activite|date:"d/m/Y" }}</td>
+                                                <td>{{ activite.heure_debut|time:"H:i" }} - {{ activite.heure_fin|time:"H:i" }}</td>
+                                                <td>{{ activite.lieu }}</td>
+                                                <td>{{ activite.cout_participant }} FCFA</td>
+                                                <td>
+                                                    {% if activite.active %}
+                                                        <span class="badge bg-success">Active</span>
+                                                    {% else %}
+                                                        <span class="badge bg-secondary">Inactive</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        <button class="btn btn-sm btn-outline-primary" onclick="voirActivite({{ activite.id }})">
+                                                            <i class="bi bi-eye"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-success" onclick="inscrireParticipants({{ activite.id }})">
+                                                            <i class="bi bi-people"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="empty-state">
+                                    <i class="bi bi-activity empty-icon"></i>
+                                    <h4>Aucune activité trouvée</h4>
+                                    <p>Commencez par ajouter vos premières activités.</p>
+                                    <button class="btn btn-primary" onclick="ajouterActivite()">
+                                        <i class="bi bi-plus-circle"></i> Ajouter une Activité
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function ajouterActivite() {
+    alert('Formulaire d\'ajout d\'activité en cours de développement');
+}
+
+function exporterActivites() {
+    alert('Exportation des activités en cours de développement');
+}
+
+function voirActivite(activiteId) {
+    alert('Affichage de l\'activité ' + activiteId);
+}
+
+function inscrireParticipants(activiteId) {
+    alert('Inscription des participants pour l\'activité ' + activiteId);
+}
+</script>
+{% endblock %}

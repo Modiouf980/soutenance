@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if modifier %}Modifier{% else %}Ajouter{% endif %} une évaluation - SEN'ÉCOLE</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #00853E;
+            --secondary-color: #FFD700;
+            --accent-color: #FF6B35;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+            --shadow-xl: 0 20px 25px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #006633 100%);
+            color: white;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-header h2 {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-body {
+            padding: 2rem;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .form-section h3 {
+            color: var(--dark-color);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 133, 62, 0.1);
+        }
+
+        .form-control.is-invalid {
+            border-color: var(--danger-color);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        .form-control.is-valid {
+            border-color: var(--success-color);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .invalid-feedback {
+            display: block;
+            color: var(--danger-color);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        .valid-feedback {
+            display: block;
+            color: var(--success-color);
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+        }
+
+        .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            padding: 2rem;
+            background: #f8fafc;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #006633 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-danger {
+            background: transparent;
+            color: var(--danger-color);
+            border: 2px solid var(--danger-color);
+        }
+
+        .btn-outline-danger:hover {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .help-text {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: var(--danger-color);
+        }
+
+        .preview-card {
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .preview-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .preview-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .preview-item:last-child {
+            border-bottom: none;
+        }
+
+        .preview-label {
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .preview-value {
+            color: #6b7280;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background-color: #d1fae5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+
+        .alert-danger {
+            background-color: #fee2e2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .alert-info {
+            background-color: #dbeafe;
+            border-color: #bfdbfe;
+            color: #1e40af;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success-color) 0%, var(--primary-color) 100%);
+            transition: width 0.3s ease;
+        }
+
+        .floating-help {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            max-width: 300px;
+            display: none;
+        }
+
+        .floating-help.show {
+            display: block;
+            animation: slideInUp 0.3s ease;
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .help-trigger {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            z-index: 1001;
+            transition: all 0.3s ease;
+        }
+
+        .help-trigger:hover {
+            transform: scale(1.1);
+            background: #006633;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .page-header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .form-control:disabled {
+            background-color: #f3f4f6;
+            cursor: not-allowed;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- En-tête de la page -->
+        <div class="page-header">
+            <h1>
+                <i class="bi bi-clipboard-check"></i>
+                {% if modifier %}Modifier{% else %}Ajouter{% endif %} une évaluation
+            </h1>
+            <p class="subtitle">
+                {% if modifier %}
+                    Modifiez les informations de l'évaluation existante
+                {% else %}
+                    Créez une nouvelle évaluation pour vos élèves
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- Messages d'alerte -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    <i class="bi bi-info-circle me-2"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Formulaire principal -->
+        <div class="form-card">
+            <div class="form-header">
+                <h2>
+                    <i class="bi bi-pencil-square"></i>
+                    Informations de l'évaluation
+                </h2>
+            </div>
+
+            <form method="post" id="evaluationForm" novalidate>
+            {% csrf_token %}
+                
+                <div class="form-body">
+                    <!-- Section Informations générales -->
+                    <div class="form-section">
+                        <h3>
+                            <i class="bi bi-info-circle"></i>
+                            Informations générales
+                        </h3>
+                        
+                        <div class="form-group">
+                            <label for="{{ form.titre.id_for_label }}" class="form-label required-field">
+                                {{ form.titre.label }}
+                            </label>
+                            {{ form.titre }}
+                            {% if form.titre.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.titre.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <div class="help-text">
+                                Donnez un titre clair et descriptif à votre évaluation
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="{{ form.type_evaluation.id_for_label }}" class="form-label required-field">
+                                    {{ form.type_evaluation.label }}
+                                </label>
+                                {{ form.type_evaluation }}
+                                {% if form.type_evaluation.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.type_evaluation.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.classe.id_for_label }}" class="form-label required-field">
+                                    {{ form.classe.label }}
+                                </label>
+                                {{ form.classe }}
+                                {% if form.classe.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.classe.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section Matière et Professeur -->
+                    <div class="form-section">
+                        <h3>
+                            <i class="bi bi-book"></i>
+                            Matière et enseignement
+                        </h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="{{ form.matiere.id_for_label }}" class="form-label required-field">
+                                    {{ form.matiere.label }}
+                                </label>
+                                {{ form.matiere }}
+                                {% if form.matiere.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.matiere.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.professeur.id_for_label }}" class="form-label required-field">
+                                    {{ form.professeur.label }}
+                                </label>
+                                {{ form.professeur }}
+                                {% if form.professeur.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.professeur.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section Planning -->
+                    <div class="form-section">
+                        <h3>
+                            <i class="bi bi-calendar-event"></i>
+                            Planning et durée
+                        </h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="{{ form.date_evaluation.id_for_label }}" class="form-label required-field">
+                                    {{ form.date_evaluation.label }}
+                                </label>
+                                {{ form.date_evaluation }}
+                                {% if form.date_evaluation.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.date_evaluation.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.duree.id_for_label }}" class="form-label required-field">
+                                    {{ form.duree.label }}
+                                </label>
+                                {{ form.duree }}
+                                {% if form.duree.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.duree.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="help-text">
+                                    Format: HH:MM (ex: 01:30 pour 1h30)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section Notation -->
+                    <div class="form-section">
+                        <h3>
+                            <i class="bi bi-star"></i>
+                            Système de notation
+                        </h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="{{ form.bareme.id_for_label }}" class="form-label required-field">
+                                    {{ form.bareme.label }}
+                                </label>
+                                {{ form.bareme }}
+                                {% if form.bareme.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.bareme.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="help-text">
+                                    Note maximale possible (ex: 20, 100)
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="{{ form.coefficient.id_for_label }}" class="form-label required-field">
+                                    {{ form.coefficient.label }}
+                                </label>
+                                {{ form.coefficient }}
+                                {% if form.coefficient.errors %}
+                                    <div class="invalid-feedback">
+                                        {{ form.coefficient.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="help-text">
+                                    Multiplicateur de la note (ex: 1.0, 2.0)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aperçu de l'évaluation -->
+                    <div class="preview-card" id="evaluationPreview">
+                        <h4>
+                            <i class="bi bi-eye"></i>
+                            Aperçu de l'évaluation
+                        </h4>
+                        <div id="previewContent">
+                            <p class="text-muted">Remplissez le formulaire pour voir l'aperçu</p>
+                        </div>
+                    </div>
+
+                    <!-- Barre de progression -->
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="formProgress" style="width: 0%"></div>
+                    </div>
+                    <p class="text-center text-muted" id="progressText">0% complété</p>
+                </div>
+
+                <!-- Actions du formulaire -->
+                <div class="form-actions">
+                    {% if modifier %}
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="bi bi-check-circle"></i>
+                            Enregistrer les modifications
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" onclick="deleteEvaluation()">
+                            <i class="bi bi-trash"></i>
+                            Supprimer
+                        </button>
+                    {% else %}
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="bi bi-plus-circle"></i>
+                            Créer l'évaluation
+                        </button>
+                    {% endif %}
+                    
+                    <a href="{% url 'gerer_evaluations' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                        Annuler
+                    </a>
+                </div>
+        </form>
+        </div>
+    </div>
+
+    <!-- Bouton d'aide flottant -->
+    <button class="help-trigger" onclick="toggleHelp()" title="Aide">
+        <i class="bi bi-question"></i>
+    </button>
+
+    <!-- Panneau d'aide flottant -->
+    <div class="floating-help" id="helpPanel">
+        <h5><i class="bi bi-lightbulb"></i> Conseils d'utilisation</h5>
+        <ul class="mb-0">
+            <li>Remplissez tous les champs obligatoires (*)</li>
+            <li>Choisissez une date future pour l'évaluation</li>
+            <li>La durée doit être réaliste pour le type d'évaluation</li>
+            <li>Le coefficient influence le poids de la note</li>
+        </ul>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Variables globales
+        let formValid = false;
+        let isSubmitting = false;
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeForm();
+            updatePreview();
+            updateProgress();
+        });
+
+        // Initialisation du formulaire
+        function initializeForm() {
+            const form = document.getElementById('evaluationForm');
+            const inputs = form.querySelectorAll('input, select');
+
+            // Ajouter les classes Bootstrap aux champs
+            inputs.forEach(input => {
+                if (input.type !== 'hidden') {
+                    input.classList.add('form-control');
+                    if (input.tagName === 'SELECT') {
+                        input.classList.add('form-select');
+                    }
+                }
+            });
+
+            // Événements de validation en temps réel
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    validateField(this);
+                    updatePreview();
+                    updateProgress();
+                });
+
+                input.addEventListener('blur', function() {
+                    validateField(this);
+                });
+            });
+
+            // Validation du formulaire avant soumission
+            form.addEventListener('submit', function(e) {
+                if (!validateForm()) {
+                    e.preventDefault();
+                    showAlert('Veuillez corriger les erreurs avant de soumettre le formulaire.', 'danger');
+                } else if (isSubmitting) {
+                    e.preventDefault();
+                    showAlert('Le formulaire est en cours de soumission...', 'info');
+                } else {
+                    isSubmitting = true;
+                    const submitBtn = document.getElementById('submitBtn');
+                    submitBtn.innerHTML = '<span class="loading-spinner"></span> Envoi en cours...';
+                    submitBtn.disabled = true;
+                }
+            });
+        }
+
+        // Validation d'un champ
+        function validateField(field) {
+            const value = field.value.trim();
+            let isValid = true;
+            let errorMessage = '';
+
+            // Supprimer les classes de validation précédentes
+            field.classList.remove('is-valid', 'is-invalid');
+            
+            // Supprimer les messages d'erreur précédents
+            const existingFeedback = field.parentNode.querySelector('.invalid-feedback, .valid-feedback');
+            if (existingFeedback) {
+                existingFeedback.remove();
+            }
+
+            // Validation selon le type de champ
+            if (field.hasAttribute('required') && !value) {
+                isValid = false;
+                errorMessage = 'Ce champ est obligatoire.';
+            } else if (value) {
+                switch (field.type) {
+                    case 'date':
+                        const selectedDate = new Date(value);
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        
+                        if (selectedDate < today) {
+                            isValid = false;
+                            errorMessage = 'La date doit être dans le futur.';
+                        }
+                        break;
+                    
+                    case 'time':
+                        if (!/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(value)) {
+                            isValid = false;
+                            errorMessage = 'Format de temps invalide (HH:MM).';
+                        }
+                        break;
+                    
+                    case 'number':
+                        const numValue = parseFloat(value);
+                        if (isNaN(numValue) || numValue < 0) {
+                            isValid = false;
+                            errorMessage = 'Veuillez entrer un nombre positif.';
+                        }
+                        break;
+                }
+            }
+
+            // Appliquer la validation
+            if (isValid && value) {
+                field.classList.add('is-valid');
+                showFieldFeedback(field, '', 'valid');
+            } else if (!isValid) {
+                field.classList.add('is-invalid');
+                showFieldFeedback(field, errorMessage, 'invalid');
+            }
+
+            return isValid;
+        }
+
+        // Afficher le feedback d'un champ
+        function showFieldFeedback(field, message, type) {
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = type === 'valid' ? 'valid-feedback' : 'invalid-feedback';
+            feedbackDiv.textContent = message;
+            
+            field.parentNode.appendChild(feedbackDiv);
+        }
+
+        // Validation complète du formulaire
+        function validateForm() {
+            const inputs = document.querySelectorAll('input[required], select[required]');
+            let validCount = 0;
+            let totalCount = inputs.length;
+
+            inputs.forEach(input => {
+                if (validateField(input)) {
+                    validCount++;
+                }
+            });
+
+            formValid = validCount === totalCount;
+            return formValid;
+        }
+
+        // Mise à jour de l'aperçu
+        function updatePreview() {
+            const previewContent = document.getElementById('previewContent');
+            const titre = document.getElementById('id_titre')?.value || '';
+            const type = document.getElementById('id_type_evaluation')?.selectedOptions[0]?.text || '';
+            const classe = document.getElementById('id_classe')?.selectedOptions[0]?.text || '';
+            const matiere = document.getElementById('id_matiere')?.selectedOptions[0]?.text || '';
+            const professeur = document.getElementById('id_professeur')?.selectedOptions[0]?.text || '';
+            const date = document.getElementById('id_date_evaluation')?.value || '';
+            const duree = document.getElementById('id_duree')?.value || '';
+            const bareme = document.getElementById('id_bareme')?.value || '';
+            const coefficient = document.getElementById('id_coefficient')?.value || '';
+
+            if (!titre && !type && !classe) {
+                previewContent.innerHTML = '<p class="text-muted">Remplissez le formulaire pour voir l\'aperçu</p>';
+                return;
+            }
+
+            let previewHTML = '<div class="preview-item"><span class="preview-label">Titre:</span><span class="preview-value">' + (titre || 'Non spécifié') + '</span></div>';
+            previewHTML += '<div class="preview-item"><span class="preview-label">Type:</span><span class="preview-value">' + (type || 'Non spécifié') + '</span></div>';
+            previewHTML += '<div class="preview-item"><span class="preview-label">Classe:</span><span class="preview-value">' + (classe || 'Non spécifié') + '</span></div>';
+            previewHTML += '<div class="preview-item"><span class="preview-label">Matière:</span><span class="preview-value">' + (matiere || 'Non spécifié') + '</span></div>';
+            previewHTML += '<div class="preview-item"><span class="preview-label">Professeur:</span><span class="preview-value">' + (professeur || 'Non spécifié') + '</span></div>';
+            previewHTML += '<div class="preview-item"><span class="preview-label">Date:</span><span class="preview-value">' + (date || 'Non spécifiée') + '</span></div>';
+            previewHTML += '<div class="preview-item"><span class="preview-label">Durée:</span><span class="preview-value">' + (duree || 'Non spécifiée') + '</span></div>';
+            previewHTML += '<div class="preview-item"><span class="preview-label">Barème:</span><span class="preview-value">' + (bareme || 'Non spécifié') + '</span></div>';
+            previewHTML += '<div class="preview-item"><span class="preview-label">Coefficient:</span><span class="preview-value">' + (coefficient || 'Non spécifié') + '</span></div>';
+
+            previewContent.innerHTML = previewHTML;
+        }
+
+        // Mise à jour de la barre de progression
+        function updateProgress() {
+            const inputs = document.querySelectorAll('input[required], select[required]');
+            let filledCount = 0;
+            let totalCount = inputs.length;
+
+            inputs.forEach(input => {
+                if (input.value.trim()) {
+                    filledCount++;
+                }
+            });
+
+            const progress = totalCount > 0 ? Math.round((filledCount / totalCount) * 100) : 0;
+            const progressBar = document.getElementById('formProgress');
+            const progressText = document.getElementById('progressText');
+
+            progressBar.style.width = progress + '%';
+            progressText.textContent = progress + '% complété';
+
+            // Couleur de la barre selon le pourcentage
+            if (progress < 30) {
+                progressBar.style.background = 'linear-gradient(90deg, #ef4444 0%, #dc2626 100%)';
+            } else if (progress < 70) {
+                progressBar.style.background = 'linear-gradient(90deg, #f59e0b 0%, #d97706 100%)';
+            } else {
+                progressBar.style.background = 'linear-gradient(90deg, #10b981 0%, #059669 100%)';
+            }
+        }
+
+        // Afficher une alerte
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                ${message}
+            `;
+
+            const container = document.querySelector('.main-container');
+            container.insertBefore(alertDiv, container.firstChild);
+
+            // Auto-suppression après 5 secondes
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Basculer l'aide
+        function toggleHelp() {
+            const helpPanel = document.getElementById('helpPanel');
+            helpPanel.classList.toggle('show');
+        }
+
+        // Supprimer l'évaluation (si en mode modification)
+        function deleteEvaluation() {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette évaluation ? Cette action est irréversible.')) {
+                // Rediriger vers la page de suppression
+                window.location.href = '{% if modifier %}{% url "supprimer_evaluation" evaluation.id %}{% else %}#{% endif %}';
+            }
+        }
+
+        // Validation en temps réel des champs
+        document.addEventListener('input', function(e) {
+            if (e.target.matches('input, select')) {
+                validateField(e.target);
+                updatePreview();
+                updateProgress();
+            }
+        });
+
+        // Fermer l'aide en cliquant ailleurs
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.help-trigger') && !e.target.closest('.floating-help')) {
+                document.getElementById('helpPanel').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html> 

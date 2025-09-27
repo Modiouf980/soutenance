@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gérer la Maintenance - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00853E;
+            --secondary-color: #FFD700;
+            --accent-color: #006b2e;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+        }
+
+        .navbar-brand {
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            margin: 2rem 0;
+            padding: 2rem;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--warning-color) 0%, #e0a800 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            color: var(--warning-color);
+            margin-bottom: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--warning-color);
+        }
+
+        .btn-main {
+            background: linear-gradient(135deg, var(--warning-color), #e0a800);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+        }
+
+        .maintenance-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .maintenance-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .maintenance-header {
+            background: linear-gradient(135deg, var(--warning-color), #e0a800);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+
+
+        .statut-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .statut-en_attente { background: #fff3cd; color: #856404; }
+        .statut-en_cours { background: #d1ecf1; color: #0c5460; }
+        .statut-termine { background: #d4edda; color: #155724; }
+        .statut-annule { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-light shadow-sm mb-4">
+        <div class="container">
+            <span class="navbar-brand">
+                <svg width="64" height="64" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="48" height="48" rx="12" fill="#00853E"/>
+                    <path d="M8 16h32v16H8z" fill="#FFD700"/>
+                    <path d="M8 16l16 8 16-8" stroke="#00853E" stroke-width="2" fill="none"/>
+                    <path d="M16 20l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M20 24l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M24 8l2.5 4 4 2.5-2.5 4-2.5 2.5-2.5-4-4-2.5 4-2.5z" fill="#FFD700"/>
+                    <circle cx="32" cy="28" r="2" fill="#FFD700"/>
+                    <circle cx="16" cy="28" r="2" fill="#FFD700"/>
+                    <path d="M12 36h24" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="24" cy="36" r="3" fill="#FFD700"/>
+                </svg>
+                <span>SEN'ÉCOLE</span>
+            </span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Back Button -->
+        {% include 'back_button_django.html' %}
+        
+        <div class="main-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="main-title">🔧 Gérer la Maintenance</h1>
+                <p class="mb-0">Suivi et gestion des tickets de maintenance de l'école</p>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🔧</div>
+                    <div class="stat-number">{{ tickets|length }}</div>
+                    <div class="text-muted">Total tickets</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔄</div>
+                    <div class="stat-number">{{ tickets_en_cours|default:"0" }}</div>
+                    <div class="text-muted">En cours</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-number">{{ tickets_termines|default:"0" }}</div>
+                    <div class="text-muted">Terminés</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-number">{{ tickets|length }}</div>
+                    <div class="text-muted">Total</div>
+                </div>
+            </div>
+
+            <!-- Actions Bar -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="mb-0">🔧 Tickets de maintenance</h3>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'ajouter_maintenance' %}" class="btn btn-main">
+                        <i class="bi bi-plus-circle me-2"></i>Nouveau ticket
+                    </a>
+                    <button class="btn btn-outline-primary" onclick="exportMaintenance()">
+                        <i class="bi bi-download me-2"></i>Exporter
+                    </button>
+                </div>
+            </div>
+
+            <!-- Maintenance Grid -->
+            {% if tickets %}
+            <div class="row g-4">
+                {% for ticket in tickets %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="maintenance-card">
+                        <div class="maintenance-header">
+                            <div class="h4 mb-2">🔧</div>
+                            <div class="h6 mb-1">{{ ticket.titre }}</div>
+                            <div class="small opacity-75">Maintenance</div>
+                        </div>
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Statut:</span>
+                                <span class="statut-badge {% if ticket.actif %}statut-en_cours{% else %}statut-termine{% endif %}">
+                                    {% if ticket.actif %}En cours{% else %}Terminé{% endif %}
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Date début:</span>
+                                <span>{{ ticket.date_debut|date:"d/m/Y" }}</span>
+                            </div>
+                            {% if ticket.date_fin %}
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Date fin:</span>
+                                <span>{{ ticket.date_fin|date:"d/m/Y" }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Responsable:</span>
+                                <span>{{ ticket.responsable|default:"Non assigné" }}</span>
+                            </div>
+                            <div class="mb-3">
+                                <span class="text-muted d-block mb-1">Description:</span>
+                                <p class="small text-muted mb-0">{{ ticket.description|truncatechars:100|default:"Aucune description" }}</p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'modifier_maintenance' ticket.id %}" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil"></i> Modifier
+                                </a>
+                                <a href="{% url 'supprimer_maintenance' ticket.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Confirmer la suppression ?')">
+                                    <i class="bi bi-trash"></i> Supprimer
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <div class="h1 text-muted mb-3">🔧</div>
+                <h3>Aucun ticket de maintenance enregistré</h3>
+                <p class="text-muted">Commencez par créer le premier ticket</p>
+                <a href="{% url 'ajouter_maintenance' %}" class="btn btn-main">
+                    <i class="bi bi-plus-circle me-2"></i>Créer le premier ticket
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function exportMaintenance() {
+            alert('Export des tickets de maintenance en cours...');
+        }
+
+        // Add animation to stats cards
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>

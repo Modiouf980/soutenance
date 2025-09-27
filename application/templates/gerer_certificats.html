@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Certificats{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-award"></i>
+                    Gestion des Certificats
+                </h1>
+                <p class="page-subtitle">Gérez les certificats et diplômes des élèves</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="bi bi-award"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ total_certificats|default:156 }}</h3>
+                            <p>Total Certificats</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ certificats_delivres|default:142 }}</h3>
+                            <p>Délivrés</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning">
+                            <i class="bi bi-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ certificats_en_attente|default:14 }}</h3>
+                            <p>En Attente</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info">
+                            <i class="bi bi-calendar"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ certificats_ce_mois|default:8 }}</h3>
+                            <p>Ce Mois</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="action-bar">
+                        <a href="{% url 'ajouter_certificat' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Nouveau Certificat
+                        </a>
+                        <button class="btn btn-success" onclick="genererCertificats()">
+                            <i class="bi bi-file-earmark-text"></i> Générer Certificats
+                        </button>
+                        <button class="btn btn-warning" onclick="imprimerCertificats()">
+                            <i class="bi bi-printer"></i> Imprimer
+                        </button>
+                        <button class="btn btn-secondary" onclick="exporterCertificats()">
+                            <i class="bi bi-download"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtres -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Filtres</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <select class="form-select" id="filtreType">
+                                        <option value="">Tous les types</option>
+                                        <option value="attestation">Attestation de scolarité</option>
+                                        <option value="reussite">Certificat de réussite</option>
+                                        <option value="fin_etudes">Certificat de fin d'études</option>
+                                        <option value="merite">Certificat de mérite</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-select" id="filtreStatut">
+                                        <option value="">Tous les statuts</option>
+                                        <option value="en_attente">En attente</option>
+                                        <option value="delivre">Délivré</option>
+                                        <option value="imprime">Imprimé</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="date" class="form-control" id="filtreDate" placeholder="Filtrer par date">
+                                </div>
+                                <div class="col-md-3">
+                                    <button class="btn btn-outline-primary w-100" onclick="appliquerFiltres()">
+                                        <i class="bi bi-funnel"></i> Appliquer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des certificats -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Liste des Certificats</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Élève</th>
+                                            <th>Type de Certificat</th>
+                                            <th>Date Demande</th>
+                                            <th>Statut</th>
+                                            <th>Date Délivrance</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Moussa Diallo</strong></td>
+                                            <td><span class="badge bg-primary">Attestation de scolarité</span></td>
+                                            <td>01/09/2025</td>
+                                            <td><span class="badge bg-success">Délivré</span></td>
+                                            <td>03/09/2025</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button class="btn btn-sm btn-outline-primary" onclick="voirCertificat(1)">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success" onclick="imprimerCertificat(1)">
+                                                        <i class="bi bi-printer"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-info" onclick="telechargerCertificat(1)">
+                                                        <i class="bi bi-download"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Fatou Sarr</strong></td>
+                                            <td><span class="badge bg-warning">Certificat de réussite</span></td>
+                                            <td>05/09/2025</td>
+                                            <td><span class="badge bg-warning">En attente</span></td>
+                                            <td>-</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button class="btn btn-sm btn-outline-primary" onclick="voirCertificat(2)">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success" onclick="validerCertificat(2)">
+                                                        <i class="bi bi-check"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-warning" onclick="modifierCertificat(2)">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function genererCertificats() {
+    alert('Génération automatique des certificats en cours...');
+}
+
+function imprimerCertificats() {
+    alert('Impression des certificats sélectionnés...');
+}
+
+function exporterCertificats() {
+    alert('Exportation des certificats en cours...');
+}
+
+function appliquerFiltres() {
+    alert('Application des filtres...');
+}
+
+function voirCertificat(certificatId) {
+    alert('Affichage du certificat ' + certificatId);
+}
+
+function imprimerCertificat(certificatId) {
+    alert('Impression du certificat ' + certificatId);
+}
+
+function telechargerCertificat(certificatId) {
+    alert('Téléchargement du certificat ' + certificatId);
+}
+
+function validerCertificat(certificatId) {
+    if (confirm('Valider ce certificat ?')) {
+        alert('Certificat validé !');
+    }
+}
+
+function modifierCertificat(certificatId) {
+    alert('Modification du certificat ' + certificatId);
+}
+</script>
+{% endblock %}

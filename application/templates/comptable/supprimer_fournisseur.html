@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Supprimer le Fournisseur{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Supprimer le Fournisseur
+                    </h1>
+                    <p class="text-muted">Confirmez la suppression de {{ fournisseur.nom }}</p>
+                </div>
+                <div>
+                    <a href="{% url 'gerer_fournisseurs' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation -->
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Confirmation de Suppression
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">
+                            <i class="bi bi-warning me-2"></i>Attention !
+                        </h6>
+                        <p class="mb-0">
+                            Vous êtes sur le point de supprimer définitivement ce fournisseur. 
+                            Cette action est irréversible et supprimera également toutes les factures associées.
+                        </p>
+                    </div>
+                    
+                    <!-- Informations du fournisseur -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h6 class="text-primary mb-3">
+                                <i class="bi bi-info-circle me-2"></i>Informations du Fournisseur
+                            </h6>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Nom :</strong><br>
+                            <span class="text-muted">{{ fournisseur.nom }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Contact :</strong><br>
+                            <span class="text-muted">{{ fournisseur.contact }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Email :</strong><br>
+                            <span class="text-muted">{{ fournisseur.email }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Téléphone :</strong><br>
+                            <span class="text-muted">{{ fournisseur.telephone }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Spécialité :</strong><br>
+                            <span class="badge bg-info">{{ fournisseur.get_specialite_display }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Statut :</strong><br>
+                            {% if fournisseur.actif %}
+                                <span class="badge bg-success">Actif</span>
+                            {% else %}
+                                <span class="badge bg-warning">Inactif</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if fournisseur.adresse %}
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>Adresse :</strong><br>
+                            <span class="text-muted">{{ fournisseur.adresse }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if fournisseur.notes %}
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <strong>Notes :</strong><br>
+                            <span class="text-muted">{{ fournisseur.notes }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <h6 class="alert-heading">
+                                    <i class="bi bi-info-circle me-2"></i>Informations de Création
+                                </h6>
+                                <p class="mb-0">
+                                    <strong>Créé le :</strong> {{ fournisseur.date_creation|date:"d/m/Y à H:i" }}<br>
+                                    <strong>Dernière modification :</strong> {{ fournisseur.date_modification|date:"d/m/Y à H:i" }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Formulaire de confirmation -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="{% url 'gerer_fournisseurs' %}" class="btn btn-outline-secondary">
+                                        <i class="bi bi-x-circle me-1"></i>Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Êtes-vous absolument sûr de vouloir supprimer ce fournisseur ? Cette action est irréversible !')">
+                                        <i class="bi bi-trash me-1"></i>Supprimer Définitivement
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    border-bottom: 1px solid #dee2e6;
+}
+
+.alert {
+    border: none;
+    border-radius: 0.375rem;
+}
+
+.btn {
+    border-radius: 0.375rem;
+}
+
+.gap-2 > * + * {
+    margin-left: 0.5rem;
+}
+
+.badge {
+    font-size: 0.875em;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}
+
+.alert-heading {
+    font-weight: 600;
+}
+</style>
+
+<script>
+// Confirmation supplémentaire
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    submitBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        if (confirm('Êtes-vous absolument sûr de vouloir supprimer ce fournisseur ?\n\nCette action supprimera :\n- Le fournisseur\n- Toutes ses factures associées\n\nCette action est IRRÉVERSIBLE !')) {
+            if (confirm('Dernière confirmation : Supprimer définitivement ce fournisseur ?')) {
+                form.submit();
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

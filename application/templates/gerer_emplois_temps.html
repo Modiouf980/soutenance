@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Emplois du Temps{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-calendar-week"></i>
+                    Gestion des Emplois du Temps
+                </h1>
+                <p class="page-subtitle">Organisez et gérez les emplois du temps des classes</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="bi bi-calendar-week"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ total_classes|default:12 }}</h3>
+                            <p>Classes</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ emplois_complets|default:10 }}</h3>
+                            <p>Emplois Complets</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ emplois_incomplets|default:2 }}</h3>
+                            <p>Incomplets</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info">
+                            <i class="bi bi-person-workspace"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ profs_assignes|default:25 }}</h3>
+                            <p>Professeurs Assignés</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="action-bar">
+                        <a href="{% url 'ajouter_emploi_temps' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Nouvel Emploi du Temps
+                        </a>
+                        <button class="btn btn-success" onclick="genererEmplois()">
+                            <i class="bi bi-magic"></i> Générer Automatiquement
+                        </button>
+                        <button class="btn btn-secondary" onclick="exporterEmplois()">
+                            <i class="bi bi-download"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des emplois du temps -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Liste des Emplois du Temps</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Classe</th>
+                                            <th>Niveau</th>
+                                            <th>Professeur Principal</th>
+                                            <th>Statut</th>
+                                            <th>Dernière Modification</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>6ème A</strong></td>
+                                            <td><span class="badge bg-primary">6ème</span></td>
+                                            <td>M. Diallo</td>
+                                            <td><span class="badge bg-success">Complet</span></td>
+                                            <td>05/09/2025</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button class="btn btn-sm btn-outline-primary" onclick="voirEmploi(1)">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-warning" onclick="modifierEmploi(1)">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-success" onclick="imprimerEmploi(1)">
+                                                        <i class="bi bi-printer"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>5ème B</strong></td>
+                                            <td><span class="badge bg-info">5ème</span></td>
+                                            <td>Mme Sarr</td>
+                                            <td><span class="badge bg-warning">Incomplet</span></td>
+                                            <td>03/09/2025</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <button class="btn btn-sm btn-outline-primary" onclick="voirEmploi(2)">
+                                                        <i class="bi bi-eye"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-warning" onclick="modifierEmploi(2)">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function genererEmplois() {
+    alert('Génération automatique des emplois du temps en cours...');
+}
+
+function exporterEmplois() {
+    alert('Exportation des emplois du temps en cours...');
+}
+
+function voirEmploi(emploiId) {
+    alert('Affichage de l\'emploi du temps ' + emploiId);
+}
+
+function modifierEmploi(emploiId) {
+    alert('Modification de l\'emploi du temps ' + emploiId);
+}
+
+function imprimerEmploi(emploiId) {
+    alert('Impression de l\'emploi du temps ' + emploiId);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Conseils de Classe{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-people"></i>
+                    Gestion des Conseils de Classe
+                </h1>
+                <p class="page-subtitle">Organisez et gérez les conseils de classe</p>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ total_conseils }}</h3>
+                            <p>Total Conseils</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info">
+                            <i class="bi bi-calendar-month"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ conseils_ce_mois }}</h3>
+                            <p>Conseils ce Mois</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="action-bar">
+                        <button class="btn btn-primary" onclick="planifierConseil()">
+                            <i class="bi bi-plus-circle"></i> Planifier un Conseil
+                        </button>
+                        <button class="btn btn-secondary" onclick="exporterConseils()">
+                            <i class="bi bi-download"></i> Exporter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des conseils -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Liste des Conseils de Classe</h5>
+                        </div>
+                        <div class="card-body">
+                            {% if conseils %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Classe</th>
+                                                <th>Trimestre</th>
+                                                <th>Date</th>
+                                                <th>Heure</th>
+                                                <th>Lieu</th>
+                                                <th>Statut</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for conseil in conseils %}
+                                            <tr>
+                                                <td><strong>{{ conseil.classe.nom }}</strong></td>
+                                                <td>{{ conseil.trimestre.nom }}</td>
+                                                <td>{{ conseil.date_conseil|date:"d/m/Y" }}</td>
+                                                <td>{{ conseil.heure_debut|time:"H:i" }}</td>
+                                                <td>{{ conseil.lieu|default:"Salle de réunion" }}</td>
+                                                <td>
+                                                    {% if conseil.date_conseil > now %}
+                                                        <span class="badge bg-warning">À venir</span>
+                                                    {% else %}
+                                                        <span class="badge bg-success">Terminé</span>
+                                                    {% endif %}
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group" role="group">
+                                                        <button class="btn btn-sm btn-outline-primary" onclick="voirConseil({{ conseil.id }})">
+                                                            <i class="bi bi-eye"></i>
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-success" onclick="genererPV({{ conseil.id }})">
+                                                            <i class="bi bi-file-text"></i>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="empty-state">
+                                    <i class="bi bi-people empty-icon"></i>
+                                    <h4>Aucun conseil de classe trouvé</h4>
+                                    <p>Planifiez votre premier conseil de classe.</p>
+                                    <button class="btn btn-primary" onclick="planifierConseil()">
+                                        <i class="bi bi-plus-circle"></i> Planifier un Conseil
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function planifierConseil() {
+    alert('Formulaire de planification en cours de développement');
+}
+
+function exporterConseils() {
+    alert('Exportation des conseils en cours de développement');
+}
+
+function voirConseil(conseilId) {
+    alert('Affichage du conseil ' + conseilId);
+}
+
+function genererPV(conseilId) {
+    alert('Génération du PV du conseil ' + conseilId);
+}
+</script>
+{% endblock %}

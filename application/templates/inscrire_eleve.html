@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscrire un élève</title>
+</head>
+<body>
+    <h1>Inscrire un nouvel élève</h1>
+
+    <form action="{% url 'inscrire_eleve' %}" method="POST">
+        {% csrf_token %}
+        <input type="text" name="nom" placeholder="Nom" required>
+        <input type="text" name="prenom" placeholder="Prénom" required>
+        <input type="email" name="email" placeholder="Email (optionnel)">
+
+        <select name="classe" required>
+            <option value="">Sélectionner une classe</option>
+            {% for classe in classes %}
+                <option value="{{ classe.id }}">{{ classe.nom }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Inscrire</button>
+    </form>
+
+    <br>
+    <a href="{% url 'gerer_inscriptions' %}">Voir la liste des élèves</a>
+</body>
+</html>

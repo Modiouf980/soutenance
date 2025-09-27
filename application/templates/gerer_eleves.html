@@ -1,0 +1,631 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Élèves{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h1 class="page-title">
+                    <i class="bi bi-people"></i>
+                    Gestion des Élèves
+                </h1>
+                <p class="page-subtitle">Gérez les élèves et leurs informations</p>
+            </div>
+
+            <!-- Messages de notification -->
+            {% if messages %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Statistiques -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ total_eleves }}</h3>
+                            <p>Total Élèves</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ eleves_actifs }}</h3>
+                            <p>Élèves Actifs</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info">
+                            <i class="bi bi-door-open"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>{{ classes.count }}</h3>
+                            <p>Classes</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning">
+                            <i class="bi bi-calendar-x"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>0</h3>
+                            <p>Absences Aujourd'hui</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions et Filtres -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <form method="GET" class="row g-3">
+                                <div class="col-md-4">
+                                    <label for="search" class="form-label">Rechercher</label>
+                                    <input type="text" class="form-control" id="search" name="search" 
+                                           value="{{ search_term }}" placeholder="Nom, prénom ou matricule...">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="classe" class="form-label">Classe</label>
+                                    <select class="form-select" id="classe" name="classe">
+                                        <option value="">Toutes les classes</option>
+                                        {% for classe in classes %}
+                                        <option value="{{ classe.id }}" {% if classe.id|stringformat:"s" == classe_selectionnee %}selected{% endif %}>
+                                            {{ classe.nom }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-4 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        <i class="bi bi-search"></i> Rechercher
+                                    </button>
+                                    <a href="{% url 'gerer_eleves' %}" class="btn btn-outline-secondary">
+                                        <i class="bi bi-arrow-clockwise"></i> Réinitialiser
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <h6 class="card-title">Actions Rapides</h6>
+                            <div class="btn-group-vertical w-100" role="group">
+                                <button type="button" class="btn btn-success mb-2" data-bs-toggle="modal" data-bs-target="#ajouterEleveModal">
+                                    <i class="bi bi-person-plus"></i> Ajouter un Élève
+                                </button>
+                                <a href="{% url 'exporter_eleves' %}" class="btn btn-info mb-2">
+                                    <i class="bi bi-download"></i> Exporter la Liste
+                                </a>
+                                <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#importerElevesModal">
+                                    <i class="bi bi-upload"></i> Importer des Élèves
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Liste des Élèves -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-list-ul"></i>
+                        Liste des Élèves ({{ total_eleves }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if eleves %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Photo</th>
+                                    <th>ID</th>
+                                    <th>Nom Complet</th>
+                                    <th>Classe</th>
+                                    <th>Date de Naissance</th>
+                                    <th>Téléphone</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for eleve in eleves %}
+                                <tr>
+                                    <td>
+                                        {% if eleve.photo %}
+                                        <img src="{{ eleve.photo.url }}" alt="{{ eleve.nom_complet }}" 
+                                             class="rounded-circle" width="40" height="40">
+                                        {% else %}
+                                        <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" 
+                                             style="width: 40px; height: 40px;">
+                                            <i class="bi bi-person text-white"></i>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>{{ eleve.id }}</strong></td>
+                                    <td>
+                                        <div>
+                                            <strong>{{ eleve.nom_complet }}</strong>
+                                            {% if eleve.email %}
+                                            <br><small class="text-muted">{{ eleve.email }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ eleve.classe.nom }}</span>
+                                    </td>
+                                    <td>{{ eleve.date_naissance|date:"d/m/Y" }}</td>
+                                    <td>{{ eleve.telephone|default:"-" }}</td>
+                                    <td>
+                                        {% if eleve.actif %}
+                                        <span class="badge bg-success">Actif</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Inactif</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-primary" onclick="voirEleve({{ eleve.id }})" title="Voir">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning" onclick="modifierEleve({{ eleve.id }})" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="voirNotes({{ eleve.id }})" title="Notes">
+                                                <i class="bi bi-journal-text"></i>
+                                            </button>
+                                            <form method="POST" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet élève ?')">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="supprimer">
+                                                <input type="hidden" name="eleve_id" value="{{ eleve.id }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-people display-1 text-muted"></i>
+                        <h4 class="text-muted mt-3">Aucun élève trouvé</h4>
+                        <p class="text-muted">Aucun élève ne correspond à vos critères de recherche.</p>
+                        <button type="button" class="btn btn-primary" onclick="ajouterEleve()">
+                            <i class="bi bi-person-plus"></i> Ajouter le Premier Élève
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour les détails de l'élève -->
+<div class="modal fade" id="eleveModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Détails de l'Élève</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="eleveModalBody">
+                <!-- Contenu dynamique -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour ajouter un élève -->
+<div class="modal fade" id="ajouterEleveModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-person-plus"></i> Ajouter un Nouvel Élève
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="ajouter">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.nom.id_for_label }}" class="form-label">{{ form.nom.label }}</label>
+                                {{ form.nom }}
+                                {% if form.nom.errors %}
+                                    <div class="text-danger">{{ form.nom.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.prenom.id_for_label }}" class="form-label">{{ form.prenom.label }}</label>
+                                {{ form.prenom }}
+                                {% if form.prenom.errors %}
+                                    <div class="text-danger">{{ form.prenom.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">{{ form.email.label }}</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="text-danger">{{ form.email.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.telephone.id_for_label }}" class="form-label">{{ form.telephone.label }}</label>
+                                {{ form.telephone }}
+                                {% if form.telephone.errors %}
+                                    <div class="text-danger">{{ form.telephone.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.date_naissance.id_for_label }}" class="form-label">{{ form.date_naissance.label }}</label>
+                                {{ form.date_naissance }}
+                                {% if form.date_naissance.errors %}
+                                    <div class="text-danger">{{ form.date_naissance.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.lieu_naissance.id_for_label }}" class="form-label">{{ form.lieu_naissance.label }}</label>
+                                {{ form.lieu_naissance }}
+                                {% if form.lieu_naissance.errors %}
+                                    <div class="text-danger">{{ form.lieu_naissance.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.classe.id_for_label }}" class="form-label">{{ form.classe.label }}</label>
+                                {{ form.classe }}
+                                {% if form.classe.errors %}
+                                    <div class="text-danger">{{ form.classe.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.filiere.id_for_label }}" class="form-label">{{ form.filiere.label }}</label>
+                                {{ form.filiere }}
+                                {% if form.filiere.errors %}
+                                    <div class="text-danger">{{ form.filiere.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.telephone_parent.id_for_label }}" class="form-label">{{ form.telephone_parent.label }}</label>
+                                {{ form.telephone_parent }}
+                                {% if form.telephone_parent.errors %}
+                                    <div class="text-danger">{{ form.telephone_parent.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.nom_parent.id_for_label }}" class="form-label">{{ form.nom_parent.label }}</label>
+                                {{ form.nom_parent }}
+                                {% if form.nom_parent.errors %}
+                                    <div class="text-danger">{{ form.nom_parent.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.adresse.id_for_label }}" class="form-label">{{ form.adresse.label }}</label>
+                        {{ form.adresse }}
+                        {% if form.adresse.errors %}
+                            <div class="text-danger">{{ form.adresse.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-person-plus"></i> Ajouter l'Élève
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour importer des élèves -->
+<div class="modal fade" id="importerElevesModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-upload"></i> Importer des Élèves
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>Format requis :</strong> Fichier Excel (.xlsx) avec les colonnes : 
+                    Matricule, Nom, Prénom, Date de Naissance, Téléphone, Email, Classe
+                </div>
+                <form method="POST" enctype="multipart/form-data" id="importForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="importer">
+                    <div class="mb-3">
+                        <label for="fichier_import" class="form-label">Fichier Excel</label>
+                        <input type="file" class="form-control" id="fichier_import" name="fichier_import" accept=".xlsx,.xls" required>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="ignorer_erreurs" name="ignorer_erreurs">
+                            <label class="form-check-label" for="ignorer_erreurs">
+                                Ignorer les erreurs et continuer l'import
+                            </label>
+                        </div>
+                    </div>
+                </form>
+                <div class="mt-3">
+                    <a href="{% url 'exporter_eleves' %}" class="btn btn-outline-info btn-sm">
+                        <i class="bi bi-download"></i> Télécharger le modèle Excel
+                    </a>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="submit" form="importForm" class="btn btn-warning">
+                    <i class="bi bi-upload"></i> Importer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 1.5rem;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.stat-content h3 {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.stat-content p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+.btn-group .btn {
+    border-radius: 0.375rem;
+    margin-right: 0.25rem;
+}
+
+.btn-group .btn:last-child {
+    margin-right: 0;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border-radius: 15px;
+}
+
+.card-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid #dee2e6;
+    border-radius: 15px 15px 0 0 !important;
+}
+</style>
+
+<script>
+function voirEleve(eleveId) {
+    // Simulation des données de l'élève
+    const eleveData = {
+        nom: "Dupont",
+        prenom: "Jean",
+        matricule: "ELEV001",
+        classe: "6ème A",
+        date_naissance: "15/03/2010",
+        telephone: "0123456789",
+        email: "jean.dupont@email.com",
+        adresse: "123 Rue de la Paix, Paris"
+    };
+    
+    const modalBody = document.getElementById('eleveModalBody');
+    modalBody.innerHTML = `
+        <div class="row">
+            <div class="col-md-4 text-center">
+                <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                     style="width: 100px; height: 100px;">
+                    <i class="bi bi-person text-white" style="font-size: 3rem;"></i>
+                </div>
+                <h5>${eleveData.prenom} ${eleveData.nom}</h5>
+                <span class="badge bg-primary">${eleveData.classe}</span>
+            </div>
+            <div class="col-md-8">
+                <table class="table table-borderless">
+                    <tr><td><strong>Matricule:</strong></td><td>${eleveData.matricule}</td></tr>
+                    <tr><td><strong>Date de naissance:</strong></td><td>${eleveData.date_naissance}</td></tr>
+                    <tr><td><strong>Téléphone:</strong></td><td>${eleveData.telephone}</td></tr>
+                    <tr><td><strong>Email:</strong></td><td>${eleveData.email}</td></tr>
+                    <tr><td><strong>Adresse:</strong></td><td>${eleveData.adresse}</td></tr>
+                </table>
+            </div>
+        </div>
+    `;
+    
+    const modal = new bootstrap.Modal(document.getElementById('eleveModal'));
+    modal.show();
+}
+
+function modifierEleve(eleveId) {
+    // Ouvrir un modal de modification avec les données de l'élève
+    fetch(`/api/eleve/${eleveId}/`)
+        .then(response => response.json())
+        .then(data => {
+            // Remplir le formulaire avec les données existantes
+            document.getElementById('modifierEleveModal').style.display = 'block';
+            // Ici vous pouvez remplir les champs du formulaire avec les données
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors du chargement des données de l\'élève');
+        });
+}
+
+function voirNotes(eleveId) {
+    // Redirection vers la page des notes de l'élève
+    window.location.href = `/gerer_notes/?eleve=${eleveId}`;
+}
+
+function ajouterEleve() {
+    // Le modal est déjà configuré avec data-bs-toggle="modal"
+    // Cette fonction est maintenant gérée par Bootstrap
+}
+
+function exporterEleves() {
+    // Le lien est déjà configuré avec href="{% url 'exporter_eleves' %}"
+    // Cette fonction est maintenant gérée par le lien direct
+}
+
+function importerEleves() {
+    // Le modal est déjà configuré avec data-bs-toggle="modal"
+    // Cette fonction est maintenant gérée par Bootstrap
+}
+
+// Initialisation des modals Bootstrap
+document.addEventListener('DOMContentLoaded', function() {
+    // Vérifier que Bootstrap est chargé
+    if (typeof bootstrap === 'undefined') {
+        console.error('Bootstrap JavaScript n\'est pas chargé');
+        return;
+    }
+    
+    // Initialiser les modals
+    const ajouterModal = document.getElementById('ajouterEleveModal');
+    const importerModal = document.getElementById('importerElevesModal');
+    
+    if (ajouterModal) {
+        console.log('Modal d\'ajout d\'élève initialisé');
+    }
+    
+    if (importerModal) {
+        console.log('Modal d\'import d\'élèves initialisé');
+    }
+});
+
+// Raccourcis clavier
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey || e.metaKey) {
+        switch(e.key) {
+            case 'n':
+                e.preventDefault();
+                // Ouvrir le modal d'ajout
+                const modal = new bootstrap.Modal(document.getElementById('ajouterEleveModal'));
+                modal.show();
+                break;
+            case 'f':
+                e.preventDefault();
+                document.getElementById('search').focus();
+                break;
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-5">
+  <div class="card shadow-lg p-4 mb-5">
+    <h2 class="mb-4 text-secondary">Insérer des ressources</h2>
+    <form class="mb-4">
+      <div class="mb-3">
+        <label for="titre" class="form-label">Titre de la ressource</label>
+        <input type="text" class="form-control rounded-pill" id="titre" name="titre" required>
+      </div>
+      <div class="mb-3">
+        <label for="fichier" class="form-label">Fichier</label>
+        <input type="file" class="form-control" id="fichier" name="fichier">
+      </div>
+      <button type="submit" class="btn btn-secondary rounded-pill px-4"><i class="bi bi-upload me-2"></i>Ajouter</button>
+    </form>
+    <h4 class="mb-3">Ressources ajoutées</h4>
+    <ul class="list-group">
+      <li class="list-group-item d-flex justify-content-between align-items-center">Cours de maths - PDF <span class="badge bg-secondary rounded-pill">Fichier</span></li>
+      <li class="list-group-item d-flex justify-content-between align-items-center">Exercices de français - DOCX <span class="badge bg-secondary rounded-pill">Fichier</span></li>
+    </ul>
+  </div>
+</div>
+{% endblock %} 

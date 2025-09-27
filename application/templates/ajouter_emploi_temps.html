@@ -1,0 +1,61 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Ajouter un emploi du temps</h1>
+
+<form method="post">
+    {% csrf_token %}
+    <div id="emploi-rows">
+        <div class="row g-3 mb-3 emploi-row">
+            <div class="col-md-2"><input type="text" name="classe[]" placeholder="Classe" class="form-control"></div>
+            <div class="col-md-2"><input type="text" name="jour[]" placeholder="Jour" class="form-control"></div>
+            <div class="col-md-2"><input type="time" name="heure_debut[]" class="form-control"></div>
+            <div class="col-md-2"><input type="time" name="heure_fin[]" class="form-control"></div>
+            <div class="col-md-2"><input type="text" name="matiere[]" placeholder="Matière" class="form-control"></div>
+            <div class="col-md-2"><input type="text" name="professeur[]" placeholder="Professeur" class="form-control"></div>
+        </div>
+    </div>
+
+    <button type="button" class="btn btn-secondary" onclick="addRow()">+ Ajouter une ligne</button>
+    <button type="submit" class="btn btn-success">Enregistrer</button>
+</form>
+
+<hr>
+<h2>Emplois du temps enregistrés</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Classe</th><th>Jour</th><th>Début</th><th>Fin</th><th>Matière</th><th>Professeur</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for emploi in emplois %}
+        <tr>
+            <td>{{ emploi.classe }}</td>
+            <td>{{ emploi.jour }}</td>
+            <td>{{ emploi.heure_debut }}</td>
+            <td>{{ emploi.heure_fin }}</td>
+            <td>{{ emploi.matiere }}</td>
+            <td>{{ emploi.professeur }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">Aucun emploi du temps enregistré.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+function addRow() {
+    let container = document.getElementById('emploi-rows');
+    let newRow = document.querySelector('.emploi-row').cloneNode(true);
+    newRow.querySelectorAll('input').forEach(input => input.value = '');
+    container.appendChild(newRow);
+}
+</script>
+
+</body>
+</html>

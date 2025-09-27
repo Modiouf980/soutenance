@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Marquer les Présences - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 30px rgba(0, 133, 62, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn-modern {
+            background: linear-gradient(135deg, #00853E, #00A651);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.3);
+            color: white;
+        }
+        
+        .eleve-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .eleve-card:hover {
+            border-color: #00853E;
+            box-shadow: 0 4px 15px rgba(0, 133, 62, 0.1);
+        }
+        
+        .presence-btn {
+            width: 100px;
+            height: 40px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .presence-btn.present {
+            background: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+        
+        .presence-btn.retard {
+            background: #ffc107;
+            border-color: #ffc107;
+            color: #212529;
+        }
+        
+        .presence-btn.absent {
+            background: #dc3545;
+            border-color: #dc3545;
+            color: white;
+        }
+        
+        .presence-btn.exclu {
+            background: #6c757d;
+            border-color: #6c757d;
+            color: white;
+        }
+        
+        .presence-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 133, 62, 0.15);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00853E, #00A651);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+        
+        .form-control {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #00853E;
+            box-shadow: 0 0 0 0.2rem rgba(0, 133, 62, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="main-container">
+                    <!-- En-tête -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h1 class="text-primary fw-bold mb-2">
+                                <i class="bi bi-check-circle me-2"></i>Marquer les Présences
+                            </h1>
+                            <p class="text-muted">Enregistrer les présences des élèves pour une classe</p>
+                        </div>
+                        <div>
+                            <a href="{% url 'gerer_absences' %}" class="btn btn-outline-secondary me-2">
+                                <i class="bi bi-arrow-left me-1"></i>Retour
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Formulaire de sélection -->
+                    <form method="post" class="mb-4">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="classe_id" class="form-label">
+                                    <i class="bi bi-people me-1"></i>Sélectionner une classe
+                                </label>
+                                <select class="form-control" id="classe_id" name="classe_id" required>
+                                    <option value="">Choisir une classe...</option>
+                                    {% for classe in classes %}
+                                        <option value="{{ classe.id }}">{{ classe.nom }} ({{ classe.eleves.count }} élèves)</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="date_presence" class="form-label">
+                                    <i class="bi bi-calendar-event me-1"></i>Date de présence
+                                </label>
+                                <input type="date" class="form-control" id="date_presence" name="date_presence" required>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-modern w-100">
+                                    <i class="bi bi-search me-1"></i>Charger les élèves
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    
+                    <!-- Statistiques -->
+                    <div class="row mb-4" id="stats-section" style="display: none;">
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="stat-card">
+                                <div class="stat-number" id="total-eleves">0</div>
+                                <div class="stat-label">Total Élèves</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="stat-card">
+                                <div class="stat-number" id="presents">0</div>
+                                <div class="stat-label">Présents</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="stat-card">
+                                <div class="stat-number" id="retards">0</div>
+                                <div class="stat-label">En Retard</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 mb-3">
+                            <div class="stat-card">
+                                <div class="stat-number" id="absents">0</div>
+                                <div class="stat-label">Absents</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Liste des élèves -->
+                    <div id="eleves-section" style="display: none;">
+                        <h3 class="text-primary fw-bold mb-3">Liste des élèves</h3>
+                        <div id="eleves-list">
+                            <!-- Les élèves seront chargés ici via JavaScript -->
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="button" class="btn btn-modern" id="save-presences">
+                                <i class="bi bi-check-circle me-1"></i>Enregistrer les Présences
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Message si aucune classe sélectionnée -->
+                    <div id="no-class-message" class="text-center text-muted py-5">
+                        <i class="bi bi-people display-4"></i>
+                        <p>Sélectionnez une classe pour commencer</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Données simulées des élèves
+        const elevesData = {
+            {% for classe in classes %}
+                {{ classe.id }}: [
+                    {% for eleve in classe.eleves.all %}
+                        {
+                            id: {{ eleve.id }},
+                            nom: "{{ eleve.nom }}",
+                            prenom: "{{ eleve.prenom }}",
+                            email: "{{ eleve.email }}"
+                        }{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ]{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        };
+        
+        let currentPresences = {};
+        
+        // Charger les élèves quand une classe est sélectionnée
+        document.getElementById('classe_id').addEventListener('change', function() {
+            const classeId = this.value;
+            const elevesSection = document.getElementById('eleves-section');
+            const statsSection = document.getElementById('stats-section');
+            const noClassMessage = document.getElementById('no-class-message');
+            
+            if (classeId && elevesData[classeId]) {
+                elevesSection.style.display = 'block';
+                statsSection.style.display = 'block';
+                noClassMessage.style.display = 'none';
+                
+                loadEleves(classeId);
+            } else {
+                elevesSection.style.display = 'none';
+                statsSection.style.display = 'none';
+                noClassMessage.style.display = 'block';
+            }
+        });
+        
+        function loadEleves(classeId) {
+            const eleves = elevesData[classeId];
+            const elevesList = document.getElementById('eleves-list');
+            
+            elevesList.innerHTML = '';
+            currentPresences = {};
+            
+            eleves.forEach(eleve => {
+                const eleveCard = document.createElement('div');
+                eleveCard.className = 'eleve-card';
+                eleveCard.innerHTML = `
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    <i class="bi bi-person-circle text-primary" style="font-size: 2rem;"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-1">${eleve.prenom} ${eleve.nom}</h6>
+                                    <small class="text-muted">${eleve.email}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex gap-2">
+                                <button class="btn presence-btn present" data-eleve="${eleve.id}" data-statut="present">
+                                    <i class="bi bi-check-circle me-1"></i>Présent
+                                </button>
+                                <button class="btn presence-btn retard" data-eleve="${eleve.id}" data-statut="retard">
+                                    <i class="bi bi-clock me-1"></i>Retard
+                                </button>
+                                <button class="btn presence-btn absent" data-eleve="${eleve.id}" data-statut="absent">
+                                    <i class="bi bi-x-circle me-1"></i>Absent
+                                </button>
+                                <button class="btn presence-btn exclu" data-eleve="${eleve.id}" data-statut="exclu">
+                                    <i class="bi bi-ban me-1"></i>Exclu
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                elevesList.appendChild(eleveCard);
+                
+                // Initialiser comme présent par défaut
+                currentPresences[eleve.id] = 'present';
+            });
+            
+            // Ajouter les événements de clic
+            elevesList.querySelectorAll('.presence-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const eleveId = this.dataset.eleve;
+                    const statut = this.dataset.statut;
+                    
+                    // Désélectionner tous les boutons pour cet élève
+                    this.parentElement.querySelectorAll('.presence-btn').forEach(b => {
+                        b.classList.remove('active');
+                    });
+                    
+                    // Sélectionner ce bouton
+                    this.classList.add('active');
+                    
+                    // Mettre à jour les données
+                    currentPresences[eleveId] = statut;
+                    
+                    // Mettre à jour les statistiques
+                    updateStats();
+                });
+            });
+            
+            updateStats();
+        }
+        
+        function updateStats() {
+            const total = Object.keys(currentPresences).length;
+            const presents = Object.values(currentPresences).filter(s => s === 'present').length;
+            const retards = Object.values(currentPresences).filter(s => s === 'retard').length;
+            const absents = Object.values(currentPresences).filter(s => s === 'absent').length;
+            
+            document.getElementById('total-eleves').textContent = total;
+            document.getElementById('presents').textContent = presents;
+            document.getElementById('retards').textContent = retards;
+            document.getElementById('absents').textContent = absents;
+        }
+        
+        // Enregistrer les présences
+        document.getElementById('save-presences').addEventListener('click', function() {
+            const classeId = document.getElementById('classe_id').value;
+            const datePresence = document.getElementById('date_presence').value;
+            
+            if (!classeId || !datePresence) {
+                alert('Veuillez sélectionner une classe et une date');
+                return;
+            }
+            
+            // Ici, vous devriez envoyer les données au serveur
+            // Pour l'instant, on simule juste
+            alert('Présences enregistrées avec succès!');
+            
+            // Réinitialiser
+            currentPresences = {};
+            updateStats();
+        });
+        
+        // Définir la date d'aujourd'hui par défaut
+        document.getElementById('date_presence').value = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>

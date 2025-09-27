@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gérer les Programmes - SEN'ÉCOLE</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #00853E;
+            --secondary-color: #FFD700;
+            --accent-color: #006b2e;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+            --shadow-xl: 0 20px 25px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        .navbar-brand {
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .navbar-brand svg {
+            transition: transform 0.3s ease;
+        }
+
+        .navbar-brand:hover svg {
+            transform: scale(1.1);
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 3rem 2rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            transition: all 0.4s ease;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .actions-bar {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .actions-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .actions-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-main {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0.875rem 1.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+            color: white;
+        }
+
+        .btn-outline-primary {
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            background: transparent;
+            border-radius: 0.75rem;
+            padding: 0.875rem 1.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .search-filter-bar {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .search-input {
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 133, 62, 0.1);
+        }
+
+        .filter-select {
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 133, 62, 0.1);
+        }
+
+        .programmes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .programme-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            transition: all 0.4s ease;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .programme-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .programme-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .programme-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain2" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="white" opacity="0.1"/><circle cx="80" cy="80" r="1" fill="white" opacity="0.1"/><circle cx="40" cy="60" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain2)"/></svg>');
+            opacity: 0.2;
+        }
+
+        .programme-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .programme-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .programme-niveau {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .programme-body {
+            padding: 2rem;
+        }
+
+        .programme-info {
+            margin-bottom: 1.5rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .niveau-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .niveau-6eme { background: #dbeafe; color: #1e40af; }
+        .niveau-5eme { background: #f3e8ff; color: #7c3aed; }
+        .niveau-4eme { background: #dcfce7; color: #166534; }
+        .niveau-3eme { background: #fef3c7; color: #92400e; }
+        .niveau-2nde { background: #fce7f3; color: #be185d; }
+        .niveau-1ere { background: #ccfbf1; color: #0f766e; }
+        .niveau-terminale { background: #f0fdf4; color: #166534; }
+
+        .programme-description {
+            background: #f8fafc;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .description-text {
+            color: #6b7280;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .programme-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+            justify-content: center;
+            min-width: 120px;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            color: #d1d5db;
+            margin-bottom: 2rem;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+        }
+
+        .empty-description {
+            color: #6b7280;
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+
+        .floating-help {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--primary-color);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-xl);
+            z-index: 1000;
+            max-width: 350px;
+            display: none;
+        }
+
+        .floating-help.show {
+            display: block;
+            animation: slideInUp 0.3s ease;
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .help-trigger {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            z-index: 1001;
+            transition: all 0.3s ease;
+        }
+
+        .help-trigger:hover {
+            transform: scale(1.1);
+            background: var(--accent-color);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid transparent;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background-color: #d1fae5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+
+        .alert-danger {
+            background-color: #fee2e2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .alert-info {
+            background-color: #dbeafe;
+            border-color: #bfdbfe;
+            color: #1e40af;
+        }
+
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .page-link {
+            color: var(--primary-color);
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            margin: 0 0.25rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .page-link:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .page-link.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .page-header {
+                padding: 2rem 1rem;
+            }
+            
+            .main-title {
+                font-size: 2rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .actions-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .actions-buttons {
+                justify-content: center;
+            }
+            
+            .programmes-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .programme-card {
+                margin-bottom: 1rem;
+            }
+            
+            .programme-actions {
+                flex-direction: column;
+            }
+            
+            .btn-action {
+                width: 100%;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .bounce-in {
+            animation: bounceIn 0.8s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.3); }
+            50% { opacity: 1; transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-light shadow-sm mb-4">
+        <div class="container">
+            <span class="navbar-brand">
+                <svg width="64" height="64" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="48" height="48" rx="12" fill="#00853E"/>
+                    <path d="M8 16h32v16H8z" fill="#FFD700"/>
+                    <path d="M8 16l16 8 16-8" stroke="#00853E" stroke-width="2" fill="none"/>
+                    <path d="M16 20l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M20 24l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M24 8l2.5 4 4 2.5-2.5 4-2.5 2.5-2.5-4-4-2.5 4-2.5z" fill="#FFD700"/>
+                    <circle cx="32" cy="28" r="2" fill="#FFD700"/>
+                    <circle cx="16" cy="28" r="2" fill="#FFD700"/>
+                    <path d="M12 36h24" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="24" cy="36" r="3" fill="#FFD700"/>
+                </svg>
+                <span>SEN'ÉCOLE</span>
+            </span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Back Button -->
+        {% include 'back_button_django.html' %}
+        
+        <div class="main-container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="main-title">
+                    <i class="bi bi-book-open"></i>
+                    Gérer les Programmes
+                </h1>
+                <p class="page-subtitle">
+                    Administration des programmes scolaires et curricula de l'école secondaire
+                </p>
+            </div>
+
+            <!-- Messages d'alerte -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} fade-in">
+                        <i class="bi bi-info-circle me-2"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card slide-in-left" style="animation-delay: 0.1s;">
+                    <div class="stat-icon">📚</div>
+                    <div class="stat-number">{{ programmes.count|default:"0" }}</div>
+                    <div class="stat-label">Programmes totaux</div>
+                </div>
+                <div class="stat-card slide-in-left" style="animation-delay: 0.2s;">
+                    <div class="stat-icon">🏫</div>
+                    <div class="stat-number">{{ niveaux_couverts|default:"0" }}</div>
+                    <div class="stat-label">Niveaux couverts</div>
+                </div>
+                <div class="stat-card slide-in-left" style="animation-delay: 0.3s;">
+                    <div class="stat-icon">📖</div>
+                    <div class="stat-number">{{ matieres_couvertes|default:"0" }}</div>
+                    <div class="stat-label">Matières couvertes</div>
+                </div>
+                <div class="stat-card slide-in-left" style="animation-delay: 0.4s;">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-number">{{ programmes_actifs|default:"0" }}</div>
+                    <div class="stat-label">Programmes actifs</div>
+                </div>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="search-filter-bar">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <input type="text" class="search-input" id="searchInput" placeholder="🔍 Rechercher un programme...">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="filter-select" id="niveauFilter">
+                            <option value="">Tous les niveaux</option>
+                            <option value="6eme">6ᵉ</option>
+                            <option value="5eme">5ᵉ</option>
+                            <option value="4eme">4ᵉ</option>
+                            <option value="3eme">3ᵉ</option>
+                            <option value="2nde">2nde</option>
+                            <option value="1ere">1ère</option>
+                            <option value="terminale">Terminale</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="filter-select" id="matiereFilter">
+                            <option value="">Toutes les matières</option>
+                            <option value="mathematiques">Mathématiques</option>
+                            <option value="francais">Français</option>
+                            <option value="anglais">Anglais</option>
+                            <option value="histoire">Histoire</option>
+                            <option value="geographie">Géographie</option>
+                            <option value="sciences">Sciences</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-main w-100" onclick="resetFilters()">
+                            <i class="bi bi-arrow-clockwise"></i>
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Bar -->
+            <div class="actions-bar">
+                <h3 class="actions-title">
+                    <i class="bi bi-gear"></i>
+                    Gestion des programmes
+                </h3>
+                <div class="actions-buttons">
+                    <a href="{% url 'ajouter_programme' %}" class="btn btn-main">
+                        <i class="bi bi-plus-circle"></i>
+                        Nouveau programme
+                    </a>
+                    <button class="btn btn-outline-primary" onclick="exportProgrammes()" id="exportBtn">
+                        <i class="bi bi-download"></i>
+                        Exporter
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="importProgrammes()">
+                        <i class="bi bi-upload"></i>
+                        Importer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Programmes Grid -->
+            {% if programmes %}
+            <div class="programmes-grid" id="programmesGrid">
+                {% for programme in programmes %}
+                <div class="programme-card fade-in" data-niveau="{{ programme.niveau|lower|default:'' }}" data-matiere="{{ programme.matiere|lower|default:'' }}" data-search="{{ programme.titre|lower }} {{ programme.description|lower }}">
+                    <div class="programme-header">
+                        <div class="programme-icon">📚</div>
+                        <div class="programme-title">{{ programme.titre }}</div>
+                        <div class="programme-niveau">{{ programme.niveau|default:"Niveau non spécifié" }}</div>
+                    </div>
+                    <div class="programme-body">
+                        <div class="programme-info">
+                            <div class="info-row">
+                                <span class="info-label">Niveau:</span>
+                                <span class="niveau-badge niveau-{{ programme.niveau|lower|default:'6eme' }}">
+                                    {{ programme.niveau|default:"Non spécifié" }}
+                                </span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Matière:</span>
+                                <span class="info-value">{{ programme.matiere|default:"Non spécifiée" }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Année:</span>
+                                <span class="info-value">{{ programme.annee_scolaire|default:"Non spécifiée" }}</span>
+                            </div>
+                        </div>
+                        
+                        {% if programme.description %}
+                        <div class="programme-description">
+                            <p class="description-text">{{ programme.description|truncatechars:150 }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="programme-actions">
+                            <a href="{% url 'modifier_programme' programme.id %}" class="btn-action btn-warning">
+                                <i class="bi bi-pencil"></i>
+                                Modifier
+                            </a>
+                            <a href="{% url 'supprimer_programme' programme.id %}" class="btn-action btn-danger" onclick="return confirmProgrammeDeletion('{{ programme.titre }}')">
+                                <i class="bi bi-trash"></i>
+                                Supprimer
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state bounce-in">
+                <div class="empty-icon">📚</div>
+                <h3 class="empty-title">Aucun programme enregistré</h3>
+                <p class="empty-description">Commencez par créer le premier programme pour votre établissement</p>
+                <a href="{% url 'ajouter_programme' %}" class="btn btn-main">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Créer le premier programme
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- Pagination -->
+            {% if programmes.has_other_pages %}
+            <div class="pagination-container">
+                <nav>
+                    <ul class="pagination">
+                        {% if programmes.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ programmes.previous_page_number }}">&laquo; Précédent</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for num in programmes.paginator.page_range %}
+                            {% if programmes.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > programmes.number|add:'-3' and num < programmes.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if programmes.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ programmes.next_page_number }}">Suivant &raquo;</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Bouton d'aide flottant -->
+    <button class="help-trigger" onclick="toggleHelp()" title="Aide">
+        <i class="bi bi-question"></i>
+    </button>
+
+    <!-- Panneau d'aide flottant -->
+    <div class="floating-help" id="helpPanel">
+        <h5><i class="bi bi-lightbulb"></i> Guide de Gestion des Programmes</h5>
+        <ul class="mb-0">
+            <li>Utilisez la recherche pour trouver rapidement un programme</li>
+            <li>Filtrez par niveau et matière pour organiser vos programmes</li>
+            <li>Créez des programmes détaillés avec descriptions</li>
+            <li>Exportez vos programmes pour sauvegarde</li>
+        </ul>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Variables globales
+        let isExporting = false;
+        let filteredProgrammes = [];
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSearchAndFilters();
+            animateElements();
+        });
+
+        // Initialisation de la recherche et des filtres
+        function initializeSearchAndFilters() {
+            const searchInput = document.getElementById('searchInput');
+            const niveauFilter = document.getElementById('niveauFilter');
+            const matiereFilter = document.getElementById('matiereFilter');
+
+            // Événements de recherche et filtrage
+            searchInput.addEventListener('input', filterProgrammes);
+            niveauFilter.addEventListener('change', filterProgrammes);
+            matiereFilter.addEventListener('change', filterProgrammes);
+
+            // Recherche en temps réel
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                highlightSearchTerm(searchTerm);
+            });
+        }
+
+        // Filtrage des programmes
+        function filterProgrammes() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const niveauFilter = document.getElementById('niveauFilter').value.toLowerCase();
+            const matiereFilter = document.getElementById('matiereFilter').value.toLowerCase();
+            const programmeCards = document.querySelectorAll('.programme-card');
+
+            programmeCards.forEach(card => {
+                const niveau = card.dataset.niveau || '';
+                const matiere = card.dataset.matiere || '';
+                const searchData = card.dataset.search || '';
+
+                const matchesSearch = searchData.includes(searchTerm);
+                const matchesNiveau = !niveauFilter || niveau.includes(niveauFilter);
+                const matchesMatiere = !matiereFilter || matiere.includes(matiereFilter);
+
+                if (matchesSearch && matchesNiveau && matchesMatiere) {
+                    card.style.display = 'block';
+                    card.classList.add('fade-in');
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            updateFilteredCount();
+        }
+
+        // Mise à jour du compteur filtré
+        function updateFilteredCount() {
+            const visibleCards = document.querySelectorAll('.programme-card[style*="block"], .programme-card:not([style*="none"])');
+            const totalCards = document.querySelectorAll('.programme-card').length;
+            
+            // Mettre à jour les statistiques si nécessaire
+            if (visibleCards.length !== totalCards) {
+                console.log(`${visibleCards.length} programmes affichés sur ${totalCards} total`);
+            }
+        }
+
+        // Mise en surbrillance des termes de recherche
+        function highlightSearchTerm(searchTerm) {
+            if (searchTerm.length < 2) return;
+
+            const programmeCards = document.querySelectorAll('.programme-card');
+            programmeCards.forEach(card => {
+                const title = card.querySelector('.programme-title');
+                const description = card.querySelector('.description-text');
+                
+                if (title) {
+                    title.innerHTML = title.textContent.replace(
+                        new RegExp(searchTerm, 'gi'),
+                        match => `<mark style="background: var(--secondary-color); padding: 2px 4px; border-radius: 3px;">${match}</mark>`
+                    );
+                }
+            });
+        }
+
+        // Réinitialisation des filtres
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('niveauFilter').value = '';
+            document.getElementById('matiereFilter').value = '';
+            
+            const programmeCards = document.querySelectorAll('.programme-card');
+            programmeCards.forEach(card => {
+                card.style.display = 'block';
+                card.classList.add('fade-in');
+            });
+
+            // Supprimer les surlignages
+            const marks = document.querySelectorAll('mark');
+            marks.forEach(mark => {
+                mark.outerHTML = mark.textContent;
+            });
+
+            updateFilteredCount();
+        }
+
+        // Export des programmes
+        function exportProgrammes() {
+            if (isExporting) return;
+            
+            isExporting = true;
+            const exportBtn = document.getElementById('exportBtn');
+            const originalText = exportBtn.innerHTML;
+            
+            exportBtn.innerHTML = '<span class="loading-spinner"></span> Export en cours...';
+            exportBtn.disabled = true;
+
+            // Simulation d'export (remplacer par votre logique d'export)
+            setTimeout(() => {
+                const programmeData = [];
+                const visibleCards = document.querySelectorAll('.programme-card[style*="block"], .programme-card:not([style*="none"])');
+                
+                visibleCards.forEach(card => {
+                    const title = card.querySelector('.programme-title').textContent;
+                    const niveau = card.querySelector('.niveau-badge').textContent;
+                    const matiere = card.querySelector('.info-value').textContent;
+                    const description = card.querySelector('.description-text')?.textContent || '';
+                    
+                    programmeData.push({
+                        titre: title,
+                        niveau: niveau,
+                        matiere: matiere,
+                        description: description
+                    });
+                });
+
+                // Créer et télécharger le fichier CSV
+                const csvContent = createCSV(programmeData);
+                downloadCSV(csvContent, 'programmes_senecole.csv');
+
+                // Restaurer le bouton
+                exportBtn.innerHTML = originalText;
+                exportBtn.disabled = false;
+                isExporting = false;
+
+                showAlert('Export réussi ! Fichier CSV téléchargé.', 'success');
+            }, 2000);
+        }
+
+        // Création du contenu CSV
+        function createCSV(data) {
+            const headers = ['Titre', 'Niveau', 'Matière', 'Description'];
+            const csvRows = [headers.join(',')];
+            
+            data.forEach(row => {
+                const values = [
+                    `"${row.titre}"`,
+                    `"${row.niveau}"`,
+                    `"${row.matiere}"`,
+                    `"${row.description}"`
+                ];
+                csvRows.push(values.join(','));
+            });
+            
+            return csvRows.join('\n');
+        }
+
+        // Téléchargement du fichier CSV
+        function downloadCSV(content, filename) {
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', filename);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        // Import des programmes
+        function importProgrammes() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.csv,.xlsx,.xls';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    showAlert(`Fichier ${file.name} sélectionné. Traitement en cours...`, 'info');
+                    // Ici, vous pouvez ajouter la logique d'import
+                    setTimeout(() => {
+                        showAlert('Import terminé avec succès !', 'success');
+                    }, 3000);
+                }
+            };
+            input.click();
+        }
+
+        // Confirmation de suppression
+        function confirmProgrammeDeletion(programmeTitle) {
+            return confirm(`Êtes-vous sûr de vouloir supprimer le programme "${programmeTitle}" ?\n\nCette action est irréversible et supprimera définitivement le programme.`);
+        }
+
+        // Animation des éléments
+        function animateElements() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observer les cartes de statistiques
+            document.querySelectorAll('.stat-card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.6s ease';
+                observer.observe(card);
+            });
+
+            // Observer les cartes de programmes
+            document.querySelectorAll('.programme-card').forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'all 0.6s ease';
+                card.style.transitionDelay = `${index * 0.1}s`;
+                observer.observe(card);
+            });
+        }
+
+        // Affichage d'alertes
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} fade-in`;
+            alertDiv.innerHTML = `
+                <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'danger' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                ${message}
+            `;
+
+            const container = document.querySelector('.main-container');
+            container.insertBefore(alertDiv, container.firstChild);
+
+            // Auto-suppression après 5 secondes
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Basculer l'aide
+        function toggleHelp() {
+            const helpPanel = document.getElementById('helpPanel');
+            helpPanel.classList.toggle('show');
+        }
+
+        // Fermer l'aide en cliquant ailleurs
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.help-trigger') && !e.target.closest('.floating-help')) {
+                document.getElementById('helpPanel').classList.remove('show');
+            }
+        });
+
+        // Gestion des raccourcis clavier
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + F pour focus sur la recherche
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+            
+            // Échap pour fermer l'aide
+            if (e.key === 'Escape') {
+                document.getElementById('helpPanel').classList.remove('show');
+            }
+        });
+
+        // Animation au scroll
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('.page-header');
+            const speed = scrolled * 0.5;
+            
+            if (parallax) {
+                parallax.style.transform = `translateY(${speed}px)`;
+            }
+        });
+
+        // Notification de chargement réussi
+        setTimeout(() => {
+            showAlert('Page des programmes chargée avec succès !', 'success');
+        }, 1000);
+    </script>
+</body>
+</html> 

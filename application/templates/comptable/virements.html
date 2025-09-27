@@ -1,0 +1,412 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Virements{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-primary">
+                        <i class="bi bi-arrow-left-right me-2"></i>Virements
+                    </h1>
+                    <p class="text-muted">Gérez les virements entre comptes</p>
+                </div>
+                <div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#nouveauVirementModal">
+                        <i class="bi bi-plus-circle me-1"></i>Nouveau Virement
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">12</h4>
+                            <p class="card-text">Virements ce Mois</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-arrow-left-right fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">2,500,000</h4>
+                            <p class="card-text">Montant Total</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-currency-exchange fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">2</h4>
+                            <p class="card-text">En Attente</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-clock fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="card-title">10</h4>
+                            <p class="card-text">Effectués</p>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="bi bi-check-circle fs-1"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="search" class="form-label">Rechercher</label>
+                            <input type="text" class="form-control" id="search" placeholder="Référence, bénéficiaire...">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="statut" class="form-label">Statut</label>
+                            <select class="form-control" id="statut">
+                                <option value="">Tous les statuts</option>
+                                <option value="en_attente">En attente</option>
+                                <option value="effectue">Effectué</option>
+                                <option value="annule">Annulé</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="date_debut" class="form-label">Date début</label>
+                            <input type="date" class="form-control" id="date_debut">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="date_fin" class="form-label">Date fin</label>
+                            <input type="date" class="form-control" id="date_fin">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+                                <i class="bi bi-arrow-clockwise"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des virements -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-list-ul me-2"></i>Liste des Virements
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Référence</th>
+                                    <th>Compte Source</th>
+                                    <th>Compte Destination</th>
+                                    <th>Montant</th>
+                                    <th>Date</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <code>VIR-001</code>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                <i class="bi bi-bank"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">Compte Principal</h6>
+                                                <small class="text-muted">CBAO</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                <i class="bi bi-bank"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">Compte Épargne</h6>
+                                                <small class="text-muted">Ecobank</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-success">500,000 FCFA</span>
+                                    </td>
+                                    <td>01/09/2024</td>
+                                    <td>
+                                        <span class="badge bg-success">Effectué</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-primary" title="Voir détails">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" title="Annuler">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <code>VIR-002</code>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                <i class="bi bi-bank"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">Compte Principal</h6>
+                                                <small class="text-muted">CBAO</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                <i class="bi bi-bank"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">Compte Salaires</h6>
+                                                <small class="text-muted">BICIS</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-success">1,200,000 FCFA</span>
+                                    </td>
+                                    <td>05/09/2024</td>
+                                    <td>
+                                        <span class="badge bg-warning">En attente</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-outline-primary" title="Voir détails">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-success" title="Confirmer">
+                                                <i class="bi bi-check-circle"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nouveau Virement -->
+<div class="modal fade" id="nouveauVirementModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nouveau Virement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="compteSource" class="form-label">Compte Source</label>
+                                <select class="form-control" id="compteSource">
+                                    <option value="">Sélectionner le compte source</option>
+                                    <option value="1">Compte Principal - CBAO</option>
+                                    <option value="2">Compte Épargne - Ecobank</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="compteDestination" class="form-label">Compte Destination</label>
+                                <select class="form-control" id="compteDestination">
+                                    <option value="">Sélectionner le compte destination</option>
+                                    <option value="1">Compte Principal - CBAO</option>
+                                    <option value="2">Compte Épargne - Ecobank</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="montant" class="form-label">Montant</label>
+                                <input type="number" class="form-control" id="montant" placeholder="0">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="dateVirement" class="form-label">Date du Virement</label>
+                                <input type="date" class="form-control" id="dateVirement">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="motif" class="form-label">Motif</label>
+                        <textarea class="form-control" id="motif" rows="3" placeholder="Motif du virement"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary">Effectuer le Virement</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: #495057;
+}
+
+.btn-group .btn {
+    margin-right: 2px;
+}
+
+.btn-group .btn:last-child {
+    margin-right: 0;
+}
+
+.fw-bold {
+    font-weight: 600 !important;
+}
+
+code {
+    background-color: #f8f9fa;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
+    font-size: 0.875em;
+}
+</style>
+
+<script>
+// Filtrage en temps réel
+document.getElementById('search').addEventListener('input', filterTable);
+document.getElementById('statut').addEventListener('change', filterTable);
+document.getElementById('date_debut').addEventListener('change', filterTable);
+document.getElementById('date_fin').addEventListener('change', filterTable);
+
+function filterTable() {
+    const search = document.getElementById('search').value.toLowerCase();
+    const statut = document.getElementById('statut').value;
+    const dateDebut = document.getElementById('date_debut').value;
+    const dateFin = document.getElementById('date_fin').value;
+    
+    const rows = document.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+        const reference = row.cells[0].textContent.toLowerCase();
+        const statutText = row.cells[5].textContent.toLowerCase();
+        const dateVirement = row.cells[4].textContent;
+        
+        const matchesSearch = reference.includes(search);
+        const matchesStatut = !statut || statutText.includes(statut);
+        const matchesDate = !dateDebut || !dateFin || isDateInRange(dateVirement, dateDebut, dateFin);
+        
+        if (matchesSearch && matchesStatut && matchesDate) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+function isDateInRange(dateStr, startDate, endDate) {
+    // Convertir la date de la table (dd/mm/yyyy) en format comparable
+    const [day, month, year] = dateStr.split('/');
+    const date = new Date(year, month - 1, day);
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    
+    return date >= start && date <= end;
+}
+
+function resetFilters() {
+    document.getElementById('search').value = '';
+    document.getElementById('statut').value = '';
+    document.getElementById('date_debut').value = '';
+    document.getElementById('date_fin').value = '';
+    filterTable();
+}
+
+// Auto-remplissage de la date du jour
+document.addEventListener('DOMContentLoaded', function() {
+    const dateField = document.getElementById('dateVirement');
+    if (dateField && !dateField.value) {
+        const today = new Date().toISOString().split('T')[0];
+        dateField.value = today;
+    }
+});
+</script>
+{% endblock %}

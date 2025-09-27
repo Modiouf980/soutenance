@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Planifier des réunions</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <h1 class="mb-4">Planifier des réunions</h1>
+        <p class="mb-4">Organisez et planifiez les réunions de l'école.</p>
+        <a href="{% url 'ajouter_reunion' %}" class="btn btn-primary">
+    ➕ Ajouter une réunion
+        </a>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Heure</th>
+                        <th>Objet</th>
+                        <th>Participants</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2024-07-15</td>
+                        <td>10:00</td>
+                        <td>Conseil de classe</td>
+                        <td>Profs principaux</td>
+                        <td>
+                            <a href="#" class="btn btn-sm btn-outline-info">Voir</a>
+                            <a href="#" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2024-07-20</td>
+                        <td>14:00</td>
+                        <td>Réunion parents-profs</td>
+                        <td>Parents, Profs</td>
+                        <td>
+                            <a href="#" class="btn btn-sm btn-outline-info">Voir</a>
+                            <a href="#" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <a href="/dashboard/" class="btn btn-secondary mt-3">Retour au dashboard</a>
+    </div>
+</body>
+</html> 

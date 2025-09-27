@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gérer Personnel - SEN'ÉCOLE{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="bi bi-person-badge me-2"></i>
+                            Gestion du Personnel
+                        </h4>
+                        <a href="{% url 'ajouter_personnel_secretaire' %}" class="btn btn-light">
+                            <i class="bi bi-plus-circle me-1"></i>Ajouter Personnel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>{{ total_personnel }}</h3>
+                    <p class="mb-0">Total Personnel</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>{{ enseignants }}</h3>
+                    <p class="mb-0">Enseignants</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>{{ administratifs }}</h3>
+                    <p class="mb-0">Administratifs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-dark">
+                <div class="card-body text-center">
+                    <h3>{{ autres }}</h3>
+                    <p class="mb-0">Autres</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <input type="text" class="form-control" name="search" placeholder="Rechercher..." value="{{ search_query }}">
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" name="role">
+                                <option value="">Tous les rôles</option>
+                                <option value="enseignant" {% if role_filter == 'enseignant' %}selected{% endif %}>Enseignant</option>
+                                <option value="administratif" {% if role_filter == 'administratif' %}selected{% endif %}>Administratif</option>
+                                <option value="autre" {% if role_filter == 'autre' %}selected{% endif %}>Autre</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" name="statut">
+                                <option value="">Tous les statuts</option>
+                                <option value="actif" {% if statut_filter == 'actif' %}selected{% endif %}>Actif</option>
+                                <option value="inactif" {% if statut_filter == 'inactif' %}selected{% endif %}>Inactif</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search me-1"></i>Filtrer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste du personnel -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    {% if personnel %}
+                        <div class="row">
+                            {% for membre in personnel %}
+                            <div class="col-md-4 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center mb-3">
+                                            <div class="avatar bg-primary text-white rounded-circle me-3 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                                {{ membre.nom|first }}{{ membre.prenom|first }}
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">{{ membre.nom }} {{ membre.prenom }}</h6>
+                                                <small class="text-muted">{{ membre.role|title }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <p class="mb-1"><strong>Email:</strong> {{ membre.email }}</p>
+                                            <p class="mb-1"><strong>Téléphone:</strong> {{ membre.telephone }}</p>
+                                            <p class="mb-0"><strong>Statut:</strong> 
+                                                {% if membre.statut == 'actif' %}
+                                                    <span class="badge bg-success">{{ membre.statut|title }}</span>
+                                                {% else %}
+                                                    <span class="badge bg-danger">{{ membre.statut|title }}</span>
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                        <div class="btn-group w-100">
+                                            <button class="btn btn-outline-primary btn-sm">
+                                                <i class="bi bi-eye me-1"></i>Voir
+                                            </button>
+                                            <button class="btn btn-outline-warning btn-sm">
+                                                <i class="bi bi-pencil me-1"></i>Modifier
+                                            </button>
+                                            <button class="btn btn-outline-danger btn-sm">
+                                                <i class="bi bi-trash me-1"></i>Supprimer
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox display-1 text-muted"></i>
+                            <h4 class="text-muted mt-3">Aucun membre du personnel trouvé</h4>
+                            <p class="text-muted">Commencez par ajouter des membres du personnel.</p>
+                            <a href="{% url 'ajouter_personnel_secretaire' %}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-1"></i>Ajouter du Personnel
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

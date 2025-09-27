@@ -1,0 +1,264 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestion des Dépenses - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            min-height: 100vh;
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+        }
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            margin: 2rem auto;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .page-header {
+            background: linear-gradient(135deg, #00853E 0%, #00a854 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        .btn-primary-modern {
+            background: linear-gradient(135deg, #00853E 0%, #00a854 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-primary-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.3);
+        }
+        .table-modern {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .table-modern thead {
+            background: linear-gradient(135deg, #00853E 0%, #00a854 100%);
+            color: white;
+        }
+        .badge-success { background-color: #28a745; }
+        .badge-warning { background-color: #ffc107; color: #000; }
+        .badge-danger { background-color: #dc3545; }
+        .badge-info { background-color: #17a2b8; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="main-container">
+            <!-- En-tête -->
+            <div class="page-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="h3 mb-0">
+                            <i class="bi bi-graph-down me-2"></i>
+                            Gestion des Dépenses
+                        </h1>
+                        <p class="mb-0">Suivez et gérez toutes les dépenses de l'établissement</p>
+                    </div>
+                    <a href="{% url 'ajouter_depense' %}" class="btn btn-light">
+                        <i class="bi bi-plus-circle me-1"></i>Ajouter Dépense
+                    </a>
+                </div>
+            </div>
+
+            <!-- Filtres -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <input type="text" class="form-control" placeholder="Rechercher..." id="searchInput">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="categoryFilter">
+                        <option value="">Toutes les catégories</option>
+                        <option value="fournitures">Fournitures</option>
+                        <option value="maintenance">Maintenance</option>
+                        <option value="salaires">Salaires</option>
+                        <option value="utilities">Services publics</option>
+                        <option value="transport">Transport</option>
+                        <option value="equipement">Équipement</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">Tous les statuts</option>
+                        <option value="approuvee">Approuvée</option>
+                        <option value="payee">Payée</option>
+                        <option value="en_attente">En attente</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button class="btn btn-outline-primary w-100" onclick="applyFilters()">
+                        <i class="bi bi-funnel me-1"></i>Filtrer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tableau des dépenses -->
+            <div class="table-responsive">
+                <table class="table table-modern" id="expensesTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Libellé</th>
+                            <th>Catégorie</th>
+                            <th>Montant</th>
+                            <th>Fournisseur</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for depense in depenses %}
+                        <tr>
+                            <td>{{ depense.date|date:"d/m/Y" }}</td>
+                            <td>{{ depense.libelle }}</td>
+                            <td>
+                                <span class="badge badge-info">
+                                    {{ depense.get_categorie_display }}
+                                </span>
+                            </td>
+                            <td>{{ depense.montant|floatformat:0 }} FCFA</td>
+                            <td>{{ depense.fournisseur|default:"-" }}</td>
+                            <td>
+                                {% if depense.payee %}
+                                    <span class="badge badge-success">Payée</span>
+                                {% elif depense.approuvee %}
+                                    <span class="badge badge-warning">Approuvée</span>
+                                {% else %}
+                                    <span class="badge badge-danger">En attente</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="viewExpense({{ depense.id }})">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-success" onclick="editExpense({{ depense.id }})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteExpense({{ depense.id }})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox display-4 d-block mb-2"></i>
+                                Aucune dépense enregistrée
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">Total Dépenses</h5>
+                            <h3 class="text-primary">{{ total_depenses|floatformat:0 }} FCFA</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-success">Payées</h5>
+                            <h3 class="text-success">{{ depenses|length|add:0 }} dépenses</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-warning">En Attente</h5>
+                            <h3 class="text-warning">{{ depenses|length|add:0 }} dépenses</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title text-info">Ce Mois</h5>
+                            <h3 class="text-info">{{ depenses_mois|floatformat:0 }} FCFA</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-4 text-center">
+                <a href="{% url 'dashboard_comptable' %}" class="btn btn-outline-secondary me-2">
+                    <i class="bi bi-arrow-left me-1"></i>Retour au Dashboard
+                </a>
+                <a href="{% url 'ajouter_depense' %}" class="btn btn-primary-modern">
+                    <i class="bi bi-plus-circle me-1"></i>Nouvelle Dépense
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const rows = document.querySelectorAll('#expensesTable tbody tr');
+            
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length === 0) return; // Skip empty rows
+                
+                const libelle = cells[1].textContent.toLowerCase();
+                const categorie = cells[2].textContent.toLowerCase();
+                const statut = cells[5].textContent.toLowerCase();
+                
+                let show = true;
+                
+                if (searchTerm && !libelle.includes(searchTerm)) show = false;
+                if (categoryFilter && !categorie.includes(categoryFilter)) show = false;
+                if (statusFilter && !statut.includes(statusFilter)) show = false;
+                
+                row.style.display = show ? '' : 'none';
+            });
+        }
+        
+        function viewExpense(id) {
+            // Implémenter la vue des détails
+            alert('Voir dépense ' + id);
+        }
+        
+        function editExpense(id) {
+            // Implémenter l'édition
+            alert('Modifier dépense ' + id);
+        }
+        
+        function deleteExpense(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette dépense ?')) {
+                // Implémenter la suppression
+                alert('Supprimer dépense ' + id);
+            }
+        }
+    </script>
+</body>
+</html>

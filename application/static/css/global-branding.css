@@ -1,0 +1,426 @@
+/* ===== GLOBAL BRANDING - SEN'ÉCOLE ===== */
+
+/* Variables de couleurs de la marque */
+:root {
+    /* Couleurs principales */
+    --senecole-primary: #00853E;
+    --senecole-primary-dark: #006633;
+    --senecole-primary-light: #00A650;
+    
+    /* Couleurs secondaires */
+    --senecole-secondary: #FFD700;
+    --senecole-secondary-dark: #FFA500;
+    --senecole-secondary-light: #FFE55C;
+    
+    /* Couleurs d'accent */
+    --senecole-accent: #FF6B35;
+    --senecole-accent-dark: #E55A2B;
+    --senecole-accent-light: #FF8A5C;
+    
+    /* Couleurs de statut */
+    --senecole-success: #10b981;
+    --senecole-warning: #f59e0b;
+    --senecole-danger: #ef4444;
+    --senecole-info: #06b6d4;
+    
+    /* Couleurs neutres */
+    --senecole-gray-50: #f9fafb;
+    --senecole-gray-100: #f3f4f6;
+    --senecole-gray-200: #e5e7eb;
+    --senecole-gray-300: #d1d5db;
+    --senecole-gray-400: #9ca3af;
+    --senecole-gray-500: #6b7280;
+    --senecole-gray-600: #4b5563;
+    --senecole-gray-700: #374151;
+    --senecole-gray-800: #1f2937;
+    --senecole-gray-900: #111827;
+    
+    /* Gradients */
+    --senecole-gradient-primary: linear-gradient(135deg, #00853E 0%, #006633 100%);
+    --senecole-gradient-secondary: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    --senecole-gradient-accent: linear-gradient(135deg, #FF6B35 0%, #E55A2B 100%);
+    --senecole-gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    --senecole-gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    --senecole-gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    
+    /* Ombres */
+    --senecole-shadow-sm: 0 1px 2px 0 rgba(0, 133, 62, 0.05);
+    --senecole-shadow-md: 0 4px 6px -1px rgba(0, 133, 62, 0.1), 0 2px 4px -1px rgba(0, 133, 62, 0.06);
+    --senecole-shadow-lg: 0 10px 15px -3px rgba(0, 133, 62, 0.1), 0 4px 6px -2px rgba(0, 133, 62, 0.05);
+    --senecole-shadow-xl: 0 20px 25px -5px rgba(0, 133, 62, 0.1), 0 10px 10px -5px rgba(0, 133, 62, 0.04);
+    
+    /* Bordures */
+    --senecole-border-radius: 0.75rem;
+    --senecole-border-radius-lg: 1rem;
+    --senecole-border-radius-xl: 1.5rem;
+    
+    /* Transitions */
+    --senecole-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Typographie de la marque */
+.senecole-font {
+    font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+}
+
+.senecole-font-secondary {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Logo de la marque */
+.senecole-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+    font-weight: 900;
+    font-size: 1.75rem;
+    letter-spacing: 2px;
+    color: var(--senecole-primary);
+    text-decoration: none;
+    transition: var(--senecole-transition);
+}
+
+.senecole-logo:hover {
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.senecole-logo .logo-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    box-shadow: var(--senecole-shadow-md);
+    transition: var(--senecole-transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.senecole-logo:hover .logo-icon {
+    transform: scale(1.05);
+    box-shadow: var(--senecole-shadow-lg);
+}
+
+.senecole-logo .logo-text {
+    background: var(--senecole-gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.senecole-logo:hover .logo-text {
+    background: var(--senecole-gradient-secondary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Variantes de taille du logo */
+.senecole-logo.logo-sm {
+    font-size: 1.25rem;
+}
+
+.senecole-logo.logo-sm .logo-icon {
+    width: 32px;
+    height: 32px;
+}
+
+.senecole-logo.logo-lg {
+    font-size: 2.25rem;
+}
+
+.senecole-logo.logo-lg .logo-icon {
+    width: 64px;
+    height: 64px;
+}
+
+.senecole-logo.logo-xl {
+    font-size: 3rem;
+}
+
+.senecole-logo.logo-xl .logo-icon {
+    width: 80px;
+    height: 80px;
+}
+
+/* Variante pour fond sombre */
+.senecole-logo.logo-light {
+    color: white;
+}
+
+.senecole-logo.logo-light .logo-text {
+    background: var(--senecole-gradient-secondary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.senecole-logo.logo-light:hover .logo-text {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F0F0F0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Boutons de la marque */
+.senecole-btn-primary {
+    background: var(--senecole-gradient-primary);
+    border: none;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--senecole-border-radius);
+    font-weight: 600;
+    transition: var(--senecole-transition);
+    box-shadow: var(--senecole-shadow-md);
+}
+
+.senecole-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--senecole-shadow-lg);
+    color: white;
+}
+
+.senecole-btn-secondary {
+    background: var(--senecole-gradient-secondary);
+    border: none;
+    color: var(--senecole-gray-800);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--senecole-border-radius);
+    font-weight: 600;
+    transition: var(--senecole-transition);
+    box-shadow: var(--senecole-shadow-md);
+}
+
+.senecole-btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--senecole-shadow-lg);
+    color: var(--senecole-gray-800);
+}
+
+.senecole-btn-outline {
+    background: transparent;
+    border: 2px solid var(--senecole-primary);
+    color: var(--senecole-primary);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--senecole-border-radius);
+    font-weight: 600;
+    transition: var(--senecole-transition);
+}
+
+.senecole-btn-outline:hover {
+    background: var(--senecole-primary);
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* Cartes de la marque */
+.senecole-card {
+    background: white;
+    border: none;
+    border-radius: var(--senecole-border-radius-lg);
+    box-shadow: var(--senecole-shadow-sm);
+    transition: var(--senecole-transition);
+    overflow: hidden;
+}
+
+.senecole-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--senecole-shadow-lg);
+}
+
+.senecole-card-header {
+    background: var(--senecole-gradient-primary);
+    color: white;
+    padding: 1.5rem;
+    border: none;
+}
+
+.senecole-card-body {
+    padding: 1.5rem;
+}
+
+/* Alertes de la marque */
+.senecole-alert-primary {
+    background: rgba(0, 133, 62, 0.1);
+    border: 1px solid var(--senecole-primary);
+    color: var(--senecole-primary);
+    border-radius: var(--senecole-border-radius);
+    padding: 1rem 1.25rem;
+}
+
+.senecole-alert-secondary {
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid var(--senecole-secondary);
+    color: var(--senecole-secondary-dark);
+    border-radius: var(--senecole-border-radius);
+    padding: 1rem 1.25rem;
+}
+
+.senecole-alert-accent {
+    background: rgba(255, 107, 53, 0.1);
+    border: 1px solid var(--senecole-accent);
+    color: var(--senecole-accent);
+    border-radius: var(--senecole-border-radius);
+    padding: 1rem 1.25rem;
+}
+
+/* Badges de la marque */
+.senecole-badge-primary {
+    background: var(--senecole-gradient-primary);
+    color: white;
+    padding: 0.5em 0.75em;
+    border-radius: var(--senecole-border-radius);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.senecole-badge-secondary {
+    background: var(--senecole-gradient-secondary);
+    color: var(--senecole-gray-800);
+    padding: 0.5em 0.75em;
+    border-radius: var(--senecole-border-radius);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Navigation de la marque */
+.senecole-navbar {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--senecole-gray-200);
+    box-shadow: var(--senecole-shadow-sm);
+    transition: var(--senecole-transition);
+}
+
+.senecole-navbar.scrolled {
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: var(--senecole-shadow-lg);
+}
+
+.senecole-nav-link {
+    font-weight: 500;
+    color: var(--senecole-gray-700) !important;
+    margin: 0 0.25rem;
+    padding: 0.5rem 1rem !important;
+    border-radius: var(--senecole-border-radius);
+    transition: var(--senecole-transition);
+    text-decoration: none;
+}
+
+.senecole-nav-link:hover {
+    color: var(--senecole-primary) !important;
+    background: rgba(0, 133, 62, 0.1);
+    transform: translateY(-1px);
+}
+
+.senecole-nav-link.active {
+    color: var(--senecole-primary) !important;
+    background: rgba(0, 133, 62, 0.1);
+    font-weight: 600;
+}
+
+/* Sidebar de la marque */
+.senecole-sidebar {
+    background: white;
+    border-right: 1px solid var(--senecole-gray-200);
+    box-shadow: var(--senecole-shadow-lg);
+}
+
+.senecole-sidebar-header {
+    background: var(--senecole-gradient-primary);
+    color: white;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--senecole-gray-200);
+}
+
+.senecole-sidebar-nav .nav-link {
+    color: var(--senecole-gray-700);
+    padding: 0.75rem 1.5rem;
+    border-radius: 0;
+    transition: var(--senecole-transition);
+    font-weight: 500;
+}
+
+.senecole-sidebar-nav .nav-link:hover {
+    background: var(--senecole-gray-100);
+    color: var(--senecole-primary);
+}
+
+.senecole-sidebar-nav .nav-link.active {
+    background: rgba(0, 133, 62, 0.1);
+    color: var(--senecole-primary);
+    font-weight: 600;
+    border-right: 3px solid var(--senecole-primary);
+}
+
+/* Utilitaires de la marque */
+.senecole-text-primary {
+    color: var(--senecole-primary) !important;
+}
+
+.senecole-text-secondary {
+    color: var(--senecole-secondary-dark) !important;
+}
+
+.senecole-text-accent {
+    color: var(--senecole-accent) !important;
+}
+
+.senecole-bg-primary {
+    background-color: var(--senecole-primary) !important;
+}
+
+.senecole-bg-secondary {
+    background-color: var(--senecole-secondary) !important;
+}
+
+.senecole-bg-accent {
+    background-color: var(--senecole-accent) !important;
+}
+
+.senecole-border-primary {
+    border-color: var(--senecole-primary) !important;
+}
+
+.senecole-border-secondary {
+    border-color: var(--senecole-secondary) !important;
+}
+
+.senecole-border-accent {
+    border-color: var(--senecole-accent) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .senecole-logo {
+        font-size: 1.5rem;
+    }
+    
+    .senecole-logo .logo-icon {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .senecole-logo.logo-lg {
+        font-size: 2rem;
+    }
+    
+    .senecole-logo.logo-lg .logo-icon {
+        width: 56px;
+        height: 56px;
+    }
+}
+
+@media (max-width: 576px) {
+    .senecole-logo {
+        font-size: 1.25rem;
+    }
+    
+    .senecole-logo .logo-icon {
+        width: 32px;
+        height: 32px;
+    }
+}

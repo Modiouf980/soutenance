@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard {{ role_info.name }} - SEN'ÉCOLE</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            --primary-color: #00853E;
+            --secondary-color: #FFD700;
+            --accent-color: #FF6B35;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --gradient-primary: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            --gradient-secondary: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            --gradient-accent: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+            --shadow-xl: 0 20px 25px rgba(0,0,0,0.1), 0 10px 10px rgba(0,0,0,0.04);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--light-color);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Header */
+        .role-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .role-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+            text-align: center;
+        }
+
+        .role-header .subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+
+        .role-badge {
+            background: var(--secondary-color);
+            color: var(--dark-color);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        /* Navigation */
+        .role-nav {
+            background: white;
+            padding: 1rem 0;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+        }
+
+        .role-nav .nav-link {
+            color: var(--dark-color);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .role-nav .nav-link:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Dashboard Sections */
+        .dashboard-section {
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-section:hover {
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .dashboard-section h3 {
+            color: var(--dark-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dashboard-section h3 .icon {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        /* Section Grid */
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Feature Cards */
+        .feature-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            background: white;
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .feature-card h4 {
+            color: var(--dark-color);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .feature-card p {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-link {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-link:hover {
+            color: var(--accent-color);
+            transform: translateX(5px);
+        }
+
+        /* Access Notice */
+        .access-notice {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .access-notice h3 {
+            color: #92400e;
+            margin-bottom: 1rem;
+        }
+
+        .access-notice p {
+            color: #92400e;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .role-header h1 {
+                font-size: 2rem;
+            }
+            
+            .section-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-section {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Animations */
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="role-header">
+        <div class="container">
+            <h1>Dashboard {{ role_info.name }}</h1>
+            <p class="subtitle">SEN'ÉCOLE - Système de Gestion Scolaire</p>
+            {% if role_info %}
+            <div class="role-badge">
+                <i class="bi bi-person-badge"></i>
+                {{ role_info.name }} - {{ role_info.description }}
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="role-nav">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-circle"></i>
+                        Bienvenue, {{ user.username }}
+                    </h5>
+                    <small class="text-info">
+                        <i class="bi bi-shield"></i>
+                        Accès limité selon votre rôle
+                    </small>
+                </div>
+                <div class="col-md-6 text-end">
+                    <a href="{% url 'deconnexion_unifiee' %}" class="btn btn-outline-danger">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Déconnexion
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Notice d'accès limité -->
+        <div class="access-notice animate-fade-in">
+            <h3>
+                <i class="bi bi-info-circle"></i>
+                Accès Limité
+            </h3>
+            <p>
+                <strong>Note :</strong> Votre rôle ({{ role_info.name }}) vous donne accès à un ensemble limité de fonctionnalités. 
+                Seuls les proviseurs et administrateurs ont accès à toutes les fonctionnalités du système.
+            </p>
+            <a href="#" class="btn btn-primary">
+                <i class="bi bi-arrow-up-circle"></i>
+                Demander une élévation de privilèges
+            </a>
+        </div>
+
+        <!-- Section Gestion des Utilisateurs -->
+        {% if can_manage_users %}
+        <div class="dashboard-section animate-fade-in">
+            <h3>
+                <i class="bi bi-people-fill icon"></i>
+                Gestion des Utilisateurs
+            </h3>
+            <div class="section-grid">
+                <div class="feature-card">
+                    <h4>Gestion des Rôles</h4>
+                    <p>Créer, modifier et gérer les rôles des utilisateurs administratifs</p>
+                    <a href="#" class="feature-link">
+                        Accéder <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <h4>Utilisateurs Actifs</h4>
+                    <p>Suivre et gérer les sessions utilisateurs actives</p>
+                    <a href="#" class="feature-link">
+                        Voir <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Gestion Financière -->
+        {% if can_manage_finance %}
+        <div class="dashboard-section animate-fade-in">
+            <h3>
+                <i class="bi bi-cash-stack icon"></i>
+                Gestion Financière
+            </h3>
+            <div class="section-grid">
+                <div class="feature-card">
+                    <h4>Budget et Dépenses</h4>
+                    <p>Gérer le budget scolaire et suivre les dépenses</p>
+                    <a href="{% url 'gerer_budget' %}" class="feature-link">
+                        Accéder <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <h4>Rapports Financiers</h4>
+                    <p>Générer des rapports financiers détaillés</p>
+                    <a href="#" class="feature-link">
+                        Générer <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Gestion Pédagogique -->
+        {% if can_manage_pedagogy %}
+        <div class="dashboard-section animate-fade-in">
+            <h3>
+                <i class="bi bi-book icon"></i>
+                Gestion Pédagogique
+            </h3>
+            <div class="section-grid">
+                <div class="feature-card">
+                    <h4>Évaluations</h4>
+                    <p>Gérer les évaluations et les notes des élèves</p>
+                    <a href="{% url 'gerer_evaluations' %}" class="feature-link">
+                        Accéder <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <h4>Emplois du Temps</h4>
+                    <p>Organiser et gérer les emplois du temps</p>
+                    <a href="{% url 'gerer_emplois_temps' %}" class="feature-link">
+                        Accéder <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <h4>Programme Scolaire</h4>
+                    <p>Suivre le programme scolaire et les objectifs</p>
+                    <a href="{% url 'suivre_programme' %}" class="feature-link">
+                        Accéder <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Gestion Administrative -->
+        {% if can_manage_admin %}
+        <div class="dashboard-section animate-fade-in">
+            <h3>
+                <i class="bi bi-gear icon"></i>
+                Gestion Administrative
+            </h3>
+            <div class="section-grid">
+                <div class="feature-card">
+                    <h4>Inscriptions</h4>
+                    <p>Gérer les inscriptions des nouveaux élèves</p>
+                    <a href="{% url 'gerer_inscriptions' %}" class="feature-link">
+                        Accéder <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <h4>Réunions</h4>
+                    <p>Planifier et organiser les réunions administratives</p>
+                    <a href="{% url 'planifier_reunions' %}" class="feature-link">
+                        Accéder <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <h4>Documents</h4>
+                    <p>Produire et archiver les documents administratifs</p>
+                    <a href="{% url 'produire_docs_archiver' %}" class="feature-link">
+                        Accéder <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Gestion des Inscriptions -->
+        {% if can_manage_inscriptions %}
+        <div class="dashboard-section animate-fade-in">
+            <h3>
+                <i class="bi bi-person-plus icon"></i>
+                Gestion des Inscriptions
+            </h3>
+            <div class="section-grid">
+                <div class="feature-card">
+                    <h4>Nouvelles Inscriptions</h4>
+                    <p>Traiter les nouvelles demandes d'inscription</p>
+                    <a href="{% url 'gerer_inscriptions' %}" class="feature-link">
+                        Accéder <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <h4>Statistiques</h4>
+                    <p>Voir les statistiques des inscriptions</p>
+                    <a href="{% url 'statistiques_inscriptions' %}" class="feature-link">
+                        Voir <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Gestion des Évaluations -->
+        {% if can_manage_evaluations %}
+        <div class="dashboard-section animate-fade-in">
+            <h3>
+                <i class="bi bi-clipboard-data icon"></i>
+                Gestion des Évaluations
+            </h3>
+            <div class="section-grid">
+                <div class="feature-card">
+                    <h4>Créer Évaluation</h4>
+                    <p>Créer de nouvelles évaluations</p>
+                    <a href="{% url 'ajouter_evaluation' %}" class="feature-link">
+                        Créer <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <h4>Analyser Résultats</h4>
+                    <p>Analyser les résultats des évaluations</p>
+                    <a href="{% url 'analyser_resultats' %}" class="feature-link">
+                        Analyser <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Gestion du Budget -->
+        {% if can_manage_budget %}
+        <div class="dashboard-section animate-fade-in">
+            <h3>
+                <i class="bi bi-wallet2 icon"></i>
+                Gestion du Budget
+            </h3>
+            <div class="section-grid">
+                <div class="feature-card">
+                    <h4>Ajouter Budget</h4>
+                    <p>Ajouter de nouveaux budgets</p>
+                    <a href="{% url 'ajouter_budget' %}" class="feature-link">
+                        Ajouter <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <h4>Suivre Dépenses</h4>
+                    <p>Suivre les dépenses et les recettes</p>
+                    <a href="{% url 'suivre_depenses' %}" class="feature-link">
+                        Suivre <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Gestion des Emplois du Temps -->
+        {% if can_manage_schedule %}
+        <div class="dashboard-section animate-fade-in">
+            <h3>
+                <i class="bi bi-calendar3 icon"></i>
+                Gestion des Emplois du Temps
+            </h3>
+            <div class="section-grid">
+                <div class="feature-card">
+                    <h4>Ajouter Emploi</h4>
+                    <p>Ajouter de nouveaux emplois du temps</p>
+                    <a href="{% url 'ajouter_emploi_temps' %}" class="feature-link">
+                        Ajouter <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="feature-card">
+                    <h4>Organiser Horaires</h4>
+                    <p>Organiser les horaires des cours</p>
+                    <a href="{% url 'organiser_horaires' %}" class="feature-link">
+                        Organiser <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Gestion de la Bibliothèque -->
+        {% if can_manage_library %}
+        <div class="dashboard-section animate-fade-in">
+            <h3>
+                <i class="bi bi-journal-text icon"></i>
+                Gestion de la Bibliothèque
+            </h3>
+            <div class="section-grid">
+                <div class="feature-card">
+                    <h4>Gérer Bibliothèque</h4>
+                    <p>Gérer les livres et ressources de la bibliothèque</p>
+                    <a href="{% url 'gerer_bibliotheque' %}" class="feature-link">
+                        Gérer <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Gestion de la Maintenance -->
+        {% if can_manage_maintenance %}
+        <div class="dashboard-section animate-fade-in">
+            <h3>
+                <i class="bi bi-tools icon"></i>
+                Gestion de la Maintenance
+            </h3>
+            <div class="section-grid">
+                <div class="feature-card">
+                    <h4>Maintenance</h4>
+                    <p>Gérer les demandes de maintenance</p>
+                    <a href="{% url 'organiser_maintenance' %}" class="feature-link">
+                        Gérer <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Section Gestion de la Sécurité -->
+        {% if can_manage_security %}
+        <div class="dashboard-section animate-fade-in">
+            <h3>
+                <i class="bi bi-shield-check icon"></i>
+                Gestion de la Sécurité
+            </h3>
+            <div class="section-grid">
+                <div class="feature-card">
+                    <h4>Surveillance</h4>
+                    <p>Gérer la surveillance et la discipline</p>
+                    <a href="#" class="feature-link">
+                        Gérer <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Message si aucune section n'est disponible -->
+        {% if not can_manage_users and not can_manage_finance and not can_manage_pedagogy and not can_manage_admin and not can_manage_inscriptions and not can_manage_evaluations and not can_manage_budget and not can_manage_schedule and not can_manage_library and not can_manage_maintenance and not can_manage_security %}
+        <div class="dashboard-section animate-fade-in" style="background: #fee2e2; border-color: #ef4444;">
+            <h3 style="color: #991b1b;">
+                <i class="bi bi-exclamation-triangle icon" style="color: #ef4444;"></i>
+                Aucune Fonctionnalité Disponible
+            </h3>
+            <p class="text-center" style="color: #991b1b;">
+                <strong>Attention :</strong> Votre rôle ({{ role_info.name }}) ne dispose actuellement d'aucune permission active. 
+                Veuillez contacter l'administrateur pour obtenir les permissions nécessaires.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Animation des sections au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = document.querySelectorAll('.dashboard-section');
+            sections.forEach((section, index) => {
+                setTimeout(() => {
+                    section.style.opacity = '0';
+                    section.style.transform = 'translateY(20px)';
+                    section.style.transition = 'all 0.6s ease';
+                    
+                    setTimeout(() => {
+                        section.style.opacity = '1';
+                        section.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 100);
+            });
+        });
+
+        // Effet de survol pour les cartes
+        const featureCards = document.querySelectorAll('.feature-card');
+        featureCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px) scale(1.02)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>

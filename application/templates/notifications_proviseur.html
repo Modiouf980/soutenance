@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Notifications - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #2E8B57 0%, #20B2AA 50%, #48D1CC 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .notification-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            border-left: 5px solid #2E8B57;
+        }
+        
+        .notification-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        
+        .notification-card.non-lue {
+            border-left-color: #dc3545;
+            background: linear-gradient(135deg, #fff 0%, #fff8f8 100%);
+        }
+        
+        .notification-header {
+            padding: 20px 25px 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .notification-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .type-budget_ajoute { background: #d4edda; color: #155724; }
+        .type-budget_modifie { background: #fff3cd; color: #856404; }
+        .type-budget_supprime { background: #f8d7da; color: #721c24; }
+        .type-depense_ajoutee { background: #d1ecf1; color: #0c5460; }
+        .type-depense_modifiee { background: #e2e3e5; color: #383d41; }
+        .type-depense_supprimee { background: #f8d7da; color: #721c24; }
+        .type-document_ajoute { background: #d4edda; color: #155724; }
+        .type-document_modifie { background: #fff3cd; color: #856404; }
+        .type-document_supprime { background: #f8d7da; color: #721c24; }
+        
+        .notification-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 10px 0 5px;
+        }
+        
+        .notification-body {
+            padding: 20px 25px;
+        }
+        
+        .notification-message {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .notification-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .notification-actions {
+            padding: 15px 25px 20px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .btn-notification {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-marquer-lue {
+            background: #28a745;
+            color: white;
+            border: none;
+        }
+        
+        .btn-marquer-lue:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .btn-voir-objet {
+            background: #007bff;
+            color: white;
+            border: none;
+        }
+        
+        .btn-voir-objet:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+        
+        .page-header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2E8B57;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #888;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+        
+        .filters {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+        
+        .filter-btn {
+            margin: 5px;
+            border-radius: 20px;
+            padding: 8px 16px;
+            border: 2px solid #e9ecef;
+            background: white;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-btn.active {
+            background: #2E8B57;
+            color: white;
+            border-color: #2E8B57;
+        }
+        
+        .filter-btn:hover {
+            border-color: #2E8B57;
+            color: #2E8B57;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <!-- En-tête de la page -->
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-2">
+                        <i class="bi bi-bell-fill text-primary me-3"></i>
+                        Centre de Notifications
+                    </h1>
+                    <p class="text-muted mb-0">Suivez toutes les activités du comptable en temps réel</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{% url 'dashboard_proviseur' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>Retour au Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-number">{{ notifications.count }}</div>
+                <div class="stat-label">Total Notifications</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number text-warning">{{ notifications_non_lues }}</div>
+                <div class="stat-label">Non Lues</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number text-success">{{ notifications.count|add:"-1"|add:"1" }}</div>
+                <div class="stat-label">Lues</div>
+            </div>
+        </div>
+
+        <!-- Filtres -->
+        <div class="filters">
+            <h5 class="mb-3"><i class="bi bi-funnel me-2"></i>Filtres</h5>
+            <button class="filter-btn active" data-filter="all">Toutes</button>
+            <button class="filter-btn" data-filter="budget">Budgets</button>
+            <button class="filter-btn" data-filter="depense">Dépenses</button>
+            <button class="filter-btn" data-filter="document">Documents</button>
+            <button class="filter-btn" data-filter="non-lues">Non lues</button>
+            
+            <div class="float-end">
+                <button class="btn btn-success" onclick="marquerToutesLues()">
+                    <i class="bi bi-check-all me-2"></i>Marquer toutes comme lues
+                </button>
+            </div>
+        </div>
+
+        <!-- Liste des notifications -->
+        {% if notifications %}
+            <div id="notifications-container">
+                {% for notification in notifications %}
+                <div class="notification-card {% if not notification.lue %}non-lue{% endif %}" 
+                     data-type="{{ notification.type|slice:':8' }}" data-lue="{{ notification.lue|yesno:'true,false' }}">
+                    <div class="notification-header">
+                        <span class="notification-type type-{{ notification.type }}">
+                            {{ notification.get_type_display }}
+                        </span>
+                        <div class="notification-title">{{ notification.titre }}</div>
+                    </div>
+                    
+                    <div class="notification-body">
+                        <div class="notification-message">{{ notification.message }}</div>
+                        <div class="notification-meta">
+                            <span>
+                                <i class="bi bi-person me-1"></i>
+                                {{ notification.expediteur.get_full_name|default:notification.expediteur.username }}
+                            </span>
+                            <span>
+                                <i class="bi bi-clock me-1"></i>
+                                {{ notification.date_creation|date:"d/m/Y H:i" }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="notification-actions">
+                        {% if not notification.lue %}
+                        <button class="btn btn-notification btn-marquer-lue" 
+                                onclick="marquerCommeLue({{ notification.id }})">
+                            <i class="bi bi-check me-1"></i>Marquer comme lue
+                        </button>
+                        {% else %}
+                        <span class="text-success">
+                            <i class="bi bi-check-circle me-1"></i>Lue le {{ notification.date_lecture|date:"d/m/Y H:i" }}
+                        </span>
+                        {% endif %}
+                        
+                        {% if notification.lien_objet %}
+                        <a href="{{ notification.lien_objet }}" class="btn btn-notification btn-voir-objet">
+                            <i class="bi bi-eye me-1"></i>Voir l'objet
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-bell-slash"></i>
+                <h3>Aucune notification</h3>
+                <p>Vous n'avez pas encore reçu de notifications du comptable.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Filtrage des notifications
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Retirer la classe active de tous les boutons
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                // Ajouter la classe active au bouton cliqué
+                this.classList.add('active');
+                
+                const filter = this.dataset.filter;
+                filterNotifications(filter);
+            });
+        });
+
+        function filterNotifications(filter) {
+            const notifications = document.querySelectorAll('.notification-card');
+            
+            notifications.forEach(notification => {
+                let show = true;
+                
+                if (filter === 'all') {
+                    show = true;
+                } else if (filter === 'budget') {
+                    show = notification.dataset.type.startsWith('budget');
+                } else if (filter === 'depense') {
+                    show = notification.dataset.type.startsWith('depense');
+                } else if (filter === 'document') {
+                    show = notification.dataset.type.startsWith('document');
+                } else if (filter === 'non-lues') {
+                    show = notification.dataset.type.lue === 'false';
+                }
+                
+                notification.style.display = show ? 'block' : 'none';
+            });
+        }
+
+        // Marquer une notification comme lue
+        function marquerCommeLue(notificationId) {
+            fetch(`/marquer_notification_lue/${notificationId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Recharger la page pour mettre à jour l'affichage
+                    location.reload();
+                } else {
+                    alert('Erreur lors du marquage de la notification');
+                }
+            })
+            .catch(error => {
+                console.error('Erreur:', error);
+                alert('Erreur lors du marquage de la notification');
+            });
+        }
+
+        // Marquer toutes les notifications comme lues
+        function marquerToutesLues() {
+            if (confirm('Marquer toutes les notifications comme lues ?')) {
+                fetch('/marquer_toutes_notifications_lues/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Erreur lors du marquage des notifications');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    alert('Erreur lors du marquage des notifications');
+                });
+            }
+        }
+
+        // Fonction pour récupérer le token CSRF
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Actualisation automatique des notifications toutes les 30 secondes
+        setInterval(() => {
+            fetch('/api_notifications_proviseur/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Mettre à jour le compteur de notifications non lues
+                    const nonLuesElement = document.querySelector('.stat-number.text-warning');
+                    if (nonLuesElement) {
+                        nonLuesElement.textContent = data.total_non_lues;
+                    }
+                }
+            })
+            .catch(error => console.error('Erreur lors de l\'actualisation:', error));
+        }, 30000);
+    </script>
+</body>
+</html>

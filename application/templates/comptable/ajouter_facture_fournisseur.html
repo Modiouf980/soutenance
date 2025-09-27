@@ -1,0 +1,341 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ajouter une Facture Fournisseur{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0 text-primary">
+                        <i class="bi bi-receipt me-2"></i>Ajouter une Facture Fournisseur
+                    </h1>
+                    <p class="text-muted">Enregistrez une nouvelle facture de fournisseur</p>
+                </div>
+                <div>
+                    <a href="{% url 'factures_fournisseurs' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-file-earmark-plus me-2"></i>Informations de la Facture
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Informations de base -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="bi bi-info-circle me-2"></i>Informations de Base
+                                </h6>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.fournisseur.id_for_label }}" class="form-label">
+                                    {{ form.fournisseur.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.fournisseur }}
+                                {% if form.fournisseur.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.fournisseur.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.numero_facture.id_for_label }}" class="form-label">
+                                    {{ form.numero_facture.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.numero_facture }}
+                                {% if form.numero_facture.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.numero_facture.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.montant.id_for_label }}" class="form-label">
+                                    {{ form.montant.label }} <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    {{ form.montant }}
+                                    <span class="input-group-text">FCFA</span>
+                                </div>
+                                {% if form.montant.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.montant.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.statut.id_for_label }}" class="form-label">
+                                    {{ form.statut.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.statut }}
+                                {% if form.statut.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.statut.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Dates -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="bi bi-calendar me-2"></i>Dates
+                                </h6>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.date_facture.id_for_label }}" class="form-label">
+                                    {{ form.date_facture.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.date_facture }}
+                                {% if form.date_facture.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.date_facture.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.date_echeance.id_for_label }}" class="form-label">
+                                    {{ form.date_echeance.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.date_echeance }}
+                                {% if form.date_echeance.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.date_echeance.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Description et fichier -->
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6 class="text-primary mb-3">
+                                    <i class="bi bi-file-text me-2"></i>Description et Fichier
+                                </h6>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label for="{{ form.description.id_for_label }}" class="form-label">
+                                    {{ form.description.label }}
+                                </label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.description.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <label for="{{ form.fichier_facture.id_for_label }}" class="form-label">
+                                    {{ form.fichier_facture.label }}
+                                </label>
+                                {{ form.fichier_facture }}
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Formats acceptés : PDF, JPG, JPEG, PNG (max 10MB)
+                                </div>
+                                {% if form.fichier_facture.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in form.fichier_facture.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Boutons d'action -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="{% url 'factures_fournisseurs' %}" class="btn btn-outline-secondary">
+                                        <i class="bi bi-x-circle me-1"></i>Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle me-1"></i>Enregistrer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+.invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 0.875em;
+    color: #dc3545;
+}
+
+.btn {
+    border-radius: 0.375rem;
+}
+
+.gap-2 > * + * {
+    margin-left: 0.5rem;
+}
+
+.form-text {
+    font-size: 0.875em;
+    color: #6c757d;
+}
+
+.input-group-text {
+    background-color: #e9ecef;
+    border-color: #ced4da;
+}
+</style>
+
+<script>
+// Validation côté client
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const requiredFields = form.querySelectorAll('[required]');
+    
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            } else {
+                field.classList.remove('is-invalid');
+            }
+        });
+        
+        // Validation du montant
+        const montantField = document.getElementById('{{ form.montant.id_for_label }}');
+        if (montantField.value && parseFloat(montantField.value) <= 0) {
+            montantField.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        // Validation des dates
+        const dateFacture = document.getElementById('{{ form.date_facture.id_for_label }}');
+        const dateEcheance = document.getElementById('{{ form.date_echeance.id_for_label }}');
+        
+        if (dateFacture.value && dateEcheance.value) {
+            if (new Date(dateEcheance.value) < new Date(dateFacture.value)) {
+                dateEcheance.classList.add('is-invalid');
+                isValid = false;
+            }
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            alert('Veuillez corriger les erreurs dans le formulaire.');
+        }
+    });
+    
+    // Validation en temps réel
+    requiredFields.forEach(field => {
+        field.addEventListener('blur', function() {
+            if (!this.value.trim()) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+            }
+        });
+    });
+    
+    // Validation du fichier
+    const fileInput = document.getElementById('{{ form.fichier_facture.id_for_label }}');
+    fileInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const maxSize = 10 * 1024 * 1024; // 10MB
+            const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+            
+            if (file.size > maxSize) {
+                alert('Le fichier est trop volumineux. Taille maximale : 10MB');
+                this.value = '';
+                return;
+            }
+            
+            if (!allowedTypes.includes(file.type)) {
+                alert('Format de fichier non supporté. Formats acceptés : PDF, JPG, JPEG, PNG');
+                this.value = '';
+                return;
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Organiser la maintenance des bâtiments</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body {
+            min-height: 100vh;
+            background: #fff;
+            font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+        }
+        .navbar-brand {
+            font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+            font-weight: 900;
+            font-size: 1.7rem;
+            letter-spacing: 2px;
+            color: #00853E;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 2.5rem;
+        }
+        .main-title {
+            font-size: 2.1rem;
+            font-weight: bold;
+            color: #00853E;
+            margin-bottom: 0.7rem;
+        }
+        .btn-main {
+            border-radius: 2rem;
+            font-weight: 500;
+            background: #00853E;
+            color: #fff;
+            border: none;
+            padding: 0.4rem 1.2rem;
+            transition: background 0.18s;
+        }
+        .btn-main:hover {
+            background: #006b2e;
+            color: #fff;
+        }
+        .btn-secondary {
+            border-radius: 2rem;
+            font-weight: 500;
+            color: #00853E;
+            border: 1px solid #00853E;
+            background: #fff;
+        }
+        .btn-secondary:hover {
+            background: #00853E;
+            color: #fff;
+        }
+        .table thead {
+            background: #f4f8fb;
+        }
+        .badge {
+            border-radius: 1rem;
+            font-size: 0.95rem;
+            padding: 0.4em 1em;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-light bg-white shadow-sm mb-4">
+        <div class="container">
+            <span class="navbar-brand" style="display:flex;align-items:center;gap:12px;">
+                      <!-- Logo École Sénégalaise -->
+        <svg width="64" height="64" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 8px #00853E44);">
+                <!-- Cercle extérieur -->
+                <circle cx="24" cy="24" r="22" fill="#fff" stroke="#00853E" stroke-width="2"/>
+                <!-- Livre ouvert -->
+                <path d="M12 18h24v12H12z" fill="#00853E"/>
+                <path d="M12 18l12 6 12-6" stroke="#fff" stroke-width="1" fill="none"/>
+                <!-- Plume stylo -->
+                <path d="M20 22l8 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                <!-- Étoile (symbole de l'éducation) -->
+                <path d="M22 14l1.5 2.5 2.5 1.5-1.5 2.5-2.5 1.5-1.5-2.5-2.5-1.5 2.5-1.5z" fill="#00853E"/>
+                <!-- Feuilles (symbole de croissance) -->
+                <path d="M32 28c0 0-2 2-4 2s-4-2-4-2" stroke="#00853E" stroke-width="1.5" fill="none"/>
+                <path d="M16 28c0 0 2 2 4 2s4-2 4-2" stroke="#00853E" stroke-width="1.5" fill="none"/>
+              </svg>
+              <span style="font-family:'Montserrat','Segoe UI',Arial,sans-serif;font-weight:900;font-size:1.7rem;letter-spacing:2px;color:#00853E;">SEN'ÉCOLE</span>
+            </span>
+        </div>
+    </nav>
+    <div class="container py-5">
+        <h1 class="main-title mb-4">Organiser la maintenance des bâtiments</h1>
+        <p class="mb-4">Planifiez et suivez la maintenance des bâtiments scolaires.</p>
+        <a href="#" class="btn btn-main mb-3">Ajouter une maintenance</a>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Bâtiment</th>
+                        <th>Type de maintenance</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>2024-07-11</td>
+                        <td>Bâtiment A</td>
+                        <td>Peinture</td>
+                        <td><span class="badge bg-warning text-dark">En cours</span></td>
+                        <td>
+                            <a href="#" class="btn btn-sm btn-outline-info rounded-pill">Voir</a>
+                            <a href="#" class="btn btn-sm btn-outline-danger rounded-pill">Supprimer</a>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2024-07-05</td>
+                        <td>Bâtiment B</td>
+                        <td>Plomberie</td>
+                        <td><span class="badge bg-success">Terminée</span></td>
+                        <td>
+                            <a href="#" class="btn btn-sm btn-outline-info rounded-pill">Voir</a>
+                            <a href="#" class="btn btn-sm btn-outline-danger rounded-pill">Supprimer</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <a href="/dashboard/" class="btn btn-secondary mt-3">Retour au dashboard</a>
+    </div>
+</body>
+</html> 

@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard Gestionnaire - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00853E;
+            --secondary-color: #006633;
+            --accent-color: #FFD700;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --bg-light: #F9FAFB;
+            --border-color: #E5E7EB;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%) no-repeat center center fixed;
+            min-height: 100vh;
+            color: var(--text-dark);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animation de fond */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: moveBackground 20s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(30px, 30px); }
+        }
+
+        /* Floating elements */
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+
+        .floating-element:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0px) rotate(0deg) scale(1); 
+                opacity: 0.8;
+            }
+            50% { 
+                transform: translateY(-30px) rotate(180deg) scale(1.1); 
+                opacity: 1;
+            }
+        }
+
+        /* Animation d'entrée pour les cartes */
+        @keyframes slideInFromBottom {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Animation de pulsation pour les éléments interactifs */
+        @keyframes gentlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .navbar-brand {
+            font-weight: 900;
+            color: var(--primary-color) !important;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .navbar-brand .logo-svg {
+            width: 48px;
+            height: 48px;
+            filter: drop-shadow(0 4px 8px rgba(0, 133, 62, 0.3));
+            transition: transform 0.3s ease;
+            border-radius: 12px;
+        }
+
+        .navbar-brand:hover .logo-svg {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 6px 20px rgba(0, 133, 62, 0.4));
+        }
+
+        .navbar-brand .logo-text {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .navbar-brand:hover .logo-text {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            color: white;
+            padding: 2rem 0;
+            border-radius: 0 0 2rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-stats {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(0, 133, 62, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 133, 62, 0.3);
+            border-radius: 1rem;
+            padding: 1rem;
+            text-align: center;
+            color: white;
+            min-width: 80px;
+            max-width: 100px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(0, 133, 62, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.4);
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Barre de Menu Ultra-Compacte pour Gestionnaire */
+        .menu-bar-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            margin: 1rem 0;
+            box-shadow: 0 4px 20px rgba(0, 133, 62, 0.1);
+        }
+
+        .menu-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 1rem;
+            justify-content: center;
+        }
+
+        .menu-bar-item {
+            position: relative;
+        }
+
+        .menu-bar-btn {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            border: none;
+            color: white;
+            padding: 1.2rem 2.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            box-shadow: 0 4px 15px rgba(0, 133, 62, 0.3);
+            min-height: 60px;
+        }
+
+        .menu-bar-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 133, 62, 0.4);
+            color: white;
+        }
+
+        .menu-bar-btn i {
+            font-size: 1.4rem;
+        }
+
+        .dropdown-menu {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 133, 62, 0.2);
+            padding: 0.8rem;
+            min-width: 320px;
+        }
+
+        .dropdown-item {
+            border-radius: 0.5rem;
+            padding: 1rem 1.5rem;
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1rem;
+            min-height: 50px;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .dropdown-item i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 133, 62, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 133, 62, 0.2);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 133, 62, 0.2);
+            border-color: rgba(0, 133, 62, 0.4);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-icon i {
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        .feature-desc {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .notifications-section {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 133, 62, 0.1);
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            background: var(--bg-light);
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            min-height: 80px;
+        }
+
+        .notification-item:hover {
+            background: rgba(0, 133, 62, 0.1);
+            transform: translateX(5px);
+            border-left: 4px solid #00853E;
+        }
+
+        .notification-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+        }
+
+        .notification-content h6 {
+            margin: 0;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 1.1rem;
+        }
+
+        .notification-content p {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--text-light);
+        }
+
+        @media (max-width: 768px) {
+            .menu-bar {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .quick-stats {
+                justify-content: center;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Barre de Menu Ultra-Compacte pour Gestionnaire */
+        .menu-bar-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 0;
+            margin: 0;
+            padding: 1.2rem 1.5rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            border-bottom: 2px solid rgba(0, 133, 62, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+        }
+
+        .menu-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 0;
+            justify-content: flex-start;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .menu-bar-item {
+            position: relative;
+        }
+
+        .menu-bar-btn {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            border: none;
+            color: white;
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            position: relative;
+            z-index: 1001;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .menu-bar-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 133, 62, 0.3);
+            color: white;
+        }
+
+        .menu-bar-btn i {
+            font-size: 1rem;
+        }
+
+        .dropdown-menu {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 133, 62, 0.2);
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 133, 62, 0.2);
+            padding: 0.5rem;
+            min-width: 250px;
+        }
+
+        .dropdown-item {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: #1F2937;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .dropdown-item i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .menu-bar {
+                gap: 0.2rem;
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 0.25rem;
+            }
+            
+            .menu-bar-btn {
+                padding: 0.4rem 0.6rem;
+                font-size: 0.75rem;
+                flex-shrink: 0;
+            }
+            
+            .menu-bar-btn span {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .menu-bar-container {
+                padding: 0.3rem;
+            }
+            
+            .menu-bar {
+                gap: 0.15rem;
+                overflow-x: auto;
+                padding-bottom: 0.2rem;
+            }
+            
+            .menu-bar-btn {
+                padding: 0.3rem 0.4rem;
+                font-size: 0.7rem;
+                flex-shrink: 0;
+            }
+            
+            .menu-bar-btn span {
+                display: none;
+            }
+            
+            .menu-bar-btn i {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating elements -->
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <svg class="logo-svg" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Cercle de fond -->
+                    <rect width="48" height="48" rx="12" fill="#00853E"/>
+                    
+                    <!-- Livre ouvert -->
+                    <path d="M8 16h32v16H8z" fill="#FFD700"/>
+                    <path d="M8 16l16 8 16-8" stroke="#00853E" stroke-width="2" fill="none"/>
+                    <path d="M16 20l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M20 24l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    
+                    <!-- Étoile de connaissance -->
+                    <path d="M24 8l2.5 4 4 2.5-2.5 4-2.5 2.5-2.5-4-4-2.5 4-2.5z" fill="#FFD700"/>
+                    
+                    <!-- Points de graduation -->
+                    <circle cx="32" cy="28" r="2" fill="#FFD700"/>
+                    <circle cx="16" cy="28" r="2" fill="#FFD700"/>
+                    
+                    <!-- Ligne de progression -->
+                    <path d="M12 36h24" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="24" cy="36" r="3" fill="#FFD700"/>
+                </svg>
+                <span class="logo-text">SEN'ÉCOLE</span>
+            </a>
+            <div class="d-flex align-items-center">
+                <a href="/" class="btn btn-outline-light btn-sm me-3">
+                    <i class="bi bi-arrow-left me-1"></i>Retour à l'accueil
+                </a>
+                <span class="me-3 text-muted">Connecté en tant que Gestionnaire</span>
+                <a href="/deconnexion_unifiee/" class="btn btn-danger btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Barre de Menu Ultra-Compacte pour Gestionnaire -->
+    <div class="menu-bar-container">
+        <div class="menu-bar">
+            <!-- Fournitures -->
+            <div class="menu-bar-item">
+                <button class="menu-bar-btn" type="button" onclick="showFeatures('fournitures')">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Fournitures</span>
+                </button>
+            </div>
+
+            <!-- Immobilier -->
+            <div class="menu-bar-item">
+                <button class="menu-bar-btn" type="button" onclick="showFeatures('immobilier')">
+                    <i class="bi bi-building"></i>
+                    <span>Immobilier</span>
+                </button>
+            </div>
+
+            <!-- Sécurité -->
+            <div class="menu-bar-item">
+                <button class="menu-bar-btn" type="button" onclick="showFeatures('securite')">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Sécurité</span>
+                </button>
+            </div>
+
+            <!-- Équipements Spécialisés -->
+            <div class="menu-bar-item">
+                <button class="menu-bar-btn" type="button" onclick="showFeatures('equipements')">
+                    <i class="bi bi-laptop"></i>
+                    <span>Équipements</span>
+                </button>
+            </div>
+
+            <!-- Rapports Techniques -->
+            <div class="menu-bar-item">
+                <button class="menu-bar-btn" type="button" onclick="showFeatures('rapports')">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>Rapports</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid py-4">
+        <!-- Header du Dashboard -->
+        <div class="dashboard-header">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-5 fw-bold mb-2">
+                            <i class="bi bi-person-gear me-3"></i>
+                            Dashboard Gestionnaire
+                        </h1>
+                        <p class="lead mb-0 opacity-75">Gestion opérationnelle et services de l'établissement</p>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="quick-stats">
+                            <div class="stat-card">
+                                <span class="stat-number">156</span>
+                                <span class="stat-label">Fournitures</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-number">8</span>
+                                <span class="stat-label">Techniciens</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-number">45</span>
+                                <span class="stat-label">Équipements</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Section d'accueil -->
+        <div class="container-fluid" id="welcome-section">
+            <div class="row">
+                <div class="col-12">
+                    <div class="alert alert-success text-center" style="padding: 2rem; font-size: 1.1rem;">
+                        <h3><i class="bi bi-info-circle me-3"></i>Bienvenue sur le Dashboard Gestionnaire</h3>
+                        <p class="mb-0 mt-3">Utilisez les menus ci-dessus pour accéder aux différentes fonctionnalités de gestion de l'établissement.</p>
+                </div>
+                </div>
+                </div>
+                </div>
+
+
+
+        <!-- Section Fournitures -->
+        <div class="container-fluid" id="fournitures-section" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h3 class="mb-4"><i class="bi bi-box-seam me-2"></i>Gestion des Fournitures</h3>
+                    <div class="row">
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-box text-success" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Gérer Fournitures</h5>
+                                    <p class="card-text">Inventairez et gérez les fournitures</p>
+                                    <a href="{% url 'gerer_fournitures' %}" class="btn btn-success">Accéder</a>
+                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-plus-circle text-success" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Ajouter Fourniture</h5>
+                                    <p class="card-text">Enregistrez de nouvelles fournitures</p>
+                                    <a href="{% url 'ajouter_fourniture_form' %}" class="btn btn-success">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-clipboard-check text-success" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Inventaire</h5>
+                                    <p class="card-text">Consultez l'inventaire des stocks</p>
+                                    <a href="{% url 'inventaire_fournitures' %}" class="btn btn-success">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+        <!-- Section Immobilier -->
+        <div class="container-fluid" id="immobilier-section" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h3 class="mb-4"><i class="bi bi-building me-2"></i>Gestion Immobilière</h3>
+                    <div class="row">
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-door-open text-info" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Gérer Locaux</h5>
+                                    <p class="card-text">Gérez les salles et espaces de l'établissement</p>
+                                    <a href="{% url 'gerer_locaux' %}" class="btn btn-info">Accéder</a>
+                </div>
+                            </div>
+                        </div>
+                       
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-hammer text-info" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Planifier Travaux</h5>
+                                    <p class="card-text">Organisez les travaux d'amélioration</p>
+                                    <a href="{% url 'planifier_travaux' %}" class="btn btn-info">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                           
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+            </div>
+
+        <!-- Section Sécurité -->
+        <div class="container-fluid" id="securite-section" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h3 class="mb-4"><i class="bi bi-shield-check me-2"></i>Sécurité et Hygiène</h3>
+                    <div class="row">
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-shield-lock text-warning" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Gérer Sécurité</h5>
+                                    <p class="card-text">Contrôlez les systèmes de sécurité</p>
+                                    <a href="{% url 'gerer_securite' %}" class="btn btn-warning">Accéder</a>
+                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-key text-warning" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Contrôle Accès</h5>
+                                    <p class="card-text">Gérez les accès aux locaux</p>
+                                    <a href="{% url 'controle_acces' %}" class="btn btn-warning">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-droplet text-warning" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Hygiène</h5>
+                                    <p class="card-text">Surveillez les standards d'hygiène</p>
+                                    <a href="{% url 'gerer_hygiene' %}" class="btn btn-warning">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-plus-circle text-warning" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Ajouter Système</h5>
+                                    <p class="card-text">Enregistrez de nouveaux systèmes de sécurité</p>
+                                    <a href="{% url 'ajouter_systeme_securite_form' %}" class="btn btn-warning">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-key-fill text-warning" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Ajouter Contrôle Accès</h5>
+                                    <p class="card-text">Enregistrez de nouveaux contrôles d'accès</p>
+                                    <a href="{% url 'ajouter_controle_acces_form' %}" class="btn btn-warning">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-shield-plus text-warning" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Ajouter Contrôle Hygiène</h5>
+                                    <p class="card-text">Enregistrez de nouveaux contrôles d'hygiène</p>
+                                    <a href="{% url 'ajouter_controle_hygiene_form' %}" class="btn btn-warning">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+        <!-- Section Équipements Spécialisés -->
+        <div class="container-fluid" id="equipements-section" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h3 class="mb-4"><i class="bi bi-laptop me-2"></i>Gestion des Équipements Spécialisés</h3>
+                    <div class="row">
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-pc-display text-primary" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Matériel Informatique</h5>
+                                    <p class="card-text">Ordinateurs, projecteurs, tableaux interactifs</p>
+                                    <a href="{% url 'gerer_materiel_informatique' %}" class="btn btn-primary">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-flask text-success" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Équipements Laboratoires</h5>
+                                    <p class="card-text">Équipements scientifiques, sécurité labo</p>
+                                    <a href="{% url 'gerer_equipements_laboratoires' %}" class="btn btn-success">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-trophy text-warning" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Équipements Sportifs</h5>
+                                    <p class="card-text">Matériel sport, maintenance terrain</p>
+                                    <a href="{% url 'gerer_equipements_sportifs' %}" class="btn btn-warning">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-camera-video text-danger" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Équipements de Sécurité</h5>
+                                    <p class="card-text">Caméras, alarmes, extincteurs</p>
+                                    <a href="{% url 'gerer_equipements_securite' %}" class="btn btn-danger">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Rapports Techniques -->
+        <div class="container-fluid" id="rapports-section" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h3 class="mb-4"><i class="bi bi-graph-up-arrow me-2"></i>Rapports Techniques</h3>
+                    <div class="row">
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-bar-chart text-danger" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Rapports Maintenance</h5>
+                                    <p class="card-text">Générez des rapports de maintenance</p>
+                                    <a href="{% url 'rapports_maintenance' %}" class="btn btn-danger">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-file-earmark-text text-danger" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Rapports Fournitures</h5>
+                                    <p class="card-text">Consultez les rapports d'inventaire</p>
+                                    <a href="{% url 'rapports_fournitures' %}" class="btn btn-danger">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="bi bi-download text-danger" style="font-size: 3rem;"></i>
+                                    <h5 class="card-title mt-3">Exports</h5>
+                                    <p class="card-text">Exportez les rapports techniques</p>
+                                    <a href="{% url 'exports_techniques' %}" class="btn btn-danger">Accéder</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+        <!-- Section Notifications -->
+        <div class="notifications-section">
+            <h4 class="mb-4">
+                <i class="bi bi-bell me-2"></i>
+                Notifications Récentes
+            </h4>
+            <div class="notification-item">
+                <div class="notification-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <div class="notification-content">
+                    <h6>Commande Fournitures</h6>
+                    <p>Commande de fournitures de bureau validée et en cours de livraison</p>
+                </div>
+            </div>
+            <div class="notification-item">
+                <div class="notification-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="notification-content">
+                    <h6>Contrôle Sécurité</h6>
+                    <p>Vérification des systèmes de sécurité programmée pour cette semaine</p>
+                </div>
+            </div>
+            <div class="notification-item">
+                <div class="notification-icon">
+                    <i class="bi bi-laptop"></i>
+                </div>
+                <div class="notification-content">
+                    <h6>Maintenance Équipements</h6>
+                    <p>Maintenance préventive des ordinateurs de la salle informatique prévue</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialisation AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+
+        // Animation des statistiques
+        function animateStats() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.textContent);
+                let current = 0;
+                const increment = target / 50;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    stat.textContent = Math.floor(current);
+                }, 50);
+            });
+        }
+
+
+        // Fonction pour afficher les fonctionnalités selon le menu sélectionné
+        function showFeatures(section) {
+            // Masquer toutes les sections
+            const allSections = document.querySelectorAll('[id$="-section"]');
+            allSections.forEach(sectionElement => {
+                sectionElement.style.display = 'none';
+            });
+
+            // Afficher la section correspondante
+            const targetSection = document.getElementById(section + '-section');
+            if (targetSection) {
+                targetSection.style.display = 'block';
+                // Scroll vers la section
+                targetSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Lancer l'animation au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            animateStats();
+        });
+
+    </script>
+</body>
+</html>

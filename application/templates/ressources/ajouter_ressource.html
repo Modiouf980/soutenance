@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ajouter une Ressource - SEN'ÉCOLE</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+        }
+        
+        .form-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 15px 30px rgba(0, 133, 62, 0.2);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+        
+        .btn-modern {
+            background: linear-gradient(135deg, #00853E, #00A651);
+            border: none;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 133, 62, 0.3);
+            color: white;
+        }
+        
+        .btn-outline-modern {
+            border: 2px solid #00853E;
+            color: #00853E;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-modern:hover {
+            background: #00853E;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #00853E;
+            box-shadow: 0 0 0 0.2rem rgba(0, 133, 62, 0.25);
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-title {
+            color: #00853E;
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: none;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed #00853E;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            background: rgba(0, 133, 62, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .file-upload-area:hover {
+            background: rgba(0, 133, 62, 0.1);
+            border-color: #00A651;
+        }
+        
+        .file-upload-area.dragover {
+            background: rgba(0, 133, 62, 0.15);
+            border-color: #00A651;
+        }
+        
+        .categorie-card {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .categorie-card:hover {
+            border-color: #00853E;
+            background: rgba(0, 133, 62, 0.05);
+        }
+        
+        .categorie-card.selected {
+            border-color: #00853E;
+            background: rgba(0, 133, 62, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="form-container">
+                    <div class="text-center mb-4">
+                        <h1 class="page-title">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            Ajouter une Ressource
+                        </h1>
+                        <p class="text-muted">Partagez vos ressources pédagogiques avec la communauté</p>
+                    </div>
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                <i class="bi bi-{% if message.tags == 'success' %}check-circle{% else %}exclamation-triangle{% endif %} me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Titre de la ressource -->
+                        <div class="mb-4">
+                            <label for="titre" class="form-label">
+                                <i class="bi bi-book me-1"></i>Titre de la ressource
+                            </label>
+                            <input type="text" class="form-control" id="titre" name="titre" required placeholder="Ex: Cours de Mathématiques - Algèbre">
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-chat-text me-1"></i>Description
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="4" required placeholder="Décrivez le contenu de votre ressource..."></textarea>
+                        </div>
+                        
+                        <!-- Catégorie -->
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-folder me-1"></i>Catégorie
+                            </label>
+                            <div class="row">
+                                {% for categorie in categories %}
+                                    <div class="col-md-6 mb-2">
+                                        <div class="categorie-card" data-categorie="{{ forloop.counter0 }}">
+                                            <div class="d-flex align-items-center">
+                                                <div class="me-3">
+                                                    <i class="{{ categorie.icone }}" style="color: {{ categorie.couleur }}; font-size: 1.5rem;"></i>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1">{{ categorie.nom }}</h6>
+                                                    <small class="text-muted">{{ categorie.description }}</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <input type="hidden" id="categorie" name="categorie" required>
+                        </div>
+                        
+                        <!-- Matière et Niveau -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="matiere" class="form-label">
+                                    <i class="bi bi-bookmark me-1"></i>Matière (optionnel)
+                                </label>
+                                <select class="form-select" id="matiere" name="matiere">
+                                    <option value="">Sélectionner une matière...</option>
+                                    {% for matiere in matieres %}
+                                        <option value="{{ matiere.id }}">{{ matiere.nom }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="niveau" class="form-label">
+                                    <i class="bi bi-mortarboard me-1"></i>Niveau
+                                </label>
+                                <select class="form-select" id="niveau" name="niveau">
+                                    <option value="tous">Tous les niveaux</option>
+                                    <option value="6eme">6ème</option>
+                                    <option value="5eme">5ème</option>
+                                    <option value="4eme">4ème</option>
+                                    <option value="3eme">3ème</option>
+                                    <option value="2nde">2nde</option>
+                                    <option value="1ere">1ère</option>
+                                    <option value="terminale">Terminale</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Mots-clés -->
+                        <div class="mb-4">
+                            <label for="mots_cles" class="form-label">
+                                <i class="bi bi-tags me-1"></i>Mots-clés
+                            </label>
+                            <input type="text" class="form-control" id="mots_cles" name="mots_cles" placeholder="Ex: algèbre, équations, mathématiques (séparés par des virgules)">
+                            <div class="form-text">Séparez les mots-clés par des virgules pour faciliter la recherche</div>
+                        </div>
+                        
+                        <!-- Upload de fichier -->
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-cloud-upload me-1"></i>Fichier
+                            </label>
+                            <div class="file-upload-area" id="file-upload-area">
+                                <i class="bi bi-cloud-upload display-4 text-primary mb-3"></i>
+                                <h5>Glissez-déposez votre fichier ici</h5>
+                                <p class="text-muted">ou cliquez pour sélectionner un fichier</p>
+                                <input type="file" class="form-control d-none" id="fichier" name="fichier" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png" required>
+                                <div id="file-info" class="mt-3" style="display: none;">
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-file-earmark me-2"></i>
+                                        <span id="file-name"></span>
+                                        <span class="badge bg-primary ms-2" id="file-size"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Options de partage -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="partage_public" name="partage_public">
+                                <label class="form-check-label" for="partage_public">
+                                    <i class="bi bi-globe me-1"></i>Partager publiquement
+                                </label>
+                                <div class="form-text">Permettre à tous les professeurs de voir et télécharger cette ressource</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Boutons -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'bibliotheque_ressources' %}" class="btn btn-outline-modern">
+                                <i class="bi bi-arrow-left me-1"></i>Retour
+                            </a>
+                            <button type="submit" class="btn btn-modern">
+                                <i class="bi bi-check-circle me-1"></i>Ajouter la Ressource
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sélection de catégorie
+        document.querySelectorAll('.categorie-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // Désélectionner les autres cartes
+                document.querySelectorAll('.categorie-card').forEach(c => c.classList.remove('selected'));
+                // Sélectionner cette carte
+                this.classList.add('selected');
+                // Mettre à jour le champ caché
+                document.getElementById('categorie').value = this.dataset.categorie;
+            });
+        });
+        
+        // Upload de fichier
+        const fileUploadArea = document.getElementById('file-upload-area');
+        const fileInput = document.getElementById('fichier');
+        const fileInfo = document.getElementById('file-info');
+        const fileName = document.getElementById('file-name');
+        const fileSize = document.getElementById('file-size');
+        
+        fileUploadArea.addEventListener('click', () => fileInput.click());
+        
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+        
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+        
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                updateFileInfo(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                updateFileInfo(e.target.files[0]);
+            }
+        });
+        
+        function updateFileInfo(file) {
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.style.display = 'block';
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Validation du formulaire
+        (function() {
+            'use strict';
+            window.addEventListener('load', function() {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+    </script>
+</body>
+</html>

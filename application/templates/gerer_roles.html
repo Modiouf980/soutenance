@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des {{ role_display }}s{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-badge-fill text-primary me-2"></i>
+                        Gestion des {{ role_display }}s
+                    </h4>
+                    <div>
+                        <a href="{% url 'ajouter_utilisateur_role' %}?role={{ role_type }}" class="btn btn-success">
+                            <i class="bi bi-person-plus"></i> Ajouter un {{ role_display }}
+                        </a>
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Retour
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Prénom</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Date de création</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if role_type == 'proviseur' %}
+                                    {% for proviseur in proviseurs %}
+                                    <tr>
+                                        <td>{{ proviseur.nom }}</td>
+                                        <td>{{ proviseur.prenom }}</td>
+                                        <td>{{ proviseur.email }}</td>
+                                        <td>{{ proviseur.telephone|default:"-" }}</td>
+                                        <td>{{ proviseur.user.date_joined|date:"d/m/Y" }}</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'modifier_utilisateur_role' proviseur.user.id 'proviseur' %}" class="btn btn-warning btn-sm">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{ proviseur.user.id }}">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            Aucun {{ role_display }} trouvé
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% elif role_type == 'censeur' %}
+                                    {% for censeur in censeurs %}
+                                    <tr>
+                                        <td>{{ censeur.nom }}</td>
+                                        <td>{{ censeur.prenom }}</td>
+                                        <td>{{ censeur.email }}</td>
+                                        <td>{{ censeur.telephone|default:"-" }}</td>
+                                        <td>{{ censeur.user.date_joined|date:"d/m/Y" }}</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'modifier_utilisateur_role' censeur.user.id 'censeur' %}" class="btn btn-warning btn-sm">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{ censeur.user.id }}">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            Aucun {{ role_display }} trouvé
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% elif role_type == 'secretaire_general' %}
+                                    {% for secretaire in secretaires_generaux %}
+                                    <tr>
+                                        <td>{{ secretaire.nom }}</td>
+                                        <td>{{ secretaire.prenom }}</td>
+                                        <td>{{ secretaire.email }}</td>
+                                        <td>{{ secretaire.telephone|default:"-" }}</td>
+                                        <td>{{ secretaire.user.date_joined|date:"d/m/Y" }}</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'modifier_utilisateur_role' secretaire.user.id 'secretaire_general' %}" class="btn btn-warning btn-sm">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{ secretaire.user.id }}">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            Aucun {{ role_display }} trouvé
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% elif role_type == 'comptable' %}
+                                    {% for comptable in comptables %}
+                                    <tr>
+                                        <td>{{ comptable.nom }}</td>
+                                        <td>{{ comptable.prenom }}</td>
+                                        <td>{{ comptable.email }}</td>
+                                        <td>{{ comptable.telephone|default:"-" }}</td>
+                                        <td>{{ comptable.user.date_joined|date:"d/m/Y" }}</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'modifier_utilisateur_role' comptable.user.id 'comptable' %}" class="btn btn-warning btn-sm">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{ comptable.user.id }}">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">
+                                            Aucun {{ role_display }} trouvé
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% elif role_type == 'admin' %}
+                                    {% if role_display == 'Gestionnaire' %}
+                                        {% for gestionnaire in gestionnaires %}
+                                        <tr>
+                                            <td>{{ gestionnaire.user.first_name }}</td>
+                                            <td>{{ gestionnaire.user.last_name }}</td>
+                                            <td>{{ gestionnaire.user.email }}</td>
+                                            <td>-</td>
+                                            <td>{{ gestionnaire.user.date_joined|date:"d/m/Y" }}</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="{% url 'modifier_utilisateur_role' gestionnaire.user.id 'admin' %}" class="btn btn-warning btn-sm">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{ gestionnaire.user.id }}">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted">
+                                                Aucun {{ role_display }} trouvé
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% elif role_display == 'Bibliothécaire' %}
+                                        {% for bibliothecaire in bibliothecaires %}
+                                        <tr>
+                                            <td>{{ bibliothecaire.user.first_name }}</td>
+                                            <td>{{ bibliothecaire.user.last_name }}</td>
+                                            <td>{{ bibliothecaire.user.email }}</td>
+                                            <td>-</td>
+                                            <td>{{ bibliothecaire.user.date_joined|date:"d/m/Y" }}</td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="{% url 'modifier_utilisateur_role' bibliothecaire.user.id 'admin' %}" class="btn btn-warning btn-sm">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal{{ bibliothecaire.user.id }}">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted">
+                                                Aucun {{ role_display }} trouvé
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% endif %}
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals de suppression -->
+{% if role_type == 'proviseur' %}
+    {% for proviseur in proviseurs %}
+    <div class="modal fade" id="deleteModal{{ proviseur.user.id }}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Êtes-vous sûr de vouloir supprimer {{ proviseur.prenom }} {{ proviseur.nom }} ?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <form method="post" action="{% url 'supprimer_utilisateur_role' proviseur.user.id 'proviseur' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% elif role_type == 'censeur' %}
+    {% for censeur in censeurs %}
+    <div class="modal fade" id="deleteModal{{ censeur.user.id }}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Êtes-vous sûr de vouloir supprimer {{ censeur.prenom }} {{ censeur.nom }} ?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <form method="post" action="{% url 'supprimer_utilisateur_role' censeur.user.id 'censeur' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% elif role_type == 'secretaire_general' %}
+    {% for secretaire in secretaires_generaux %}
+    <div class="modal fade" id="deleteModal{{ secretaire.user.id }}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Êtes-vous sûr de vouloir supprimer {{ secretaire.prenom }} {{ secretaire.nom }} ?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <form method="post" action="{% url 'supprimer_utilisateur_role' secretaire.user.id 'secretaire_general' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% elif role_type == 'comptable' %}
+    {% for comptable in comptables %}
+    <div class="modal fade" id="deleteModal{{ comptable.user.id }}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    Êtes-vous sûr de vouloir supprimer {{ comptable.prenom }} {{ comptable.nom }} ?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <form method="post" action="{% url 'supprimer_utilisateur_role' comptable.user.id 'comptable' %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Supprimer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% elif role_type == 'admin' %}
+    {% if role_display == 'Gestionnaire' %}
+        {% for gestionnaire in gestionnaires %}
+        <div class="modal fade" id="deleteModal{{ gestionnaire.user.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmer la suppression</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        Êtes-vous sûr de vouloir supprimer {{ gestionnaire.user.first_name }} {{ gestionnaire.user.last_name }} ?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <form method="post" action="{% url 'supprimer_utilisateur_role' gestionnaire.user.id 'admin' %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% elif role_display == 'Bibliothécaire' %}
+        {% for bibliothecaire in bibliothecaires %}
+        <div class="modal fade" id="deleteModal{{ bibliothecaire.user.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirmer la suppression</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        Êtes-vous sûr de vouloir supprimer {{ bibliothecaire.user.first_name }} {{ bibliothecaire.user.last_name }} ?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <form method="post" action="{% url 'supprimer_utilisateur_role' bibliothecaire.user.id 'admin' %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+{% endif %}
+{% endblock %}

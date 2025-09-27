@@ -1,0 +1,210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion Comptable</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .login-main {
+            display: flex;
+            align-items: stretch;
+            justify-content: center;
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255,255,255,0.99);
+            border-radius: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .login-image {
+            background: #00853E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 320px;
+            max-width: 380px;
+            padding: 2.5rem 1.5rem;
+        }
+        .login-image img {
+            width: 220px;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 50%;
+            box-shadow: 0 4px 32px rgba(0,133,62,0.3);
+            border: 6px solid #fff;
+        }
+        .login-form {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2.5rem 2.5rem 2rem 2.5rem;
+        }
+        .login-logo {
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: #00853E;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .login-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        .login-subtitle {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+        .form-control {
+            border: 2px solid #e9ecef;
+            border-radius: 0.75rem;
+            padding: 0.875rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        .form-control:focus {
+            border-color: #00853E;
+            box-shadow: 0 0 0 0.2rem rgba(0,133,62,0.25);
+        }
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        .login-btn {
+            background: linear-gradient(135deg, #00853E 0%, #00a854 100%);
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0.875rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,133,62,0.3);
+            background: linear-gradient(135deg, #00a854 0%, #00853E 100%);
+        }
+        .login-links {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        .login-links a {
+            color: #00853E;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .login-links a:hover {
+            color: #00a854;
+        }
+        .alert {
+            border-radius: 0.75rem;
+            border: none;
+            margin-bottom: 1.5rem;
+        }
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .alert-success {
+            background-color: #d1edff;
+            color: #0c5460;
+        }
+        @media (max-width: 768px) {
+            .login-main {
+                flex-direction: column;
+                margin: 1rem;
+            }
+            .login-image {
+                min-width: auto;
+                max-width: none;
+                padding: 2rem 1.5rem;
+            }
+            .login-image img {
+                width: 150px;
+                height: 150px;
+            }
+            .login-form {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-main">
+        <div class="login-image">
+            <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=400&h=400&q=80" alt="Comptabilité" title="Comptable">
+        </div>
+        <div class="login-form">
+            <div class="login-logo">
+                <!-- Logo École Sénégalaise -->
+                <svg width="64" height="64" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 2px 8px rgba(0,133,62,0.3));">
+                    <!-- Cercle extérieur -->
+                    <circle cx="24" cy="24" r="22" fill="#fff" stroke="#00853E" stroke-width="2"/>
+                    <!-- Livre ouvert -->
+                    <path d="M12 18h24v12H12z" fill="#00853E"/>
+                    <path d="M12 18l12 6 12-6" stroke="#fff" stroke-width="1" fill="none"/>
+                    <!-- Plume stylo -->
+                    <path d="M20 22l8 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Étoile (symbole de l'éducation) -->
+                    <path d="M22 14l1.5 2.5 2.5 1.5-1.5 2.5-2.5 1.5-1.5-2.5-2.5-1.5 2.5-1.5z" fill="#00853E"/>
+                    <!-- Feuilles (symbole de croissance) -->
+                    <path d="M32 28c0 0-2 2-4 2s-4-2-4-2" stroke="#00853E" stroke-width="1.5" fill="none"/>
+                    <path d="M16 28c0 0 2 2 4 2s4-2 4-2" stroke="#00853E" stroke-width="1.5" fill="none"/>
+                </svg>
+                <span style="font-family:'Montserrat','Segoe UI',Arial,sans-serif;font-weight:900;font-size:1.7rem;letter-spacing:2px;color:#00853E;">SEN'ÉCOLE</span>
+            </div>
+            <div class="login-title">Connexion Comptable</div>
+            <div class="login-subtitle">Accédez à votre espace comptable<br><span style="font-size:0.95em;color:#198754;">Connectez-vous pour gérer les finances de l'établissement</span></div>
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post" autocomplete="off">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" required placeholder="votre.email@exemple.com">
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Mot de passe</label>
+                    <input type="password" class="form-control" id="password" name="password" required placeholder="Votre mot de passe">
+                </div>
+                <button type="submit" class="btn login-btn">Se connecter</button>
+            </form>
+            
+            <div class="login-links">
+                <a href="{% url 'inscription_comptable' %}" class="btn btn-outline-success btn-sm">Pas encore inscrit ? S'inscrire</a>
+                <br><br>
+                <a href="{% url 'connexion_unifiee' %}" class="btn btn-outline-secondary btn-sm">Retour à la connexion générale</a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

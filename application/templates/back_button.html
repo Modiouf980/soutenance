@@ -1,0 +1,43 @@
+{% load static %}
+
+<!-- Composant Bouton de Retour Réutilisable -->
+<div class="back-button-container mb-3">
+  <button onclick="goBack()" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-arrow-left me-2"></i>
+    Retour à la page précédente
+  </button>
+</div>
+
+<script>
+function goBack() {
+  // Vérifier s'il y a une page précédente dans l'historique
+  if (document.referrer && document.referrer !== window.location.href) {
+    window.history.back();
+  } else {
+    // Si pas de page précédente, rediriger vers le dashboard admin
+    window.location.href = "{% url 'admin_dashboard' %}";
+  }
+}
+</script>
+
+<style>
+.back-button-container {
+  position: relative;
+  z-index: 100;
+}
+
+.back-button-container .btn {
+  transition: all 0.3s ease;
+  border-radius: 0.5rem;
+  font-weight: 500;
+}
+
+.back-button-container .btn:hover {
+  transform: translateX(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.back-button-container .btn i {
+  font-size: 0.9rem;
+}
+</style> 

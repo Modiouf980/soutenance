@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard Censeur - SEN'ÉCOLE</title>
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" as="style">
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" as="style">
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" as="style">
+    
+    <!-- Load critical CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Defer non-critical resources -->
+    <link rel="preload" href="https://unpkg.com/aos@2.3.1/dist/aos.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet"></noscript>
+    
+    <!-- Critical CSS Inline for faster FCP -->
+    <style>
+        /* Critical above-the-fold styles */
+        body{min-height:100vh;background:linear-gradient(135deg,#00853E 0%,#006633 100%) no-repeat center center fixed;font-family:'Montserrat','Segoe UI','Arial',sans-serif;position:relative;overflow-x:hidden}
+        .navbar{position:sticky;top:0;z-index:1000;background:rgba(255,255,255,0.95)!important;box-shadow:0 8px 32px rgba(0,133,62,0.1),0 4px 16px rgba(0,0,0,0.05);backdrop-filter:blur(20px);padding-bottom:0;border-bottom:1px solid rgba(255,255,255,0.2);transition:all 0.4s ease}
+        .navbar-brand{font-family:'Montserrat',sans-serif;font-weight:900;font-size:2rem;background:linear-gradient(135deg,#00853E 0%,#FFD700 50%,#FF6B35 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:flex;align-items:center;gap:15px;transition:all 0.4s ease;position:relative}
+        .menu-bar-container{background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);border-radius:0;margin:0;padding:0.75rem 1rem;box-shadow:0 2px 15px rgba(0,0,0,0.1);border-bottom:2px solid rgba(0,133,62,0.2);position:sticky;top:0;z-index:1000;width:100%}
+        .menu-bar{display:flex;flex-wrap:wrap;gap:0.5rem;padding:0;justify-content:flex-start;max-width:100%;overflow-x:auto}
+        .menu-bar-btn{background:linear-gradient(135deg,#00853E 0%,#006633 100%);border:none;color:white;padding:0.6rem 1rem;border-radius:0.5rem;font-weight:600;font-size:0.9rem;transition:all 0.3s ease;display:flex;align-items:center;gap:0.4rem;box-shadow:0 2px 4px rgba(0,0,0,0.1);cursor:pointer;position:relative;z-index:1001;text-decoration:none;white-space:nowrap}
+        .container-fluid{width:100%;padding-right:15px;padding-left:15px;margin-right:auto;margin-left:auto}
+        .py-4{padding-top:1.5rem!important;padding-bottom:1.5rem!important}
+        .menu-section{background:rgba(255,255,255,0.05);border-radius:1rem;padding:2rem;margin-bottom:2rem;border:1px solid rgba(0,133,62,0.1)}
+        .section-title{color:#1F2937;font-weight:700;font-size:1.5rem;border-bottom:2px solid rgba(0,133,62,0.2);padding-bottom:0.5rem;margin-bottom:1.5rem}
+        .row{display:flex;flex-wrap:wrap;margin-right:-15px;margin-left:-15px}
+        .col-md-6{flex:0 0 50%;max-width:50%}
+        .col-lg-4{flex:0 0 33.333333%;max-width:33.333333%}
+        .col-xl-3{flex:0 0 25%;max-width:25%}
+        .g-4{gap:1.5rem!important}
+        .fonctionnalite-card{transition:transform 0.3s ease,box-shadow 0.3s ease;border-radius:1rem;background:linear-gradient(135deg,rgba(255,255,255,0.9) 0%,rgba(255,255,255,0.7) 100%);backdrop-filter:blur(10px);will-change:transform}
+        .card{position:relative;display:flex;flex-direction:column;min-width:0;word-wrap:break-word;background-color:#fff;background-clip:border-box;border:1px solid rgba(0,0,0,.125);border-radius:0.25rem}
+        .h-100{height:100%!important}
+        .shadow-sm{box-shadow:0 0.125rem 0.25rem rgba(0,0,0,0.075)!important}
+        .border-0{border:0!important}
+        .card-body{flex:1 1 auto;padding:1rem}
+        .text-center{text-align:center!important}
+        .p-4{padding:1.5rem!important}
+        .mb-3{margin-bottom:1rem!important}
+        .card-title{font-weight:600;color:#1F2937;font-size:1.1rem}
+        .btn{display:inline-block;font-weight:400;line-height:1.5;color:#212529;text-align:center;text-decoration:none;vertical-align:middle;cursor:pointer;user-select:none;background-color:transparent;border:1px solid transparent;padding:0.375rem 0.75rem;font-size:0.875rem;border-radius:0.25rem;transition:color 0.15s ease-in-out,background-color 0.15s ease-in-out,border-color 0.15s ease-in-out,box-shadow 0.15s ease-in-out}
+        .btn-sm{padding:0.25rem 0.5rem;font-size:0.875rem;border-radius:0.2rem}
+        .btn-primary{color:#fff;background-color:#0d6efd;border-color:#0d6efd}
+        .btn-success{color:#fff;background-color:#198754;border-color:#198754}
+        .btn-info{color:#fff;background-color:#0dcaf0;border-color:#0dcaf0}
+        .btn-warning{color:#000;background-color:#ffc107;border-color:#ffc107}
+        .btn-danger{color:#fff;background-color:#dc3545;border-color:#dc3545}
+        .btn-secondary{color:#fff;background-color:#6c757d;border-color:#6c757d}
+        .me-1{margin-right:0.25rem!important}
+        .me-2{margin-right:0.5rem!important}
+        .text-primary{color:#0d6efd!important}
+        .text-success{color:#198754!important}
+        .text-info{color:#0dcaf0!important}
+        .text-warning{color:#ffc107!important}
+        .text-danger{color:#dc3545!important}
+        .text-secondary{color:#6c757d!important}
+        .bi{display:inline-block;font-style:normal;font-variant:normal;text-rendering:auto;line-height:1;font-family:"bootstrap-icons"}
+        /* Search functionality styles */
+        .search-container{position:relative;min-width:300px}
+        .search-results{position:absolute;top:100%;left:0;right:0;background:white;border:1px solid #dee2e6;border-radius:0.375rem;box-shadow:0 0.5rem 1rem rgba(0,0,0,0.15);z-index:1050;max-height:300px;overflow-y:auto;display:none}
+        .search-result-item{padding:0.75rem 1rem;border-bottom:1px solid #f8f9fa;cursor:pointer;transition:background-color 0.15s ease-in-out}
+        .search-result-item:hover{background-color:#f8f9fa}
+        .search-result-item:last-child{border-bottom:none}
+        .search-result-title{font-weight:600;color:#1f2937;margin-bottom:0.25rem}
+        .search-result-desc{font-size:0.875rem;color:#6b7280;margin:0}
+        
+        /* Notification styles */
+        .notification-container{position:relative}
+        .notification-dropdown{min-width:350px;max-height:400px;overflow-y:auto}
+        .notification-item{padding:0.75rem 1rem;border-bottom:1px solid #f8f9fa}
+        .notification-item:last-child{border-bottom:none}
+        .notification-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-right:0.75rem;flex-shrink:0}
+        .notification-content{flex:1}
+        .notification-content h6{font-size:0.875rem;font-weight:600;margin-bottom:0.25rem}
+        .notification-content p{font-size:0.8rem;color:#6b7280;margin-bottom:0.25rem}
+        .notification-content small{font-size:0.75rem;color:#9ca3af}
+        
+        @media (max-width:768px){.col-md-6{flex:0 0 100%;max-width:100%}.menu-bar{gap:0.2rem;justify-content:flex-start;overflow-x:auto;padding-bottom:0.25rem}.menu-bar-btn{padding:0.4rem 0.6rem;font-size:0.75rem;flex-shrink:0}.menu-bar-btn span{display:none}.search-container{min-width:200px}.notification-dropdown{min-width:280px}}
+        @media (max-width:576px){.col-lg-4,.col-xl-3{flex:0 0 100%;max-width:100%}.menu-bar-container{padding:0.3rem}.menu-bar{gap:0.15rem;overflow-x:auto;padding-bottom:0.2rem}.menu-bar-btn{padding:0.3rem 0.4rem;font-size:0.7rem;flex-shrink:0}.menu-bar-btn span{display:none}.menu-bar-btn i{font-size:0.8rem}.search-container{min-width:150px}.notification-dropdown{min-width:250px}}
+    </style>
+    
+    <!-- Non-critical CSS loaded asynchronously -->
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%) no-repeat center center fixed;
+            font-family: 'Montserrat', 'Segoe UI', 'Arial', sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Optimized background animation - reduced complexity */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: moveBackground 30s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+            will-change: transform;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 40px); }
+        }
+
+        /* Simplified floating elements - reduced from 3 to 1 for better performance */
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+            will-change: transform, opacity;
+        }
+
+        .floating-element:nth-child(1) {
+            width: 100px;
+            height: 100px;
+            top: 30%;
+            right: 10%;
+            animation-delay: 0s;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0px) scale(1); 
+                opacity: 0.6;
+            }
+            50% { 
+                transform: translateY(-20px) scale(1.05); 
+                opacity: 0.8;
+            }
+        }
+
+        /* Optimized animations with will-change for better performance */
+        @keyframes slideInFromBottom {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes gentlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.01); }
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255,255,255,0.95) !important;
+            box-shadow: 
+                0 8px 32px rgba(0, 133, 62, 0.1),
+                0 4px 16px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(20px);
+            padding-bottom: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s ease;
+        }
+
+        .navbar:hover {
+            background: rgba(255,255,255,0.98) !important;
+            box-shadow: 
+                0 12px 40px rgba(0, 133, 62, 0.15),
+                0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .navbar-brand {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 2rem;
+            background: linear-gradient(135deg, #00853E 0%, #FFD700 50%, #FF6B35 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .navbar-brand::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #00853E, #FFD700);
+            transition: width 0.4s ease;
+        }
+
+        .navbar-brand:hover::after {
+            width: 100%;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 4px 8px rgba(0, 133, 62, 0.2));
+        }
+
+        .navbar-brand .logo-svg {
+            width: 48px;
+            height: 48px;
+            filter: drop-shadow(0 4px 8px rgba(0, 133, 62, 0.3));
+            transition: transform 0.3s ease;
+            border-radius: 12px;
+        }
+
+        .navbar-brand:hover .logo-svg {
+            transform: scale(1.1) rotate(5deg);
+            filter: drop-shadow(0 6px 20px rgba(0, 133, 62, 0.4));
+        }
+
+        .navbar-brand .logo-text {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .navbar-brand:hover .logo-text {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Header ultra-moderne du dashboard */
+        .dashboard-header {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.98) 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 
+                0 15px 30px rgba(0, 133, 62, 0.12),
+                0 6px 20px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #00853E, #FFD700, #FF6B35, #10b981);
+            transform: scaleX(0);
+            transition: transform 0.6s ease;
+        }
+
+        .dashboard-header:hover::before {
+            transform: scaleX(1);
+        }
+
+        .dashboard-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            font-size: 3rem;
+            background: linear-gradient(135deg, #00853E 0%, #FFD700 50%, #FF6B35 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            text-shadow: 0 4px 8px rgba(0, 133, 62, 0.1);
+            transition: all 0.4s ease;
+        }
+
+        .dashboard-title:hover {
+            transform: scale(1.02);
+            filter: drop-shadow(0 6px 12px rgba(0, 133, 62, 0.2));
+        }
+
+        .dashboard-subtitle {
+            color: #6b7280;
+            font-size: 1.1rem;
+            margin: 0.5rem 0 0 0;
+            font-weight: 400;
+        }
+
+        .quick-stats {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #00853E, #006633);
+            color: white;
+            padding: 1.5rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 
+                0 12px 30px rgba(0, 133, 62, 0.3),
+                0 6px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .stat-item:hover::before {
+            left: 100%;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 
+                0 15px 30px rgba(0, 133, 62, 0.3),
+                0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-item i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Barre de Menu Ultra-Compacte pour Censeur */
+        .menu-bar-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 0;
+            margin: 0;
+            padding: 0.75rem 1rem;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            border-bottom: 2px solid rgba(0, 133, 62, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+        }
+
+        .menu-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0;
+            justify-content: flex-start;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .menu-bar-item {
+            position: relative;
+            z-index: 1002;
+        }
+        
+        .menu-bar-item .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 0.25rem;
+        }
+
+        .menu-bar-btn {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            border: none;
+            color: white;
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            position: relative;
+            z-index: 1001;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .menu-bar-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 133, 62, 0.4);
+            color: white;
+        }
+        
+        .menu-bar-btn:focus {
+            box-shadow: 0 0 0 0.2rem rgba(0, 133, 62, 0.25);
+            color: white;
+        }
+        
+        .menu-bar-btn[aria-expanded="true"] {
+            background: linear-gradient(135deg, #006633 0%, #004d26 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(0, 133, 62, 0.5);
+        }
+        
+        /* Optimized styles pour les cartes de fonctionnalités */
+        .fonctionnalite-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-radius: 1rem;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+            backdrop-filter: blur(10px);
+            will-change: transform;
+        }
+        
+        .fonctionnalite-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .fonctionnalite-card .card-body {
+            padding: 2rem 1.5rem;
+        }
+        
+        .fonctionnalite-card .card-title {
+            font-weight: 600;
+            color: #1F2937;
+            font-size: 1.1rem;
+        }
+        
+        .fonctionnalite-card i {
+            transition: all 0.3s ease;
+        }
+        
+        .fonctionnalite-card:hover i {
+            transform: scale(1.1);
+        }
+        
+        /* Styles pour les sections de menu */
+        .menu-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(0, 133, 62, 0.1);
+        }
+        
+        .section-title {
+            color: #1F2937;
+            font-weight: 700;
+            font-size: 1.5rem;
+            border-bottom: 2px solid rgba(0, 133, 62, 0.2);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title i {
+            color: #00853E;
+        }
+
+        .menu-bar-btn i {
+            font-size: 1.1rem;
+        }
+
+        .dropdown-menu {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 133, 62, 0.2);
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            padding: 0.5rem;
+            min-width: 200px;
+            z-index: 1050 !important;
+            display: none !important;
+            top: 100% !important;
+            left: 0 !important;
+            transform: none !important;
+        }
+        
+        .dropdown-menu.show {
+            display: block !important;
+            animation: dropdownFadeIn 0.3s ease-out;
+        }
+        
+        .dropdown.show .dropdown-menu {
+            display: block !important;
+        }
+        
+        /* Styles pour les dropdowns actifs */
+        .dropdown-menu[data-bs-popper] {
+            display: block !important;
+        }
+        
+        /* Forcer l'affichage des dropdowns Bootstrap */
+        .dropdown-menu.show,
+        .dropdown-menu[aria-labelledby],
+        .dropdown-menu[data-bs-popper] {
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            top: 100% !important;
+            left: 0 !important;
+            transform: none !important;
+        }
+        
+        /* Positionnement spécifique pour les dropdowns en bas */
+        .dropdown-menu[data-bs-popper] {
+            top: 100% !important;
+            left: 0 !important;
+            margin-top: 0.125rem !important;
+        }
+        
+        @keyframes dropdownFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-item {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: #1F2937;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .dropdown-item:hover {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .dropdown-item:focus {
+            background: linear-gradient(135deg, #00853E 0%, #006633 100%);
+            color: white;
+            outline: none;
+        }
+
+        .dropdown-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 
+                0 12px 30px rgba(0, 0, 0, 0.08),
+                0 4px 12px rgba(0, 133, 62, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 133, 62, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .feature-card:hover::before {
+            left: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 15px 30px rgba(0, 133, 62, 0.12),
+                0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #00853E, #006633);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.05);
+        }
+
+        .feature-title {
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .feature-desc {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .notifications-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 
+                0 12px 30px rgba(0, 0, 0, 0.08),
+                0 4px 12px rgba(0, 133, 62, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        .notification-item {
+            padding: 1rem;
+            border-left: 4px solid #00853E;
+            margin-bottom: 1rem;
+            background: rgba(0, 133, 62, 0.05);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .notification-item:hover {
+            background: rgba(0, 133, 62, 0.1);
+            transform: translateX(5px);
+        }
+
+        .notification-item.urgent {
+            border-left-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .menu-bar {
+                gap: 0.2rem;
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 0.25rem;
+            }
+            
+            .menu-bar-btn {
+                padding: 0.4rem 0.6rem;
+                font-size: 0.75rem;
+                flex-shrink: 0;
+            }
+            
+            .menu-bar-btn span {
+                display: none;
+            }
+            
+            .quick-stats {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .menu-bar-container {
+                padding: 0.3rem;
+            }
+            
+            .menu-bar {
+                gap: 0.15rem;
+                overflow-x: auto;
+                padding-bottom: 0.2rem;
+            }
+            
+            .menu-bar-btn {
+                padding: 0.3rem 0.4rem;
+                font-size: 0.7rem;
+                flex-shrink: 0;
+            }
+            
+            .menu-bar-btn span {
+                display: none;
+            }
+            
+            .menu-bar-btn i {
+                font-size: 0.8rem;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Optimized floating element - reduced from 3 to 1 for better performance -->
+    <div class="floating-element"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <svg class="logo-svg" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" loading="eager" fetchpriority="high">
+                    <!-- Cercle de fond -->
+                    <rect width="48" height="48" rx="12" fill="#00853E"/>
+                    
+                    <!-- Livre ouvert -->
+                    <path d="M8 16h32v16H8z" fill="#FFD700"/>
+                    <path d="M8 16l16 8 16-8" stroke="#00853E" stroke-width="2" fill="none"/>
+                    <path d="M16 20l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M20 24l8 4" stroke="#00853E" stroke-width="2" stroke-linecap="round"/>
+                    
+                    <!-- Étoile de connaissance -->
+                    <path d="M24 8l2.5 4 4 2.5-2.5 4-2.5 2.5-2.5-4-4-2.5 4-2.5z" fill="#FFD700"/>
+                    
+                    <!-- Points de graduation -->
+                    <circle cx="32" cy="28" r="2" fill="#FFD700"/>
+                    <circle cx="16" cy="28" r="2" fill="#FFD700"/>
+                    
+                    <!-- Ligne de progression -->
+                    <path d="M12 36h24" stroke="#FFD700" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="24" cy="36" r="3" fill="#FFD700"/>
+                </svg>
+                <span class="logo-text">SEN'ÉCOLE</span>
+            </a>
+            <div class="d-flex align-items-center">
+                <!-- Barre de recherche globale -->
+                <div class="search-container me-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0" id="globalSearch" placeholder="Rechercher une fonctionnalité..." onkeyup="performGlobalSearch()">
+                        <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+                
+                <!-- Notifications -->
+                <div class="notification-container me-3">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light btn-sm dropdown-toggle position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notificationBadge">
+                                3
+                            </span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end notification-dropdown">
+                            <li class="dropdown-header">
+                                <h6 class="mb-0">Notifications</h6>
+                                <small class="text-muted">3 nouvelles notifications</small>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item notification-item" href="#">
+                                    <div class="d-flex">
+                                        <div class="notification-icon bg-warning">
+                                            <i class="bi bi-exclamation-triangle"></i>
+                                        </div>
+                                        <div class="notification-content">
+                                            <h6 class="mb-1">Conseil de classe</h6>
+                                            <p class="mb-0 small">Prévu le 25 août 2024 à 14h00</p>
+                                            <small class="text-muted">Il y a 2 heures</small>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item notification-item" href="#">
+                                    <div class="d-flex">
+                                        <div class="notification-icon bg-danger">
+                                            <i class="bi bi-exclamation-triangle"></i>
+                                        </div>
+                                        <div class="notification-content">
+                                            <h6 class="mb-1">Incident disciplinaire</h6>
+                                            <p class="mb-0 small">3 élèves signalés pour comportement inapproprié</p>
+                                            <small class="text-muted">Il y a 4 heures</small>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item notification-item" href="#">
+                                    <div class="d-flex">
+                                        <div class="notification-icon bg-success">
+                                            <i class="bi bi-check-circle"></i>
+                                        </div>
+                                        <div class="notification-content">
+                                            <h6 class="mb-1">Bulletins terminés</h6>
+                                            <p class="mb-0 small">Tous les bulletins du 2ème trimestre ont été validés</p>
+                                            <small class="text-muted">Il y a 1 jour</small>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-center" href="/notifications/">Voir toutes les notifications</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <a href="/" class="btn btn-outline-light btn-sm me-3">
+                    <i class="bi bi-arrow-left me-1"></i>Retour à l'accueil
+                </a>
+                <span class="me-3 text-muted">Connecté en tant que Censeur</span>
+                <a href="/deconnexion_unifiee/" class="btn btn-danger btn-sm">
+                    <i class="bi bi-box-arrow-right me-1"></i>Déconnexion
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Barre de Menu Ultra-Compacte pour Censeur -->
+    <div class="menu-bar-container">
+        <div class="menu-bar">
+            <!-- Gestion Pédagogique -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-mortarboard"></i>
+                    <span>Pédagogie</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/gerer_classes/"><i class="bi bi-door-open"></i> Gérer Classes</a></li>
+                    <li><a class="dropdown-item" href="/gerer_prof/"><i class="bi bi-person-workspace"></i> Gérer Professeurs</a></li>
+                    <li><a class="dropdown-item" href="/gerer_emplois_temps/"><i class="bi bi-calendar-check"></i> Emplois du Temps</a></li>
+                    <li><a class="dropdown-item" href="/gerer_evaluations/"><i class="bi bi-clipboard-data"></i> Évaluations</a></li>
+                </ul>
+            </div>
+
+            <!-- Gestion des Élèves -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-people"></i>
+                    <span>Élèves</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/gerer_eleves/"><i class="bi bi-person-check"></i> Gérer Élèves</a></li>
+                    <li><a class="dropdown-item" href="/gerer_absences/"><i class="bi bi-calendar-x"></i> Gérer Absences</a></li>
+                    <li><a class="dropdown-item" href="/gerer_carnet/"><i class="bi bi-journal-text"></i> Carnets de Notes</a></li>
+                    <li><a class="dropdown-item" href="/creer_bulletins_secondaire/"><i class="bi bi-file-text"></i> Bulletins</a></li>
+                    <li><a class="dropdown-item" href="/gerer_historique/"><i class="bi bi-clock-history"></i> Historique Scolaire</a></li>
+                </ul>
+            </div>
+
+            <!-- Discipline et Règlement -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Discipline</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/gerer_discipline/"><i class="bi bi-exclamation-triangle"></i> Gérer Discipline</a></li>
+                    <li><a class="dropdown-item" href="/veiller_reglement/"><i class="bi bi-book"></i> Règlement Intérieur</a></li>
+                    <li><a class="dropdown-item" href="/veiller_reglement/"><i class="bi bi-gavel"></i> Sanctions</a></li>
+                    <li><a class="dropdown-item" href="/planifier_reunions/"><i class="bi bi-people-fill"></i> Conseils de Classe</a></li>
+                    <li><a class="dropdown-item" href="/gerer_conseils/"><i class="bi bi-chat-dots"></i> Gérer Conseils</a></li>
+                </ul>
+            </div>
+
+            <!-- Activités et Sorties -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-calendar-week"></i>
+                    <span>Activités</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/gerer_activites/"><i class="bi bi-activity"></i> Gérer Activités</a></li>
+                    <li><a class="dropdown-item" href="/gerer_sorties/"><i class="bi bi-car-front"></i> Sorties Scolaires</a></li>
+                    <li><a class="dropdown-item" href="/planifier_reunions/"><i class="bi bi-calendar-event"></i> Réunions</a></li>
+                    <li><a class="dropdown-item" href="/ajouter_reunion/"><i class="bi bi-plus-circle"></i> Ajouter Réunion</a></li>
+                    <li><a class="dropdown-item" href="/gerer_activites/"><i class="bi bi-trophy"></i> Compétitions</a></li>
+                </ul>
+            </div>
+
+            <!-- Suivi et Rapports -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>Suivi</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/analyser_resultats/"><i class="bi bi-bar-chart"></i> Analyser Résultats</a></li>
+                    <li><a class="dropdown-item" href="/produire_docs_archiver/"><i class="bi bi-file-earmark-text"></i> Rapports</a></li>
+                    <li><a class="dropdown-item" href="/gerer_budget/"><i class="bi bi-pie-chart"></i> Statistiques</a></li>
+                    <li><a class="dropdown-item" href="/analyser_resultats/"><i class="bi bi-graph-up"></i> Progression</a></li>
+                    <li><a class="dropdown-item" href="/gerer_matieres/"><i class="bi bi-book"></i> Gérer Matières</a></li>
+                </ul>
+            </div>
+
+            <!-- Communication -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-phone"></i>
+                    <span>Communication</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/contact_parents/"><i class="bi bi-person-lines-fill"></i> Contact Parents</a></li>
+                    <li><a class="dropdown-item" href="/analyser_resultats/"><i class="bi bi-bell"></i> Notifications</a></li>
+                    <li><a class="dropdown-item" href="/gerer_activites/"><i class="bi bi-megaphone"></i> Annonces</a></li>
+                    <li><a class="dropdown-item" href="/produire_docs_archiver/"><i class="bi bi-envelope"></i> Messages</a></li>
+                </ul>
+            </div>
+
+            <!-- Administration -->
+            <div class="menu-bar-item dropdown">
+                <button class="menu-bar-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-gear"></i>
+                    <span>Administration</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="/gerer_inscriptions/"><i class="bi bi-person-plus-fill"></i> Inscriptions</a></li>
+                    <li><a class="dropdown-item" href="/gerer_bibliotheque/"><i class="bi bi-book-half"></i> Bibliothèque</a></li>
+                    <li><a class="dropdown-item" href="/gerer_certificats/"><i class="bi bi-award"></i> Certificats</a></li>
+                    <li><a class="dropdown-item" href="/gerer_emplois_temps/"><i class="bi bi-calendar3"></i> Emplois du Temps</a></li>
+                    <li><a class="dropdown-item" href="/produire_docs_archiver/"><i class="bi bi-archive"></i> Archives</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zone d'affichage des fonctionnalités par menu -->
+    <div class="container-fluid py-4">
+        <!-- Section Pédagogie -->
+        <div class="menu-section mb-5" data-aos="fade-up">
+            <h3 class="section-title mb-4">
+                <i class="bi bi-mortarboard text-success me-2"></i>Pédagogie
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card" loading="lazy">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-door-open text-primary" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Gérer Classes</h5>
+                            <a href="/gerer_classes/" class="btn btn-primary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-person-workspace text-success" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Gérer Professeurs</h5>
+                            <a href="/gerer_prof/" class="btn btn-success btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-calendar-check text-info" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Emplois du Temps</h5>
+                            <a href="/gerer_emplois_temps/" class="btn btn-info btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-clipboard-data text-warning" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Évaluations</h5>
+                            <a href="/gerer_evaluations/" class="btn btn-warning btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Section Élèves -->
+        <div class="menu-section mb-5">
+            <h3 class="section-title mb-4">
+                <i class="bi bi-people text-success me-2"></i>Élèves
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-person-check text-primary" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Gérer Élèves</h5>
+                            <a href="/gerer_eleves/" class="btn btn-primary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-calendar-x text-danger" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Gérer Absences</h5>
+                            <a href="/gerer_absences/" class="btn btn-danger btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-journal-text text-info" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Carnets de Notes</h5>
+                            <a href="/gerer_carnet/" class="btn btn-info btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-file-text text-warning" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Bulletins</h5>
+                            <a href="/creer_bulletins_secondaire/" class="btn btn-warning btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-clock-history text-secondary" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Historique Scolaire</h5>
+                            <a href="/gerer_historique/" class="btn btn-secondary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Discipline -->
+        <div class="menu-section mb-5">
+            <h3 class="section-title mb-4">
+                <i class="bi bi-shield-check text-success me-2"></i>Discipline
+            </h3>
+            <div class="row g-4">
+               
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-book text-primary" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Règlement Intérieur</h5>
+                            <a href="/veiller_reglement/" class="btn btn-primary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-gavel text-warning" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Sanctions</h5>
+                            <a href="/veiller_reglement/" class="btn btn-warning btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-people-fill text-info" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Conseils de Classe</h5>
+                            <a href="/planifier_reunions/" class="btn btn-info btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-chat-dots text-success" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Gérer Conseils</h5>
+                            <a href="/gerer_conseils/" class="btn btn-success btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Activités -->
+        <div class="menu-section mb-5">
+            <h3 class="section-title mb-4">
+                <i class="bi bi-calendar-week text-success me-2"></i>Activités
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-activity text-primary" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Gérer Activités</h5>
+                            <a href="/gerer_activites/" class="btn btn-primary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-car-front text-success" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Sorties Scolaires</h5>
+                            <a href="/gerer_sorties/" class="btn btn-success btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-calendar-event text-info" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Réunions</h5>
+                            <a href="/planifier_reunions/" class="btn btn-info btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-plus-circle text-warning" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Ajouter Réunion</h5>
+                            <a href="/ajouter_reunion/" class="btn btn-warning btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-trophy text-secondary" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Compétitions</h5>
+                            <a href="/gerer_activites/" class="btn btn-secondary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Suivi -->
+        <div class="menu-section mb-5">
+            <h3 class="section-title mb-4">
+                <i class="bi bi-graph-up-arrow text-success me-2"></i>Suivi
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-bar-chart text-primary" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Analyser Résultats</h5>
+                            <a href="/analyser_resultats/" class="btn btn-primary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-file-earmark-text text-info" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Rapports</h5>
+                            <a href="/produire_docs_archiver/" class="btn btn-info btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-pie-chart text-success" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Statistiques</h5>
+                            <a href="/gerer_budget/" class="btn btn-success btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-graph-up text-warning" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Progression</h5>
+                            <a href="/analyser_resultats/" class="btn btn-warning btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-book text-secondary" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Gérer Matières</h5>
+                            <a href="/gerer_matieres/" class="btn btn-secondary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Communication -->
+        <div class="menu-section mb-5">
+            <h3 class="section-title mb-4">
+                <i class="bi bi-phone text-success me-2"></i>Communication
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-person-lines-fill text-primary" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Contact Parents</h5>
+                            <a href="/contact_parents/" class="btn btn-primary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-bell text-warning" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Notifications</h5>
+                            <a href="/analyser_resultats/" class="btn btn-warning btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-megaphone text-info" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Annonces</h5>
+                            <a href="/gerer_activites/" class="btn btn-info btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-envelope text-success" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Messages</h5>
+                            <a href="/produire_docs_archiver/" class="btn btn-success btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Administration -->
+        <div class="menu-section mb-5">
+            <h3 class="section-title mb-4">
+                <i class="bi bi-gear text-success me-2"></i>Administration
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-person-plus-fill text-primary" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Inscriptions</h5>
+                            <a href="/gerer_inscriptions/" class="btn btn-primary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-book-half text-info" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Bibliothèque</h5>
+                            <a href="/gerer_bibliotheque/" class="btn btn-info btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-award text-warning" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Certificats</h5>
+                            <a href="/gerer_certificats/" class="btn btn-warning btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-calendar3 text-success" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Emplois du Temps</h5>
+                            <a href="/gerer_emplois_temps/" class="btn btn-success btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm border-0 fonctionnalite-card">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="bi bi-archive text-secondary" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <h5 class="card-title mb-3">Archives</h5>
+                            <a href="/produire_docs_archiver/" class="btn btn-secondary btn-sm">
+                                <i class="bi bi-arrow-right me-1"></i>Accéder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid py-4" style="display: none;">
+        <!-- Header du dashboard -->
+        <div class="dashboard-header" data-aos="fade-up">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="dashboard-title">
+                        <i class="bi bi-person-badge me-3"></i>
+                        Dashboard Censeur
+                    </h1>
+                    <p class="dashboard-subtitle">Gestion pédagogique et discipline</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="quick-stats">
+                        <div class="stat-item">
+                            <i class="bi bi-mortarboard"></i>
+                            <span class="stat-value">24</span>
+                            <span class="stat-label">Classes</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="bi bi-people-fill"></i>
+                            <span class="stat-value">1,247</span>
+                            <span class="stat-label">Élèves</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="bi bi-person-workspace"></i>
+                            <span class="stat-value">89</span>
+                            <span class="stat-label">Professeurs</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Fonctionnalités principales -->
+        <div class="row g-4 mb-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+                    <h5 class="feature-title">Gestion Pédagogique</h5>
+                    <p class="feature-desc">Superviser l'organisation des classes, des professeurs et des emplois du temps pour optimiser l'enseignement.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <h5 class="feature-title">Gestion des Élèves</h5>
+                    <p class="feature-desc">Suivre le parcours scolaire, gérer les bulletins et contrôler les absences de tous les élèves.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5 class="feature-title">Discipline et Règlement</h5>
+                    <p class="feature-desc">Assurer le respect du règlement intérieur et gérer les sanctions disciplinaires de manière équitable.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-calendar-week"></i>
+                    </div>
+                    <h5 class="feature-title">Activités et Sorties</h5>
+                    <p class="feature-desc">Organiser les activités parascolaires, sorties éducatives et événements culturels de l'établissement.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <h5 class="feature-title">Suivi et Rapports</h5>
+                    <p class="feature-desc">Analyser les résultats scolaires et produire des rapports détaillés sur la progression des élèves.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="bi bi-phone"></i>
+                    </div>
+                    <h5 class="feature-title">Communication</h5>
+                    <p class="feature-desc">Maintenir une communication efficace avec les parents et diffuser les informations importantes.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications et alertes -->
+        <div class="notifications-section" data-aos="fade-up" data-aos-delay="300">
+            <h4 class="mb-4">
+                <i class="bi bi-bell me-2"></i>
+                Notifications et Alertes
+            </h4>
+            <div class="notification-item">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-info-circle text-primary me-3"></i>
+                    <div>
+                        <h6 class="mb-1">Conseil de classe</h6>
+                        <p class="mb-0">Prévu le 25 août 2024 à 14h00 - Salle de réunion</p>
+                    </div>
+                </div>
+            </div>
+            <div class="notification-item urgent">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle text-danger me-3"></i>
+                    <div>
+                        <h6 class="mb-1">Incident disciplinaire</h6>
+                        <p class="mb-0">3 élèves signalés pour comportement inapproprié</p>
+                    </div>
+                </div>
+            </div>
+            <div class="notification-item">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-check-circle text-success me-3"></i>
+                    <div>
+                        <h6 class="mb-1">Bulletins terminés</h6>
+                        <p class="mb-0">Tous les bulletins du 2ème trimestre ont été validés</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Defer non-critical JavaScript with code splitting -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js" defer></script>
+    
+    <!-- Preload critical JavaScript modules -->
+    <link rel="modulepreload" href="/static/js/virtual-scroller.js">
+    <link rel="modulepreload" href="/static/js/performance-monitor.js">
+    
+    <script>
+        // Optimized JavaScript with better performance
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize AOS with reduced complexity
+            if (typeof AOS !== 'undefined') {
+                AOS.init({
+                    duration: 600,
+                    easing: 'ease-out-cubic',
+                    once: true,
+                    offset: 50
+                });
+            }
+
+            // Optimized stats animation with requestAnimationFrame
+            function animateStats() {
+                const statValues = document.querySelectorAll('.stat-value');
+                statValues.forEach(stat => {
+                    const finalValue = parseInt(stat.textContent);
+                    if (isNaN(finalValue)) return;
+                    
+                    let currentValue = 0;
+                    const increment = finalValue / 30; // Reduced iterations for better performance
+                    
+                    function updateValue() {
+                        currentValue += increment;
+                        if (currentValue >= finalValue) {
+                            stat.textContent = finalValue;
+                        } else {
+                            stat.textContent = Math.floor(currentValue);
+                            requestAnimationFrame(updateValue);
+                        }
+                    }
+                    requestAnimationFrame(updateValue);
+                });
+            }
+
+            // Lazy load animations after page load
+            if (document.readyState === 'complete') {
+                setTimeout(animateStats, 500);
+            } else {
+                window.addEventListener('load', () => {
+                    setTimeout(animateStats, 500);
+                });
+            }
+
+            // Advanced Virtual Scrolling Implementation
+            class VirtualScroller {
+                constructor(container, items, itemHeight = 200) {
+                    this.container = container;
+                    this.items = items;
+                    this.itemHeight = itemHeight;
+                    this.visibleCount = Math.ceil(window.innerHeight / itemHeight) + 2;
+                    this.scrollTop = 0;
+                    this.startIndex = 0;
+                    this.endIndex = Math.min(this.visibleCount, items.length);
+                    
+                    this.init();
+                }
+                
+                init() {
+                    this.container.style.height = `${this.items.length * this.itemHeight}px`;
+                    this.container.style.position = 'relative';
+                    this.container.style.overflow = 'hidden';
+                    
+                    this.render();
+                    this.bindEvents();
+                }
+                
+                render() {
+                    const fragment = document.createDocumentFragment();
+                    const startY = this.startIndex * this.itemHeight;
+                    
+                    for (let i = this.startIndex; i < this.endIndex; i++) {
+                        const item = this.items[i];
+                        if (item) {
+                            const element = this.createItemElement(item, i);
+                            element.style.position = 'absolute';
+                            element.style.top = `${startY + (i - this.startIndex) * this.itemHeight}px`;
+                            element.style.left = '0';
+                            element.style.right = '0';
+                            fragment.appendChild(element);
+                        }
+                    }
+                    
+                    this.container.innerHTML = '';
+                    this.container.appendChild(fragment);
+                }
+                
+                createItemElement(item, index) {
+                    const div = document.createElement('div');
+                    div.innerHTML = item;
+                    div.className = 'virtual-item';
+                    div.dataset.index = index;
+                    return div;
+                }
+                
+                bindEvents() {
+                    let ticking = false;
+                    const updateScroll = () => {
+                        const scrollTop = this.container.scrollTop;
+                        const newStartIndex = Math.floor(scrollTop / this.itemHeight);
+                        const newEndIndex = Math.min(newStartIndex + this.visibleCount, this.items.length);
+                        
+                        if (newStartIndex !== this.startIndex || newEndIndex !== this.endIndex) {
+                            this.startIndex = newStartIndex;
+                            this.endIndex = newEndIndex;
+                            this.render();
+                        }
+                        ticking = false;
+                    };
+                    
+                    this.container.addEventListener('scroll', () => {
+                        if (!ticking) {
+                            requestAnimationFrame(updateScroll);
+                            ticking = true;
+                        }
+                    });
+                }
+            }
+            
+            // Initialize Virtual Scrolling for large card lists
+            function initVirtualScrolling() {
+                const cardContainers = document.querySelectorAll('.row.g-4');
+                cardContainers.forEach(container => {
+                    const cards = Array.from(container.children);
+                    if (cards.length > 12) { // Only apply virtual scrolling for large lists
+                        const cardHTML = cards.map(card => card.outerHTML);
+                        new VirtualScroller(container, cardHTML, 250);
+                    }
+                });
+            }
+            
+            // Enhanced Intersection Observer with performance optimizations
+            if ('IntersectionObserver' in window) {
+                const observerOptions = {
+                    threshold: 0.1,
+                    rootMargin: '50px'
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                            observer.unobserve(entry.target); // Stop observing once animated
+                        }
+                    });
+                }, observerOptions);
+
+                // Observe cards for lazy animation with performance optimization
+                document.querySelectorAll('.fonctionnalite-card').forEach((card, index) => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    card.style.transition = `opacity 0.6s ease ${index * 0.05}s, transform 0.6s ease ${index * 0.05}s`;
+                    observer.observe(card);
+                });
+            }
+            
+            // Initialize virtual scrolling after DOM is ready
+            setTimeout(initVirtualScrolling, 100);
+            
+            // Register Service Worker for performance optimization
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/static/js/sw.js')
+                        .then(registration => {
+                            console.log('Service Worker registered:', registration);
+                        })
+                        .catch(error => {
+                            console.log('Service Worker registration failed:', error);
+                        });
+                });
+            }
+            
+            // Performance monitoring
+            function measurePerformance() {
+                if ('PerformanceObserver' in window) {
+                    const observer = new PerformanceObserver((list) => {
+                        const entries = list.getEntries();
+                        entries.forEach(entry => {
+                            if (entry.entryType === 'largest-contentful-paint') {
+                                console.log('LCP:', entry.startTime);
+                                if (entry.startTime > 2500) {
+                                    console.warn('LCP exceeds threshold');
+                                }
+                            }
+                            if (entry.entryType === 'first-input') {
+                                console.log('FID:', entry.processingStart - entry.startTime);
+                            }
+                        });
+                    });
+                    
+                    observer.observe({ entryTypes: ['largest-contentful-paint', 'first-input'] });
+                }
+            }
+            
+            // Initialize performance monitoring with modules
+            import('/static/js/performance-monitor.js').then(module => {
+                const performanceMonitor = module.initPerformanceMonitoring();
+                console.log('Performance monitoring initialized');
+            }).catch(error => {
+                console.log('Performance monitoring module failed to load:', error);
+                // Fallback to inline monitoring
+                measurePerformance();
+            });
+            
+            // Initialize virtual scrolling with modules
+            import('/static/js/virtual-scroller.js').then(module => {
+                module.initVirtualScrolling();
+                console.log('Virtual scrolling initialized');
+            }).catch(error => {
+                console.log('Virtual scrolling module failed to load:', error);
+            });
+            
+            // Initialize global search functionality
+            initGlobalSearch();
+            
+            // Initialize notifications
+            initNotifications();
+        });
+        
+        // Global Search Functionality
+        function initGlobalSearch() {
+            const searchData = [
+                { title: "Gérer Classes", desc: "Gestion des classes et effectifs", url: "/gerer_classes/", category: "Pédagogie" },
+                { title: "Gérer Professeurs", desc: "Gestion du personnel enseignant", url: "/gerer_prof/", category: "Pédagogie" },
+                { title: "Emplois du Temps", desc: "Planification des cours", url: "/gerer_emplois_temps/", category: "Pédagogie" },
+                { title: "Évaluations", desc: "Gestion des évaluations", url: "/gerer_evaluations/", category: "Pédagogie" },
+                { title: "Gérer Élèves", desc: "Gestion des élèves", url: "/gerer_eleves/", category: "Élèves" },
+                { title: "Gérer Absences", desc: "Suivi des absences", url: "/gerer_absences/", category: "Élèves" },
+                { title: "Carnets de Notes", desc: "Gestion des carnets de notes", url: "/gerer_carnet/", category: "Élèves" },
+                { title: "Bulletins", desc: "Gestion des bulletins", url: "/creer_bulletins_secondaire/", category: "Élèves" },
+                { title: "Historique Scolaire", desc: "Historique des élèves", url: "/gerer_historique/", category: "Élèves" },
+                { title: "Gérer Discipline", desc: "Gestion de la discipline", url: "/gerer_discipline/", category: "Discipline" },
+                { title: "Règlement Intérieur", desc: "Consultation du règlement", url: "/veiller_reglement/", category: "Discipline" },
+                { title: "Sanctions", desc: "Gestion des sanctions", url: "/veiller_reglement/", category: "Discipline" },
+                { title: "Conseils de Classe", desc: "Planification des conseils", url: "/planifier_reunions/", category: "Discipline" },
+                { title: "Gérer Conseils", desc: "Gestion des conseils", url: "/gerer_conseils/", category: "Discipline" },
+                { title: "Gérer Activités", desc: "Gestion des activités", url: "/gerer_activites/", category: "Activités" },
+                { title: "Sorties Scolaires", desc: "Organisation des sorties", url: "/gerer_sorties/", category: "Activités" },
+                { title: "Réunions", desc: "Planification des réunions", url: "/planifier_reunions/", category: "Activités" },
+                { title: "Ajouter Réunion", desc: "Création de nouvelles réunions", url: "/ajouter_reunion/", category: "Activités" },
+                { title: "Compétitions", desc: "Gestion des compétitions", url: "/gerer_activites/", category: "Activités" },
+                { title: "Analyser Résultats", desc: "Analyse des résultats scolaires", url: "/analyser_resultats/", category: "Suivi" },
+                { title: "Rapports", desc: "Génération de rapports", url: "/produire_docs_archiver/", category: "Suivi" },
+                { title: "Statistiques", desc: "Tableaux de bord statistiques", url: "/gerer_budget/", category: "Suivi" },
+                { title: "Progression", desc: "Suivi de la progression", url: "/analyser_resultats/", category: "Suivi" },
+                { title: "Gérer Matières", desc: "Gestion des matières", url: "/gerer_matieres/", category: "Suivi" },
+                { title: "Contact Parents", desc: "Communication avec les parents", url: "/contact_parents/", category: "Communication" },
+                { title: "Notifications", desc: "Centre de notifications", url: "/analyser_resultats/", category: "Communication" },
+                { title: "Annonces", desc: "Diffusion d'annonces", url: "/gerer_activites/", category: "Communication" },
+                { title: "Messages", desc: "Système de messagerie", url: "/produire_docs_archiver/", category: "Communication" },
+                { title: "Inscriptions", desc: "Gestion des inscriptions", url: "/gerer_inscriptions/", category: "Administration" },
+                { title: "Bibliothèque", desc: "Gestion de la bibliothèque", url: "/gerer_bibliotheque/", category: "Administration" },
+                { title: "Certificats", desc: "Gestion des certificats", url: "/gerer_certificats/", category: "Administration" },
+                { title: "Archives", desc: "Gestion des archives", url: "/produire_docs_archiver/", category: "Administration" }
+            ];
+            
+            window.searchData = searchData;
+        }
+        
+        function performGlobalSearch() {
+            const searchTerm = document.getElementById('globalSearch').value.toLowerCase();
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (searchTerm.length < 2) {
+                resultsContainer.style.display = 'none';
+                return;
+            }
+            
+            const results = window.searchData.filter(item => 
+                item.title.toLowerCase().includes(searchTerm) || 
+                item.desc.toLowerCase().includes(searchTerm) ||
+                item.category.toLowerCase().includes(searchTerm)
+            );
+            
+            if (results.length === 0) {
+                resultsContainer.innerHTML = '<div class="search-result-item"><p class="text-muted mb-0">Aucun résultat trouvé</p></div>';
+            } else {
+                resultsContainer.innerHTML = results.slice(0, 8).map(item => `
+                    <div class="search-result-item" onclick="navigateTo('${item.url}')">
+                        <div class="search-result-title">${item.title}</div>
+                        <div class="search-result-desc">${item.desc}</div>
+                        <small class="text-muted">${item.category}</small>
+                    </div>
+                `).join('');
+            }
+            
+            resultsContainer.style.display = 'block';
+        }
+        
+        function clearSearch() {
+            document.getElementById('globalSearch').value = '';
+            document.getElementById('searchResults').style.display = 'none';
+        }
+        
+        function navigateTo(url) {
+            window.location.href = url;
+        }
+        
+        // Hide search results when clicking outside
+        document.addEventListener('click', function(event) {
+            const searchContainer = document.querySelector('.search-container');
+            if (!searchContainer.contains(event.target)) {
+                document.getElementById('searchResults').style.display = 'none';
+            }
+        });
+        
+        // Notifications Functionality
+        function initNotifications() {
+            // Simulate real-time notifications
+            setInterval(() => {
+                updateNotificationBadge();
+            }, 30000); // Check every 30 seconds
+            
+            // Mark notifications as read
+            document.querySelectorAll('.notification-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    this.style.opacity = '0.6';
+                    updateNotificationBadge();
+                });
+            });
+        }
+        
+        function updateNotificationBadge() {
+            const badge = document.getElementById('notificationBadge');
+            const unreadCount = document.querySelectorAll('.notification-item:not([style*="opacity"])').length;
+            
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.style.display = 'inline';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'k':
+                        e.preventDefault();
+                        document.getElementById('globalSearch').focus();
+                        break;
+                    case 'n':
+                        e.preventDefault();
+                        // Toggle notifications dropdown
+                        const notificationBtn = document.querySelector('[data-bs-toggle="dropdown"]');
+                        if (notificationBtn) {
+                            notificationBtn.click();
+                        }
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
